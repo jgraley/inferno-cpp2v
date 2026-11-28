@@ -713,25 +713,45 @@ TreePtr<Node> VNLangActions::OnIdByName( TreePtr<Node> node, Syntax::Location id
 }
 
 
-TreePtr<Node> VNLangActions::OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, wstring wformat, Syntax::Location name_loc, Item sources )
+TreePtr<Node> VNLangActions::OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc )
 {
-	(void)name_loc; // TODO perhaps BuildIdentifierAgent can validate this?	
+	// Build node
 	NodeTag tag = node_names->GetTagOfNode(node);	
-
-	// Format is "" if omitted otherwise a quoted string with the quotes still on
-	string format = wformat.empty() ? "" : Unquote(ToASCII(wformat));
-		
 	auto m = AvailableNodeData().GetTagToNameMap();
 	auto l = m.at(tag);
 	string idt_ns = l.front();
 	string idt_name = l.back();	
 	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
 	
-	TreePtr<Node> bia_node = BuildIdentifierAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format ); 
-	ASSERT( bia_node );
+	// Deal with args
+	if( args.empty() )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(args_loc),
+			"Identifier builder requires at least one argument");
+
+	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(args.front());
+	if( !format_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(args_loc),
+			"Identifier builder's first argument must be a format string but got " + args.front()->Syntax::MyBestErrName() );
+	string format = format_node->GetString();
+	args.pop_front();
+			
+	TreePtr<Node> bia_node = BuildIdentifierAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format ); // TODO don't set format this way. Instead, create the node and then us PP eg with OnArgs() etc. But first switch to Argumentation.
+	if( !bia_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(id_disc_loc),
+			"Supplied name is not recognised as a final specific identifier node type: "+Join(l, "::"));
 	
-	for( TreePtr<Node> src : sources.nodes )
-		dynamic_cast<BuildIdentifierAgent *>(bia_node.get())->sources.insert( src );						
+	for( TreePtr<Node> src : args )
+	{
+		if( !TreePtr<CPPTree::Identifier>::DynamicCast(src) )
+			throw YY::VNLangParser::syntax_error(
+				any_cast<YY::VNLangParser::location_type>(args_loc),
+				"Supplied argument is not an identifier: "+src->Syntax::MyBestErrName() );
+		dynamic_cast<BuildIdentifierAgent *>(bia_node.get())->sources.insert( src );	
+	}
+						
 	return bia_node;	
 }
 

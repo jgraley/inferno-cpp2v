@@ -76,7 +76,7 @@ public:
 	TreePtr<Node> OnLookup();
 
 	TreePtr<Node> OnIdByName( TreePtr<Node> node, Syntax::Location id_disc_loc, wstring wname, Syntax::Location name_loc );
-	TreePtr<Node> OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, wstring wformat, Syntax::Location name_loc, Item sources );
+	TreePtr<Node> OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc );
 	TreePtr<Node> OnTransform( string kind, Syntax::Location kind_loc, TreePtr<Node> pattern, Syntax::Location pattern_loc );
 	TreePtr<Node> OnNegation( TreePtr<Node> operand );
 	TreePtr<Node> OnConjunction( TreePtr<Node> left, TreePtr<Node> right );
