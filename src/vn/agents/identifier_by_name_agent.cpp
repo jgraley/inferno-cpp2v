@@ -112,8 +112,8 @@ string IdentifierByNameAgent::GetAgentRender( VN::RendererInterface *renderer, S
 	(void)surround_prod;
 	(void)policy;
 	string s = "⊛Specific" + GetIdentifierSubTypeName() + "Identifier";
-	s += "⦅\"" + name;
-	s += "\"⦆";
+	s += "(\"" + name;
+	s += "\")";
 	return s;
 } 
   

@@ -694,35 +694,36 @@ TreePtr<Node> VNLangActions::OnLookup()
 }
 
 
-TreePtr<Node> VNLangActions::OnIdByName( TreePtr<Node> node, Syntax::Location id_disc_loc, wstring wname, Syntax::Location name_loc )
+TreePtr<Node> VNLangActions::OnIdByName( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc )
 {
-	(void)name_loc; // TODO perhaps IdentifierByNameAgent can validate this?	
+	if( args.size() != 1 )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(args_loc),
+			"Identifier-by-name requires one argument");
+
+	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(SoloElementOf(args)); // TODO could this be printf-like, like id builder?
+	if( !format_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(args_loc),
+			"Identifier-by-name's argument must be a string but got " + args.front()->Syntax::MyBestErrName() );
+	string format = format_node->GetString();
+	args.pop_front();
+
 	NodeTag tag = node_names->GetTagOfNode(node);	
-
-	string name = Unquote(ToASCII(wname));
-
 	auto m = AvailableNodeData().GetTagToNameMap();
 	auto l = m.at(tag);
 	string idt_ns = l.front();
 	string idt_name = l.back();	
 	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
 	
-	TreePtr<Node> ibn_node = IdentifierByNameAgent::TryMakeFromDestignatedType( idt_ns, idt_name, name );
+	TreePtr<Node> ibn_node = IdentifierByNameAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format );
 	ASSERT( ibn_node )("%s::%s could not make id by name agent", idt_ns, idt_name);
 	return ibn_node;
 }
 
 
 TreePtr<Node> VNLangActions::OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc )
-{
-	// Build node
-	NodeTag tag = node_names->GetTagOfNode(node);	
-	auto m = AvailableNodeData().GetTagToNameMap();
-	auto l = m.at(tag);
-	string idt_ns = l.front();
-	string idt_name = l.back();	
-	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
-	
+{	
 	// Deal with args
 	if( args.empty() )
 		throw YY::VNLangParser::syntax_error(
@@ -737,6 +738,13 @@ TreePtr<Node> VNLangActions::OnBuildId( TreePtr<Node> node, Syntax::Location id_
 	string format = format_node->GetString();
 	args.pop_front();
 			
+	// Build node
+	NodeTag tag = node_names->GetTagOfNode(node);	
+	auto m = AvailableNodeData().GetTagToNameMap();
+	auto l = m.at(tag);
+	string idt_ns = l.front();
+	string idt_name = l.back();	
+	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
 	TreePtr<Node> bia_node = BuildIdentifierAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format ); // TODO don't set format this way. Instead, create the node and then us PP eg with OnArgs() etc. But first switch to Argumentation.
 	if( !bia_node )
 		throw YY::VNLangParser::syntax_error(
