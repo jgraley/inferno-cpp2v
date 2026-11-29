@@ -128,7 +128,7 @@ DetectCombableFor::DetectCombableFor()
     s_ufor->body = body;
     body->negand = astuff;
     astuff->terminus = assignop;
-    assignop->operands = (loopvar, MakePatternNode<StarAgent, Expression>());
+    assignop->operands = (loopvar, MakePatternNode<Expression>());
     loopvar->pattern = type;
     
     r_for->initialisation = init;

@@ -2605,8 +2605,8 @@ string PrefixOp::GetRender( VN::RendererInterface *renderer, Production, Policy 
 	if( dynamic_cast<AddressOf *>(shared_from_this().get()) ) 
 		if( auto scope = renderer->TryGetScope(*operands_it) ) 
 			paren = !!DynamicTreePtrCast<Record>( scope ); 
-	return GetKeyword(policy) + 
-	       (paren?"(":"") + 
+	return renderer->DoRenderSignifier(this, policy) + 
+	       (paren?"(":" ") + 
 	       renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
 	       (paren?")":""); \
 }
@@ -2623,7 +2623,7 @@ string PostfixOp::GetRender( VN::RendererInterface *renderer, Production, Policy
 { 
 	Sequence<Expression>::iterator operands_it = operands.begin(); 
 	return renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
-	       GetKeyword(policy); 
+	       " " + renderer->DoRenderSignifier(this, policy); 
 } 
 
 
@@ -2642,18 +2642,26 @@ Syntax::Association Binop::GetAssociation() const
 
 string Binop::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 { 
+	FTRACE(__LINE__)("<-\n");
 	Production prod_left = GetMyProductionTerminal(); 
+	FTRACE(__LINE__)("<-\n");
 	Production prod_right = GetMyProductionTerminal(); 
+	FTRACE(__LINE__)("<-\n");
 	switch( GetAssociation() ) 
 	{ 
 		case Association::RIGHT: prod_left = BoostPrecedence(prod_left); break; 
 		case Association::LEFT:  prod_right = BoostPrecedence(prod_right); break; 
 	} 
+	FTRACE(__LINE__)("<-\n");
 	list<TreePtrInterface *> ln = GetOperandsList();
+	FTRACE(__LINE__)("<-\n");
 	ASSERT( ln.size()==2 );
 	string s = renderer->DoRender( ln.front(), prod_left, policy ); 
-	s += GetKeyword(policy); 
+	FTRACE(__LINE__)("<-\n");
+	s += " " + renderer->DoRenderSignifier(this, policy) + " ";
+	FTRACE(__LINE__)("<-\n");
 	s += renderer->DoRender( ln.back(), prod_right, policy ); 
+	FTRACE(__LINE__)("<-\n");
 	return s; 
 } 
 
@@ -2725,12 +2733,30 @@ TreePtr<Node> AssignmentOperator::OnSoloArg( TreePtr<Node> arg, Location )
 }
 
 
+Syntax::Production AssignmentOperator::GetMyProductionTerminal() const 
+{ 
+	return Production::ASSIGN; 
+} 
+
+
+Syntax::Association AssignmentOperator::GetAssociation() const 
+{ 
+	return Association::RIGHT;
+}
+
+
 list<TreePtrInterface *> AssignmentOperator::GetOperandsList()
 {
 	list<TreePtrInterface *> ln;
 	for( TreePtrInterface &op : operands )
 		ln.push_back(&op);
 	return ln;
+}
+
+
+Syntax::Token AssignmentOperator::GetSignifierToken() const
+{
+	return YY::VNLangParser::token::TOK_ASSIGNMENT_OP_SIGN;
 }
 
 //////////////////////////// Operators from operator_data.inc ///////////////////////////////

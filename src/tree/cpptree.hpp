@@ -1353,7 +1353,10 @@ struct AssignmentOperator : Binop
 	
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location ) override;
 	TreePtr<Node> OnSoloArg( TreePtr<Node> arg, Location loc ) override;
+	Production GetMyProductionTerminal() const override; 
+	Association GetAssociation() const override;
 	list<TreePtrInterface *> GetOperandsList() override;
+	Token GetSignifierToken() const override;
 };
 
 
