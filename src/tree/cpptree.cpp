@@ -2593,6 +2593,38 @@ Syntax::Association Binop::GetAssociation() const
 	throw Unimplemented();
 }
 
+
+string Binop::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
+{ 
+	Production prod_left = GetMyProductionTerminal(); 
+	Production prod_right = GetMyProductionTerminal(); 
+	switch( GetAssociation() ) 
+	{ 
+		case Association::RIGHT: prod_left = BoostPrecedence(prod_left); break; 
+		case Association::LEFT:  prod_right = BoostPrecedence(prod_right); break; 
+	} 
+	list<TreePtrInterface *> ln = GetOperandsList();
+	ASSERT( ln.size()==2 );
+	string s = renderer->DoRender( ln.front(), prod_left, policy ); 
+	s += GetKeyword(policy); 
+	s += renderer->DoRender( ln.back(), prod_right, policy ); 
+	return s; 
+} 
+
+
+list<TreePtrInterface *> Binop::GetOperandsList()
+{
+	// Because we don't have the operands in this class
+	throw Unimplemented();
+}
+
+
+Syntax::Token Binop::GetSignifierToken() const
+{
+	// Because GetOperandsList() is unimplemented
+	throw UnimplementedToken();
+}
+
 //////////////////////////// CommutativeBinop ///////////////////////////////
 
 TreePtr<Node> CommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
@@ -2603,6 +2635,15 @@ TreePtr<Node> CommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> ar
 	return TreePtr<Node>( shared_from_this() );	
 }
 
+
+list<TreePtrInterface *> CommutativeBinop::GetOperandsList()
+{
+	list<TreePtrInterface *> ln;
+	for( TreePtrInterface &op : operands )
+		ln.push_back(&op);
+	return ln;
+}
+
 //////////////////////////// NonCommutativeBinop ///////////////////////////////
 
 TreePtr<Node> NonCommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
@@ -2611,6 +2652,15 @@ TreePtr<Node> NonCommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node>
 	operands.push_back(arg_l); 
 	operands.push_back(arg_r); 
 	return TreePtr<Node>( shared_from_this() );	
+}
+
+
+list<TreePtrInterface *> NonCommutativeBinop::GetOperandsList()
+{
+	list<TreePtrInterface *> ln;
+	for( TreePtrInterface &op : operands )
+		ln.push_back(&op);
+	return ln;
 }
 
 //////////////////////////// AssignmentOperator ///////////////////////////////
@@ -2626,6 +2676,15 @@ TreePtr<Node> AssignmentOperator::OnSoloArg( TreePtr<Node> arg, Location )
 {
 	operands.push_back(arg); 
 	return TreePtr<Node>( shared_from_this() );	
+}
+
+
+list<TreePtrInterface *> AssignmentOperator::GetOperandsList()
+{
+	list<TreePtrInterface *> ln;
+	for( TreePtrInterface &op : operands )
+		ln.push_back(&op);
+	return ln;
 }
 
 //////////////////////////// Operators from operator_data.inc ///////////////////////////////
@@ -2655,22 +2714,6 @@ string NODE::GetKeyword( Policy ) const \
 Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \
-} \
-string NODE::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) \
-{ \
-	Production prod_left = GetMyProductionTerminal(); \
-	Production prod_right = GetMyProductionTerminal(); \
-	switch( GetAssociation() ) \
-	{ \
-		case Association::RIGHT: prod_left = BoostPrecedence(prod_left); break; \
-		case Association::LEFT:  prod_right = BoostPrecedence(prod_right); break; \
-	} \
-	Sequence<Expression>::iterator operands_it = operands.begin(); \
-	string s = renderer->DoRender( &*operands_it, prod_left, policy ); \
-	s += GetKeyword(policy); \
-	++operands_it; \
-	s += renderer->DoRender( &*operands_it, prod_right, policy ); \
-	return s; \
 } \
 Syntax::Association NODE::GetAssociation() const \
 { \

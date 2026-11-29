@@ -1311,8 +1311,10 @@ struct PostfixOp : Unop
 struct Binop : Operator 
 { 
 	NODE_FUNCTIONS 
-	//string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
 	virtual Association GetAssociation() const;
+	virtual list<TreePtrInterface *> GetOperandsList();
+	Token GetSignifierToken() const;
 };
 
 
@@ -1323,6 +1325,7 @@ struct CommutativeBinop : Binop
     Collection<Expression> operands; ///< the operands are here, order not preserved
 
 	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
+	list<TreePtrInterface *> GetOperandsList() override;
 };
 
 
@@ -1333,6 +1336,7 @@ struct NonCommutativeBinop : Binop
     Sequence<Expression> operands; ///< the operands are here, order preserved
 
 	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
+	list<TreePtrInterface *> GetOperandsList() override;
 };
 
 
@@ -1345,6 +1349,7 @@ struct AssignmentOperator : Binop
 	
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location ) override;
 	TreePtr<Node> OnSoloArg( TreePtr<Node> arg, Location loc ) override;
+	list<TreePtrInterface *> GetOperandsList() override;
 };
 
 
@@ -1371,7 +1376,6 @@ struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
-	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; \
 	Association GetAssociation() const override; \
 	string GetKeyword( Policy ) const override; \
 }; \
