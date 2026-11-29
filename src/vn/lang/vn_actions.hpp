@@ -75,7 +75,6 @@ public:
 	TreePtr<Node> OnCall();
 	TreePtr<Node> OnLookup();
 
-	TreePtr<Node> OnTransform( string kind, Syntax::Location kind_loc );
 	TreePtr<Node> OnNegation( TreePtr<Node> operand );
 	TreePtr<Node> OnConjunction( TreePtr<Node> left, TreePtr<Node> right );
 	TreePtr<Node> OnDisjunction( TreePtr<Node> left, TreePtr<Node> right );

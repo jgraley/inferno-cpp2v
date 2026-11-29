@@ -693,29 +693,6 @@ TreePtr<Node> VNLangActions::OnLookup()
 	return MakeTreeNode<CPPTree::Lookup>();
 }
 
-
-TreePtr<Node> VNLangActions::OnTransform( string kind, Syntax::Location kind_loc )
-{
-	TreePtr<TransformOfAgent> to_agent;
-	if( kind == "TypeOf" )
-	{
-		to_agent = MakeTreeNode<TransformOfAgent>( &TypeOf::instance );
-	}
-	else if( kind == "DeclarationOf" )
-	{
-		to_agent = MakeTreeNode<TransformOfAgent>( &DeclarationOf::instance );
-	}
-	else if( kind == "TypeDeclarationOf" )
-	{
-		to_agent = MakeTreeNode<TransformOfAgent>( &TypeDeclarationOf::instance );
-	}
-	else
-	{
-		ASSERT(false)("Unknown name ")(kind)(" was recognised but not handled here");
-	}
-	return to_agent;
-}
-
 	
 TreePtr<Node> VNLangActions::OnNegation( TreePtr<Node> operand )
 {

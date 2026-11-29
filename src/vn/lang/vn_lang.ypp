@@ -133,11 +133,11 @@
 <string> 	INTEGRAL_LITERAL				_("integer literal")
 <string>	ASCII_FORMAT 					_("format string")
 <string>	TYPE_SPECIFIER					_("simple type specifier")
-<string>    TRANSFORM_NAME_TYPE				_("type transform")
-<string>    TRANSFORM_NAME_NORMAL			_("sing_stmt transform")
 <string>    NEW_ASCII_NAME 					_("ASCII name")
 <wstring>   NEW_UNICODE_NAME 				_("Unicode name")
 <const ANDBlock *>	NODE_NAMESPACE			_("scope resolving name")
+<TreePtr<Node>> TRANSFORM_TYPE				_("type transform")
+<TreePtr<Node>> TRANSFORM_NORMAL			_("sing_stmt transform")
 <TreePtr<Node>>	DESIGNATED_STMT			_("designated statement")
 <TreePtr<Node>>	DESIGNATED_EXPR			_("designated expression")
 <TreePtr<Node>>	DESIGNATED_LABEL_ID		_("designated label identifier")
@@ -350,7 +350,7 @@ compound	: compound_prefix
 // sugar for now.
 compound_prefix : compound_primary 
 				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); }
-				|       			  TRANSFORM_NAME_NORMAL compound_prefix	{ $$ = vn->OnTransform($1, @1)->OnArgsList( { $2 }, @2 ); } // TODO why no ()?
+				|       				   TRANSFORM_NORMAL compound_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); } // TODO why no ()?
 				|  						     stuff_op_scope compound_prefix	{ $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
 				|                    restricted_stuff_scope compound_prefix { $$ = vn->OnStuff($2, $1, VN::Limit()); }
 				|                         depth_stuff_scope compound_prefix { $$ = vn->OnStuff($2, nullptr, $1); }
@@ -944,7 +944,7 @@ type_primary: type_vn_prim
 type_vn_prim: type_id_primary
 			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 			| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP { $$ = vn->OnDelta($2, $4); }
-			| TRANSFORM_NAME_TYPE '(' unified_clause ')'		 				 { $$ = vn->OnTransform($1, @1)->OnArgsList( { $3 }, @3 );
+			| TRANSFORM_TYPE '(' unified_clause ')'		 						 { $$ = $1->OnArgsList( { $3 }, @3 );
 ; }
 // TODO restricted star on types, probably needs to be typalised to avoid conflict with wildcarded access spec
 
@@ -971,7 +971,7 @@ vn_disloc_prefix:  						        stuff_op_scope unified_prefix { $$ = vn->OnStuf
 vn_primary 		: DESIGNATED_EXPR
 				| DESIGNATED_STAR
 				| DELTA_COMPARE_OP expression_boot DELTA_REPLACE_OP expression_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
-				| TRANSFORM_NAME_NORMAL '(' unified_clause ')'		{ $$ = vn->OnTransform($1, @1)->OnArgsList( { $3 }, @3 ); }
+				| TRANSFORM_NORMAL '(' unified_clause ')'			{ $$ = $1->OnArgsList( { $3 }, @3 ); }
 
 // Keep this long-hand for symmetry with versions that only allow eg ..._IN_RECORD
 vn_any_node		: ANY_NODE_IN_RECORD								{ $$ = nullptr; }

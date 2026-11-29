@@ -152,15 +152,18 @@ YY::VNLangParser::symbol_type VNLangRecogniser::OnTransformLexeme(wstring text, 
 	
 	// Transformations that act on normal scopes (instances, in this case)
 	if( ascii_text=="TypeOf" )
-		return YY::VNLangParser::make_TRANSFORM_NAME_NORMAL(ascii_text, any_cast<YY::VNLangParser::location_type>(loc));					
+		return YY::VNLangParser::make_TRANSFORM_NORMAL( MakeTreeNode<TransformOfAgent>( &TypeOf::instance ), 
+		                                                any_cast<YY::VNLangParser::location_type>(loc) );
 
 	// Transformations that act on unified scopes (instances or types, in this case)
 	if( ascii_text=="DeclarationOf" )
-		return YY::VNLangParser::make_TRANSFORM_NAME_NORMAL(ascii_text, any_cast<YY::VNLangParser::location_type>(loc));
+		return YY::VNLangParser::make_TRANSFORM_NORMAL( MakeTreeNode<TransformOfAgent>( &DeclarationOf::instance ), 
+		                                                any_cast<YY::VNLangParser::location_type>(loc) );
 
 	// Transformations that act on unified scopes (instances or types, in this case)
 	if( ascii_text=="TypeDeclarationOf" )
-		return YY::VNLangParser::make_TRANSFORM_NAME_TYPE(ascii_text, any_cast<YY::VNLangParser::location_type>(loc));
+		return YY::VNLangParser::make_TRANSFORM_TYPE( MakeTreeNode<TransformOfAgent>( &TypeDeclarationOf::instance ), 
+		                                              any_cast<YY::VNLangParser::location_type>(loc) );
 
 	// In these scopes, there are no designations so we must succeed and can raise an error here if we don#t
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
