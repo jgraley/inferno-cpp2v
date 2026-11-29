@@ -1275,60 +1275,76 @@ struct Operator : Expression
     NODE_FUNCTIONS
 };
 
-/// An operator with operands whose order is defined
-struct NonCommutativeOperator : Operator
-{
-    NODE_FUNCTIONS
-    Sequence<Expression> operands; ///< the operands are here, order preserved
-    
-	string GetRender( VN::RendererInterface *renderer, Production production, Policy policy ) override;    
-	Token GetSignifierToken() const override;	
-};
-
-/// An operator with operands whose order does not matter
-struct CommutativeOperator : Operator
-{
-    NODE_FUNCTIONS
-    Collection<Expression> operands; ///< the operands are here, order not preserved
-
-	string GetRender( VN::RendererInterface *renderer, Production production, Policy policy ) override;
-	Token GetSignifierToken() const override;	
-};
-
 // Intermediate categories of operators. We categorise based on
 // topology, and commutative is considered topologically
 // distinct from non-commutative.
 
 /// An operator with a single operand
-struct Unop : NonCommutativeOperator 
+struct Unop : Operator 
 { 
 	NODE_FUNCTIONS
+    Sequence<Expression> operands; // TODO inherited from old hierarchy, now can just be a singualar member
+
 	TreePtr<Node> OnSoloArg( TreePtr<Node> arg, Location loc ) override;
 	// Postfix operators are treated like method calls, operand is regarded as object
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location ) override;
 };
 
+
+/// An operator with a single operand
+struct Prefix : Unop 
+{ 
+	NODE_FUNCTIONS
+	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+};
+
+
+/// An operator with a single operand
+struct Postfix : Unop 
+{ 
+	NODE_FUNCTIONS
+	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+};
+
+
 /// An operator with two operands
-struct Binop : NonCommutativeOperator 
+struct Binop : Operator 
 { 
 	NODE_FUNCTIONS 
-	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
 };
+
 
 /// An operator with two interchangable operands
-struct CommutativeBinop : CommutativeOperator 
+struct CommutativeBinop : Binop 
 { 
 	NODE_FUNCTIONS 
+    Collection<Expression> operands; ///< the operands are here, order not preserved
+
 	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
 };
 
-/// An operator with two operands, that writes its result back to the first operand
-struct AssignmentOperator : NonCommutativeOperator 
+
+/// An operator with two interchangable operands
+struct NonCommutativeBinop : Binop 
 { 
 	NODE_FUNCTIONS 
+    Sequence<Expression> operands; ///< the operands are here, order preserved
+
+	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
+};
+
+
+/// An operator with two operands, that writes its result back to the first operand
+struct AssignmentOperator : Binop 
+{ 
+	NODE_FUNCTIONS 
+
+    Sequence<Expression> operands; ///< the operands are here, order preserved
+	
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location ) override;
 	TreePtr<Node> OnSoloArg( TreePtr<Node> arg, Location loc ) override;
 };
+
 
 // Use an include file to generate nodes for all the actual operators based on
 // contents of operator_data.inc
@@ -1337,7 +1353,7 @@ struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
-	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; \
+	string GetKeyword( Policy ) const override; \
 }; \
 
 #define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
@@ -1345,7 +1361,7 @@ struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
-	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; \
+	string GetKeyword( Policy ) const override; \
 }; \
 
 #define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
@@ -1354,6 +1370,7 @@ struct NODE : BASE \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; \
+	string GetKeyword( Policy ) const override; \
 }; \
 
 #include "operator_data.inc"

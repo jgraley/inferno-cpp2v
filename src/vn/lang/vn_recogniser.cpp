@@ -248,9 +248,6 @@ YY::VNLangParser::symbol_type VNLangRecogniser::Recognise(wstring text, bool asc
 
 YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseKeyword(wstring text, bool ascii, Syntax::Location loc) const
 {
-	if( !ascii ) // Keywords are only ASCII
-		throw Unrecognised();
-
 	string ascii_text = ToASCII(text);
 
 	optional<NodeTag> tag = AvailableNodeData().TryGetByKeywordIfToken( ascii_text );

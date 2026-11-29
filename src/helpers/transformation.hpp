@@ -212,8 +212,9 @@ public:
 #define GET_CHILD( ATP, FIELD ) ((ATP).GetChild(&(ATP).GetTreePtr()->FIELD)) // singular
 #define SET_CHILD( ATP, FIELD, NEWVAL ) ((ATP).SetChild(&(ATP).GetTreePtr()->FIELD, (NEWVAL))) // singular
 
-#define GET_CHILD_BACK( ATP, FIELD ) ((ATP).GetChild(&(ATP).GetTreePtr()->FIELD.back()))
-#define GET_CHILD_FRONT( ATP, FIELD ) ((ATP).GetChild(&(ATP).GetTreePtr()->FIELD.front()))
+#define GET_CHILD_BACK( ATP, FIELD ) ( (ATP).GetChild(&(ATP).GetTreePtr()->FIELD.back()) )
+#define GET_CHILD_FRONT( ATP, FIELD ) ( (ATP).GetChild(&(ATP).GetTreePtr()->FIELD.front()) )
+#define GET_CHILD_SOLO( ATP, FIELD ) ( (ATP).GetChild(&SoloElementOf((ATP).GetTreePtr()->FIELD)) )
 
 #define FOR_AUG_CONTAINER( ATP, FIELD, BODY ) ((ATP).ForAugContainer(&(ATP).GetTreePtr()->FIELD, (BODY)))
 

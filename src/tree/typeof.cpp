@@ -32,7 +32,12 @@ AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expressio
 			throw TypelessDeclUnsupportedMismatch();
         return GET_CHILD(i, type); 
     }
-    else if( auto op = AugTreePtr<NonCommutativeOperator>::DynamicCast(o) ) // operator
+    else if( auto op = AugTreePtr<Unop>::DynamicCast(o) ) // operator
+    {
+        AugTreePtr<Type> type = Get(kit, GET_CHILD_SOLO(op, operands));
+        return GetRegularOperator( kit, op, { type } );
+    }
+    else if( auto op = AugTreePtr<NonCommutativeBinop>::DynamicCast(o) ) // operator
     {
         // Get the types of all the operands to the operator first
         list<AugTreePtr<Type>> optypes;
@@ -43,7 +48,7 @@ AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expressio
         } );
         return GetRegularOperator( kit, op, optypes );
     }
-    else if( auto op = AugTreePtr<CommutativeOperator>::DynamicCast(o) ) // operator
+    else if( auto op = AugTreePtr<CommutativeBinop>::DynamicCast(o) ) // operator
     {
         // Get the types of all the operands to the operator first
         list<AugTreePtr<Type>> optypes;
@@ -53,6 +58,11 @@ AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expressio
             optypes.push_back( type );
         } );
         return GetRegularOperator( kit, op, optypes );
+    }
+    else if( auto op = AugTreePtr<AssignmentOperator>::DynamicCast(o) ) // operator
+    {
+		// Assignment ops are very simple: evaluates to the type of LHS
+		return Get(kit, GET_CHILD_FRONT(op, operands));       
     }
     else if( auto l = AugTreePtr<Literal>::DynamicCast(o) )
     {
@@ -178,12 +188,6 @@ AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTr
         ASSERT( !AugTreePtr<Array>::DynamicCast(t) );
     }
     
-    // Assignment operators return their left-hand operand type in all cases
-    if( AugTreePtr<AssignmentOperator>::DynamicCast(op) )
-    {
-        return optypes.front();
-    }
-
     // Pointer arithmetic: a subtract involving two pointers returns int
     // we are not bothering to check that the pointer types are compatible.
     if( AugTreePtr<Subtract>::DynamicCast(op) )

@@ -2544,35 +2544,6 @@ string Class::GetKeyword( Policy ) const
 	return "class";
 }
 
-
-//////////////////////////// NonCommutativeOperator ///////////////////////////////
- 
-string NonCommutativeOperator::GetRender( VN::RendererInterface *, Production, Policy )
-{
-	// we have operands and no way to render them until we get to the concrete impls
-	throw Unimplemented();
-}
-
-
-Syntax::Token NonCommutativeOperator::GetSignifierToken() const
-{
-	throw UnimplementedToken(); // because we can't render
-}
-
-//////////////////////////// CommutativeOperator ///////////////////////////////
-
-string CommutativeOperator::GetRender( VN::RendererInterface *, Production, Policy )
-{
-	// we have operands and no way to render them until we get to the concrete impls
-	throw Unimplemented();
-}
-
-
-Syntax::Token CommutativeOperator::GetSignifierToken() const
-{
-	throw UnimplementedToken(); // because we can't render
-}
-
 //////////////////////////// Unop ///////////////////////////////
 
 TreePtr<Node> Unop::OnSoloArg( TreePtr<Node> arg, Location )
@@ -2590,19 +2561,46 @@ TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location )
 	return TreePtr<Node>( shared_from_this() );	
 }
 
-//////////////////////////// Binop ///////////////////////////////
+//////////////////////////// Prefix ///////////////////////////////
 
-TreePtr<Node> Binop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
-{
-	ASSERT( operands.empty() );
-	operands.push_back(arg_l); 
-	operands.push_back(arg_r); 
-	return TreePtr<Node>( shared_from_this() );	
+string Prefix::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
+{ 
+	Sequence<Expression>::iterator operands_it = operands.begin(); 
+	bool paren = false; 
+	/* Prevent interpretation as a member function pointer literal: &scope::id becomes &(scope::id) */ 
+	if( dynamic_cast<AddressOf *>(shared_from_this().get()) ) 
+		if( auto scope = renderer->TryGetScope(*operands_it) ) 
+			paren = !!DynamicTreePtrCast<Record>( scope ); 
+	return GetKeyword(policy) + 
+	       (paren?"(":"") + 
+	       renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
+	       (paren?")":""); \
 }
+
+//////////////////////////// Postfix ///////////////////////////////
+
+string Postfix::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
+{ 
+	Sequence<Expression>::iterator operands_it = operands.begin(); 
+	return renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
+	       GetKeyword(policy); 
+} 
+
+//////////////////////////// Binop ///////////////////////////////
 
 //////////////////////////// CommutativeBinop ///////////////////////////////
 
 TreePtr<Node> CommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
+{
+	ASSERT( operands.empty() );
+	operands.insert(arg_l); 
+	operands.insert(arg_r); 
+	return TreePtr<Node>( shared_from_this() );	
+}
+
+//////////////////////////// NonCommutativeBinop ///////////////////////////////
+
+TreePtr<Node> NonCommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
 {
 	ASSERT( operands.empty() );
 	operands.push_back(arg_l); 
@@ -2632,30 +2630,20 @@ Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \
 } \
-string NODE::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) \
+string NODE::GetKeyword( Policy ) const \
 { \
-	Sequence<Expression>::iterator operands_it = operands.begin(); \
-	bool paren = false; \
-	/* Prevent interpretation as a member function pointer literal: &scope::id becomes &(scope::id) */ \
-	if( dynamic_cast<AddressOf *>(shared_from_this().get()) ) \
-		if( auto scope = renderer->TryGetScope(*operands_it) ) \
-			paren = !!DynamicTreePtrCast<Record>( scope ); \
-	return string(TEXT) + \
-	       (paren?"(":"") + \
-	       renderer->DoRender( &*operands_it, Production::PROD, policy) + \
-	       (paren?")":""); \
+	return string(TEXT); \
 }
+
 
 #define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
 Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \
 } \
-string NODE::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) \
+string NODE::GetKeyword( Policy ) const \
 { \
-	Sequence<Expression>::iterator operands_it = operands.begin(); \
-	return renderer->DoRender( &*operands_it, Production::PROD, policy) + \
-	       TEXT; \
+	return string(TEXT); \
 }
 
 #define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
@@ -2678,7 +2666,11 @@ string NODE::GetRender( VN::RendererInterface *renderer, Production, Policy poli
 	++operands_it; \
 	s += renderer->DoRender( &*operands_it, prod_right, policy ); \
 	return s; \
-} 
+} \
+string NODE::GetKeyword( Policy ) const \
+{ \
+	return string(TEXT); \
+}
 
 #include "operator_data.inc"
 

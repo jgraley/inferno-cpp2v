@@ -1067,7 +1067,7 @@ private:
             ExprTy *LHS, ExprTy *RHS)
     {
         TRACE();
-        TreePtr<Operator> o = TreePtr<Operator>();
+        TreePtr<Operator> o;
         switch( Kind )
         {
 #define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
@@ -1079,18 +1079,16 @@ private:
                 ASSERTFAIL("Unsupported token kind");
         }
         ASSERT( o );
-        if( TreePtr<NonCommutativeOperator> nco = DynamicTreePtrCast< NonCommutativeOperator >(o) )
+        if( TreePtr<AssignmentOperator>::DynamicCast(o) )
         {
-            nco->operands.push_back( hold_expr.FromRaw(LHS) );
-            nco->operands.push_back( hold_expr.FromRaw(RHS) );
-        }
-        else if( TreePtr<CommutativeOperator> co = DynamicTreePtrCast< CommutativeOperator >(o) )
-        {
-            co->operands.insert( hold_expr.FromRaw(LHS) );
-            co->operands.insert( hold_expr.FromRaw(RHS) );
-        }
-        else
-        ASSERTFAIL("Binop was apparently neither Commutative nor NonCommutative");
+			o->OnObject( {hold_expr.FromRaw(LHS)}, Syntax::Location() );
+			o->OnArgsList( {hold_expr.FromRaw(RHS)}, Syntax::Location() );
+		}
+		else
+		{
+			o->OnArgsList( {hold_expr.FromRaw(LHS), hold_expr.FromRaw(RHS)}, 
+						   Syntax::Location() );
+		}
 
         return hold_expr.ToRaw( o );
     }
@@ -1098,7 +1096,7 @@ private:
     virtual ExprResult ActOnPostfixUnaryOp(clang::Scope *, clang::SourceLocation,
             clang::tok::TokenKind Kind, ExprTy *Input)
     {
-        TreePtr<NonCommutativeOperator> o = TreePtr<NonCommutativeOperator>();
+        TreePtr<Postfix> o;
 
         switch( Kind )
         {
@@ -1111,14 +1109,14 @@ private:
                 ASSERTFAIL("Unsupported token kind");
         }
         ASSERT( o );
-        o->operands.push_back( hold_expr.FromRaw(Input) );
+        o->OnArgsList( {hold_expr.FromRaw(Input)}, Syntax::Location() );
         return hold_expr.ToRaw( o );
     }
 
     virtual ExprResult ActOnUnaryOp( clang::Scope *, clang::SourceLocation,
             clang::tok::TokenKind Kind, ExprTy *Input)
     {
-        TreePtr<NonCommutativeOperator> o = TreePtr<NonCommutativeOperator>();
+        TreePtr<Prefix> o;
 
         switch( Kind )
         {
@@ -1131,7 +1129,7 @@ private:
                 ASSERTFAIL("Unsupported token kind");
         }
         ASSERT( o );
-        o->operands.push_back( hold_expr.FromRaw(Input) );
+        o->OnArgsList( {hold_expr.FromRaw(Input)}, Syntax::Location() );
         return hold_expr.ToRaw( o );
     }
 

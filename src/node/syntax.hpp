@@ -191,7 +191,7 @@ public:
 	virtual Production GetMyProduction( const VN::RendererInterface *renderer, Policy policy ) const;
 	virtual Production GetMyProductionTerminal() const;
 	virtual Production GetOperandInDeclaratorProduction() const;
-    // Why is this GetKeyword() and not GetSignifier()? BEcause a signifier can be a keyword or a 
+    // Why is this GetKeyword() and not GetSignifier()? Because a signifier can be a keyword or a 
     // short-form explicit, and the render already knows how to produce short-form explicit.
     virtual string GetKeyword( Policy policy ) const;    
 	string RenderNodeTypeName() const; 
