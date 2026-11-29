@@ -117,13 +117,6 @@
 		
 <string>	C_ASSIGN				        _("=")
 <string>	C_ASSIGNMENT_OP					_("assignment operator")
-<string>	C_LOGICAL_OR_OP			        _("||")		
-<string>	C_LOGICAL_AND_OP		        _("&&")
-<string>	C_BITWISE_OR_OP			        _("|")
-<string>	C_BITWISE_XOR_OP		        _("^")
-<string>	C_EQUALITY_OP					_("==")
-<string>  	C_RELATIONAL_OP					_("relational operator")
-<string>	C_SHIFT_OP						_("shift operator")
 <string>	C_PRE_OR_INFIX_OP				_("prefix/infix operator")
 <string>    C_PRE_OR_POSTFIX_OP 			_("prefix/postfix operator")
 <wstring> 	STRING_LITERAL 					_("string literal")
@@ -186,6 +179,13 @@
 <TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator")
 <TreePtr<Node>> DIV_MOD_OP_SIGN			_("divide/modulo operator")
 <TreePtr<Node>> ADD_SUB_OP_SIGN			_("add/subtract operator")
+<TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator")
+<TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator")
+<TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator")
+<TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator")
+<TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator")
+<TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator")
+<TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator")
 
 <TreePtr<Node>> NEVER					_("never parsed")
 
@@ -731,28 +731,28 @@ expr_assignment 	: expr_logical_or
 					|   	 expr_logical_or '?' expression ':' expr_assignment	{ $$ = vn->OnConditionalOperator()->OnArgsList({$1, $3, $5}, @$); }
 
 expr_logical_or 	: expr_logical_and
-					| expr_logical_or C_LOGICAL_OR_OP expr_logical_and			{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_logical_or LOGICAL_OR_OP_SIGN expr_logical_and		{ $$ = $2->OnArgsList({$1, $3}, @$); }
 		
 expr_logical_and	: expr_bitwise_or
-					| expr_logical_and C_LOGICAL_AND_OP expr_bitwise_or			{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_logical_and LOGICAL_AND_OP_SIGN expr_bitwise_or		{ $$ = $2->OnArgsList({$1, $3}, @$); }
 
 expr_bitwise_or 	: expr_bitwise_xor
-					| expr_bitwise_or C_BITWISE_OR_OP expr_bitwise_xor			{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_bitwise_or BITWISE_OR_OP_SIGN expr_bitwise_xor		{ $$ = $2->OnArgsList({$1, $3}, @$); }
 		
 expr_bitwise_xor	: expr_bitwise_and
-					| expr_bitwise_xor C_BITWISE_XOR_OP expr_bitwise_and		{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_bitwise_xor BITWISE_XOR_OP_SIGN expr_bitwise_and		{ $$ = $2->OnArgsList({$1, $3}, @$); }
 		
 expr_bitwise_and	: expr_equality
 					| expr_bitwise_and '&' expr_equality						{ $$ = vn->OnInfixOperator("&")->OnArgsList({$1, $3}, @$); }
 
 expr_equality 		: expr_relational
-					| expr_equality C_EQUALITY_OP expr_relational				{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_equality EQUALITY_OP_SIGN expr_relational			{ $$ = $2->OnArgsList({$1, $3}, @$); }
 
 expr_relational 	: expr_shift
-					| expr_relational C_RELATIONAL_OP expr_shift				{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_relational RELATIONAL_OP_SIGN expr_shift				{ $$ = $2->OnArgsList({$1, $3}, @$); }
 
 expr_shift			: expr_add_etc
-					| expr_shift C_SHIFT_OP expr_add_etc						{ $$ = vn->OnInfixOperator($2)->OnArgsList({$1, $3}, @$); }
+					| expr_shift SHIFT_OP_SIGN expr_add_etc						{ $$ = $2->OnArgsList({$1, $3}, @$); }
 		
 expr_add_etc 		: expr_mul_etc
 					| expr_add_etc ADD_SUB_OP_SIGN expr_mul_etc					{ $$ = $2->OnArgsList({$1, $3}, @$); }
