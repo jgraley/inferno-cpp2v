@@ -13,7 +13,7 @@ namespace VN
 {			
 struct Limit
 {
-	string cond;
+	TreePtr<Node> cond;
 	any cond_loc;
 	string num_text;
 	any num_loc;

@@ -89,20 +89,21 @@ node_name               ({ascii_name}|::)*
 
 ==|!=			{ return recogniser->OnUnquotedLexeme(str(), location()); }
 <|<=|>|>=		{ return recogniser->OnUnquotedLexeme(str(), location()); }
-{assignment_op}	{ return YY::VNLangParser::make_C_ASSIGNMENT_OP(str(), location()); }
+{assignment_op}	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 \|\|		  	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 &&			  	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 <<|>>		  	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 !|~				{ return recogniser->OnUnquotedLexeme(str(), location()); }
 \+\+|--|\/|%	{ return recogniser->OnUnquotedLexeme(str(), location()); }
-=			  	{ return YY::VNLangParser::make_C_ASSIGN(str(), location()); }
+=			  	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 -|\+		  	{ return recogniser->OnUnquotedLexeme(str(), location()); }
 \|				{ return recogniser->OnUnquotedLexeme(str(), location()); }
 \^				{ return recogniser->OnUnquotedLexeme(str(), location()); }
+&|\*			{ return recogniser->OnUnquotedLexeme(str(), location()); }
 
 \.\. 			{ return YY::VNLangParser::make_RANGE_OP(location()); };
 
-[()\{\};?:\[\]\.,&\*]	{ return YY::VNLangParser::symbol_type(chr(), location()); }
+[()\{\};?:\[\]\.,]	{ return YY::VNLangParser::symbol_type(chr(), location()); }
 
 static			{ return YY::VNLangParser::make_STATIC_KEYWORD(location()); }
 typename		{ return YY::VNLangParser::make_TYPENAME_KEYWORD(location()); }

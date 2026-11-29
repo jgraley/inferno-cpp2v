@@ -67,14 +67,14 @@ TreePtr<Node> VNLangActions::OnBuildSize( TreePtr<Node> container )
 TreePtr<Node> VNLangActions::OnStuff( TreePtr<Node> terminus, TreePtr<Node> recurse_restriction, Limit limit )
 {
 	string note = "\nNote: Only `=1' as a depth condition is supported at present.";
-	if( limit.cond.empty() )
+	if( !limit.cond  )
 	{
 		auto stuff = MakeTreeNode<StuffAgent>();
 		stuff->terminus = terminus;
 		stuff->recurse_restriction = recurse_restriction;
 		return stuff;
 	}
-	else if( limit.cond=="=" )
+	else if( TreePtr<CPPTree::Assign>::DynamicCast(limit.cond) ) // Assign node means = was used
 	{
 		unsigned num = stoul(limit.num_text);
 		if( num == 1 )
@@ -92,7 +92,7 @@ TreePtr<Node> VNLangActions::OnStuff( TreePtr<Node> terminus, TreePtr<Node> recu
 	else
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(limit.cond_loc), 
-			"⩨ depth condition " + DiagQuote(limit.cond) + " not supported." + note);		
+			"⩨ depth condition " + limit.cond->MyBestErrName() + " not supported." + note);		
 }
 
 

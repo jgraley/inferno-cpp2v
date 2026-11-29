@@ -2585,6 +2585,10 @@ TreePtr<Node> PrefixOp::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Loc
 	// OnTwoArgs causes prefix operators to evolve into binops where possible, otherwise not allowed.
 	if( dynamic_cast<Minus *>(this) )
 		evolved = MakeTreeNode<Subtract>();
+	else if( dynamic_cast<Dereference *>(this) )
+		evolved = MakeTreeNode<Multiply>();
+	else if( dynamic_cast<AddressOf *>(this) )
+		evolved = MakeTreeNode<BitwiseAnd>();
 	else
 		Syntax::OnTwoArgs( arg_l, arg_r, loc ); // i.e., not allowed
 	
