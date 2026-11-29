@@ -2561,9 +2561,9 @@ TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location )
 	return TreePtr<Node>( shared_from_this() );	
 }
 
-//////////////////////////// Prefix ///////////////////////////////
+//////////////////////////// PrefixOp ///////////////////////////////
 
-string Prefix::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
+string PrefixOp::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
 { 
 	Sequence<Expression>::iterator operands_it = operands.begin(); 
 	bool paren = false; 
@@ -2577,9 +2577,9 @@ string Prefix::GetRender( VN::RendererInterface *renderer, Production, Policy po
 	       (paren?")":""); \
 }
 
-//////////////////////////// Postfix ///////////////////////////////
+//////////////////////////// PostfixOp ///////////////////////////////
 
-string Postfix::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
+string PostfixOp::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
 { 
 	Sequence<Expression>::iterator operands_it = operands.begin(); 
 	return renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
@@ -2587,6 +2587,11 @@ string Postfix::GetRender( VN::RendererInterface *renderer, Production, Policy p
 } 
 
 //////////////////////////// Binop ///////////////////////////////
+
+Syntax::Association Binop::GetAssociation() const 
+{ 
+	throw Unimplemented();
+}
 
 //////////////////////////// CommutativeBinop ///////////////////////////////
 
@@ -2653,19 +2658,23 @@ Syntax::Production NODE::GetMyProductionTerminal() const \
 } \
 string NODE::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) \
 { \
-	Production prod_left = Production::PROD; \
-	Production prod_right = Production::PROD; \
-	switch( Association::ASSOC ) \
+	Production prod_left = GetMyProductionTerminal(); \
+	Production prod_right = GetMyProductionTerminal(); \
+	switch( GetAssociation() ) \
 	{ \
 		case Association::RIGHT: prod_left = BoostPrecedence(prod_left); break; \
 		case Association::LEFT:  prod_right = BoostPrecedence(prod_right); break; \
 	} \
 	Sequence<Expression>::iterator operands_it = operands.begin(); \
 	string s = renderer->DoRender( &*operands_it, prod_left, policy ); \
-	s += TEXT; \
+	s += GetKeyword(policy); \
 	++operands_it; \
 	s += renderer->DoRender( &*operands_it, prod_right, policy ); \
 	return s; \
+} \
+Syntax::Association NODE::GetAssociation() const \
+{ \
+	return Association::ASSOC; \
 } \
 string NODE::GetKeyword( Policy ) const \
 { \

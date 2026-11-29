@@ -1096,7 +1096,7 @@ private:
     virtual ExprResult ActOnPostfixUnaryOp(clang::Scope *, clang::SourceLocation,
             clang::tok::TokenKind Kind, ExprTy *Input)
     {
-        TreePtr<Postfix> o;
+        TreePtr<PostfixOp> o;
 
         switch( Kind )
         {
@@ -1116,7 +1116,7 @@ private:
     virtual ExprResult ActOnUnaryOp( clang::Scope *, clang::SourceLocation,
             clang::tok::TokenKind Kind, ExprTy *Input)
     {
-        TreePtr<Prefix> o;
+        TreePtr<PrefixOp> o;
 
         switch( Kind )
         {

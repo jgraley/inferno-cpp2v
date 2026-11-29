@@ -1286,13 +1286,13 @@ struct Unop : Operator
     Sequence<Expression> operands; // TODO inherited from old hierarchy, now can just be a singualar member
 
 	TreePtr<Node> OnSoloArg( TreePtr<Node> arg, Location loc ) override;
-	// Postfix operators are treated like method calls, operand is regarded as object
+	// PostfixOp operators are treated like method calls, operand is regarded as object
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location ) override;
 };
 
 
 /// An operator with a single operand
-struct Prefix : Unop 
+struct PrefixOp : Unop 
 { 
 	NODE_FUNCTIONS
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
@@ -1300,7 +1300,7 @@ struct Prefix : Unop
 
 
 /// An operator with a single operand
-struct Postfix : Unop 
+struct PostfixOp : Unop 
 { 
 	NODE_FUNCTIONS
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
@@ -1311,6 +1311,8 @@ struct Postfix : Unop
 struct Binop : Operator 
 { 
 	NODE_FUNCTIONS 
+	//string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+	virtual Association GetAssociation() const;
 };
 
 
@@ -1370,6 +1372,7 @@ struct NODE : BASE \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; \
+	Association GetAssociation() const override; \
 	string GetKeyword( Policy ) const override; \
 }; \
 

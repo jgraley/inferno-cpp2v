@@ -313,7 +313,7 @@ TreePtr<Node> VNLangActions::OnPrefixOperator( string tok )
     if( tok==TEXT ) \
 		return MakeTreeNode<CPPTree::NAME>(); 
 #include "tree/operator_data.inc"
-	ASSERTFAIL("Prefix operator parsed but not found in operator_data.inc"); 
+	ASSERTFAIL("PrefixOp operator parsed but not found in operator_data.inc"); 
 }
 
 
@@ -323,7 +323,7 @@ TreePtr<Node> VNLangActions::OnPostfixOperator( string tok )
     if( tok==TEXT ) \
 		return MakeTreeNode<CPPTree::NAME>(); 
 #include "tree/operator_data.inc"	
-	ASSERTFAIL("Postfix operator parsed but not found in operator_data.inc"); 	
+	ASSERTFAIL("PostfixOp operator parsed but not found in operator_data.inc"); 	
 }
 
 
