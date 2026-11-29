@@ -104,8 +104,21 @@ YY::VNLangParser::symbol_type VNLangRecogniser::OnIdByNameLexeme(wstring text, S
 {
 	TreePtr<Node> node = CreateNodeFromName( ToASCII(text.substr(1)), loc );
 	Syntax::Token token_kind = node->GetIdByNameToken();		
+
+	NodeTag tag = AvailableNodeData().GetTagOfNode(node);	
+	auto m = AvailableNodeData().GetTagToNameMap();
+	auto l = m.at(tag);
+	string idt_ns = l.front();
+	string idt_name = l.back();	
+	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag 
+	TreePtr<Node> ibn_node = IdentifierByNameAgent::TryMakeFromDestignatedType( idt_ns, idt_name );
+	if( !ibn_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Supplied name is not recognised as a final specific identifier type: "+Join(l, "::"));
+
 	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(token_kind), 
-	                                      std::move(node), 
+	                                      std::move(ibn_node), 
 	                                      any_cast<YY::VNLangParser::location_type>(loc) );		
 }
 
@@ -114,8 +127,21 @@ YY::VNLangParser::symbol_type VNLangRecogniser::OnIdBuilderLexeme(wstring text, 
 {
 	TreePtr<Node> node = CreateNodeFromName( ToASCII(text.substr(1)), loc );
 	Syntax::Token token_kind = node->GetIdBuilderToken();		
+	
+	NodeTag tag = AvailableNodeData().GetTagOfNode(node);	
+	auto m = AvailableNodeData().GetTagToNameMap();
+	auto l = m.at(tag);
+	string idt_ns = l.front();
+	string idt_name = l.back();	
+	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag 
+	TreePtr<Node> bia_node = BuildIdentifierAgent::TryMakeFromDestignatedType( idt_ns, idt_name ); // TODO don't set format this way. Instead, create the node and then us PP eg with OnArgs() etc. But first switch to Argumentation.
+	if( !bia_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Supplied name is not recognised as a final specific identifier type: "+Join(l, "::"));
+
 	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(token_kind), 
-	                                      std::move(node), 
+	                                      std::move(bia_node), 
 	                                      any_cast<YY::VNLangParser::location_type>(loc) );		
 }
 

@@ -31,8 +31,9 @@ namespace CPPTree
 struct IdentifierByNameAgent : public virtual NonlocatingAgent 
 {
     IdentifierByNameAgent( string n ) : name(n) {}
+	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
 
-    virtual SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQueryPRed(PatternLink keyer_plink) const;                                       
+    SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQueryPRed(PatternLink keyer_plink) const override;
     virtual pair<TreePtr<Node>, TreePtr<Node>> GetBounds( string ) const = 0;
     
     // We use the term _similar_ to describe nodes whose internal values and 
@@ -73,7 +74,7 @@ struct IdentifierByNameAgent : public virtual NonlocatingAgent
     bool IsFixedType() const final;
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
-	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name, string matching_name );
+	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
 
     string name;
 

@@ -5,12 +5,42 @@
 #include "search_replace.hpp"
 #include "link.hpp"
 #include "lang/render.hpp"
+#include "vn/lang/vn_lang.ypp.hpp"
+#include "vn/lang/vn_lang.location.hpp"
 
 // Not pulling in SYM because it clashes with CPPTree
 //using namespace SYM;
 using namespace CPPTree;
 
 //---------------------------------- BuildIdentifierAgent ------------------------------------    
+
+TreePtr<Node> BuildIdentifierAgent::OnArgsList( list<TreePtr<Node>> args, Location loc )
+{
+	// Deal with args
+	if( args.empty() )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Identifier builder requires at least one argument");
+
+	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(args.front());
+	if( !format_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Identifier builder's first argument must be a format string but got " + args.front()->Syntax::MyBestErrName() );
+	format = format_node->GetString();
+	args.pop_front();
+
+	for( TreePtr<Node> src : args )
+	{
+		if( !TreePtr<CPPTree::Identifier>::DynamicCast(src) )
+			throw YY::VNLangParser::syntax_error(
+				any_cast<YY::VNLangParser::location_type>(loc),
+				"Supplied argument is not an identifier: "+src->Syntax::MyBestErrName() );
+		sources.insert( src );	
+	}
+
+	return TreePtr<Node>( shared_from_this() );	
+}
 
 TreePtr<Node> BuildIdentifierAgent::BuildNewSubtree(const SCREngine *acting_engine)
 {
@@ -140,11 +170,11 @@ Graphable::NodeBlock BuildIdentifierAgent::GetGraphBlockInfo() const
     return block;
 }
 
-TreePtr<Node> BuildIdentifierAgent::TryMakeFromDestignatedType( string type_ns, string type_name, string format )
+TreePtr<Node> BuildIdentifierAgent::TryMakeFromDestignatedType( string type_ns, string type_name )
 {
 #define NODE(NS, NAME) \
 	if( #NS==type_ns && "Specific" #NAME "Identifier"==type_name ) \
-		return MakeTreeNode<BuildSpecific##NAME##IdentifierAgent>(format); \
+		return MakeTreeNode<BuildSpecific##NAME##IdentifierAgent>(); \
 	else
 #include "tree/identifier_names.inc"	
 #undef NODE

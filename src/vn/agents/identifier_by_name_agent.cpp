@@ -11,10 +11,30 @@
 #include "vn/sym/boolean_operators.hpp"
 #include "vn/sym/symbol_operators.hpp"
 #include "vn/sym/set_operators.hpp"
+#include "vn/lang/vn_lang.ypp.hpp"
+#include "vn/lang/vn_lang.location.hpp"
 
 using namespace CPPTree;
 
 //---------------------------------- IdentifierByNameAgent ------------------------------------    
+
+TreePtr<Node> IdentifierByNameAgent::OnArgsList( list<TreePtr<Node>> args, Location loc )
+{
+	if( args.size() != 1 )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Identifier-by-name requires one argument");
+
+	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(SoloElementOf(args)); // TODO could this be printf-like, like id builder?
+	if( !format_node )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Identifier-by-name's argument must be a string but got " + args.front()->Syntax::MyBestErrName() );
+	name = format_node->GetString();
+	
+	return TreePtr<Node>( shared_from_this() );	
+}
+
 
 SYM::Lazy<SYM::BooleanExpression> IdentifierByNameAgent::SymbolicNormalLinkedQueryPRed(PatternLink keyer_plink) const
 {
@@ -152,11 +172,11 @@ Graphable::NodeBlock IdentifierByNameAgent::GetGraphBlockInfo() const
 }
 
 
-TreePtr<Node> IdentifierByNameAgent::TryMakeFromDestignatedType( string type_ns, string type_name, string matching_name )
+TreePtr<Node> IdentifierByNameAgent::TryMakeFromDestignatedType( string type_ns, string type_name )
 {
 #define NODE(NS, NAME) \
 	if( #NS==type_ns && "Specific" #NAME "Identifier"==type_name ) \
-		return MakeTreeNode<Specific##NAME##IdentifierByNameAgent>(matching_name); \
+		return MakeTreeNode<Specific##NAME##IdentifierByNameAgent>(); \
 	else
 #include "tree/identifier_names.inc"	
 #undef NODE

@@ -4,6 +4,8 @@
 #include "db/x_tree_database.hpp"
 #include "../../helpers/simple_duplicate.hpp"
 #include "lang/render.hpp"
+#include "vn/lang/vn_lang.ypp.hpp"
+#include "vn/lang/vn_lang.location.hpp"
 
 #define THROW_ON_NULL
 
@@ -11,11 +13,25 @@ using namespace VN;
 
 // ---------------------- TransformOfAgent::AugBECommon ---------------------------    
 
+TreePtr<Node> TransformOfAgent::OnArgsList( list<TreePtr<Node>> args, Location loc )
+{
+	if( args.size() != 1 )
+		throw YY::VNLangParser::syntax_error(
+		    any_cast<YY::VNLangParser::location_type>(loc),
+			"Transformation requires one argument");
+
+	pattern = SoloElementOf(args);
+	
+	return TreePtr<Node>( shared_from_this() );	
+}
+
+
 TransformOfAgent::AugBECommon::AugBECommon( const TransUtils *utils_ ) :
     utils( utils_ ),
     my_deps(make_shared<Dependencies>())    
 {
 }
+
 
 const TransformOfAgent::TransUtils *TransformOfAgent::AugBECommon::GetUtils() const
 {

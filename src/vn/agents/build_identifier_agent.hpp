@@ -36,6 +36,7 @@ struct BuildIdentifierAgent : public virtual BuilderAgent
 {
     // TODO do this via a transformation as with TransformOf/TransformOf
     BuildIdentifierAgent( string s ) : format(s) {}
+	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
 
     TreePtr<Node> BuildNewSubtree(const SCREngine *acting_engine) final;
     string GetNewName(const SCREngine *acting_engine);
@@ -48,7 +49,7 @@ struct BuildIdentifierAgent : public virtual BuilderAgent
     bool IsFixedType() const final;    
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
-	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name, string matching_name );
+	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
 
     Sequence<Node> sources;
     string format;

@@ -694,77 +694,7 @@ TreePtr<Node> VNLangActions::OnLookup()
 }
 
 
-TreePtr<Node> VNLangActions::OnIdByName( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc )
-{
-	if( args.size() != 1 )
-		throw YY::VNLangParser::syntax_error(
-		    any_cast<YY::VNLangParser::location_type>(args_loc),
-			"Identifier-by-name requires one argument");
-
-	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(SoloElementOf(args)); // TODO could this be printf-like, like id builder?
-	if( !format_node )
-		throw YY::VNLangParser::syntax_error(
-		    any_cast<YY::VNLangParser::location_type>(args_loc),
-			"Identifier-by-name's argument must be a string but got " + args.front()->Syntax::MyBestErrName() );
-	string format = format_node->GetString();
-	args.pop_front();
-
-	NodeTag tag = node_names->GetTagOfNode(node);	
-	auto m = AvailableNodeData().GetTagToNameMap();
-	auto l = m.at(tag);
-	string idt_ns = l.front();
-	string idt_name = l.back();	
-	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
-	
-	TreePtr<Node> ibn_node = IdentifierByNameAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format );
-	ASSERT( ibn_node )("%s::%s could not make id by name agent", idt_ns, idt_name);
-	return ibn_node;
-}
-
-
-TreePtr<Node> VNLangActions::OnBuildId( TreePtr<Node> node, Syntax::Location id_disc_loc, list<TreePtr<Node>> args, Syntax::Location args_loc )
-{	
-	// Deal with args
-	if( args.empty() )
-		throw YY::VNLangParser::syntax_error(
-		    any_cast<YY::VNLangParser::location_type>(args_loc),
-			"Identifier builder requires at least one argument");
-
-	auto format_node = TreePtr<CPPTree::SpecificString>::DynamicCast(args.front());
-	if( !format_node )
-		throw YY::VNLangParser::syntax_error(
-		    any_cast<YY::VNLangParser::location_type>(args_loc),
-			"Identifier builder's first argument must be a format string but got " + args.front()->Syntax::MyBestErrName() );
-	string format = format_node->GetString();
-	args.pop_front();
-			
-	// Build node
-	NodeTag tag = node_names->GetTagOfNode(node);	
-	auto m = AvailableNodeData().GetTagToNameMap();
-	auto l = m.at(tag);
-	string idt_ns = l.front();
-	string idt_name = l.back();	
-	ASSERT( !idt_name.empty() ); // internal error because we get a NodeTag from the recogniser
-	TreePtr<Node> bia_node = BuildIdentifierAgent::TryMakeFromDestignatedType( idt_ns, idt_name, format ); // TODO don't set format this way. Instead, create the node and then us PP eg with OnArgs() etc. But first switch to Argumentation.
-	if( !bia_node )
-		throw YY::VNLangParser::syntax_error(
-		    any_cast<YY::VNLangParser::location_type>(id_disc_loc),
-			"Supplied name is not recognised as a final specific identifier node type: "+Join(l, "::"));
-	
-	for( TreePtr<Node> src : args )
-	{
-		if( !TreePtr<CPPTree::Identifier>::DynamicCast(src) )
-			throw YY::VNLangParser::syntax_error(
-				any_cast<YY::VNLangParser::location_type>(args_loc),
-				"Supplied argument is not an identifier: "+src->Syntax::MyBestErrName() );
-		dynamic_cast<BuildIdentifierAgent *>(bia_node.get())->sources.insert( src );	
-	}
-						
-	return bia_node;	
-}
-
-
-TreePtr<Node> VNLangActions::OnTransform( string kind, Syntax::Location kind_loc, TreePtr<Node> pattern, Syntax::Location pattern_loc )
+TreePtr<Node> VNLangActions::OnTransform( string kind, Syntax::Location kind_loc )
 {
 	TreePtr<TransformOfAgent> to_agent;
 	if( kind == "TypeOf" )
@@ -783,7 +713,6 @@ TreePtr<Node> VNLangActions::OnTransform( string kind, Syntax::Location kind_loc
 	{
 		ASSERT(false)("Unknown name ")(kind)(" was recognised but not handled here");
 	}
-	to_agent->pattern = pattern;
 	return to_agent;
 }
 

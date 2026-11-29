@@ -24,6 +24,7 @@ class TransformOfAgent : public virtual RelocatingAgent,
 {
 public:    
     SPECIAL_NODE_FUNCTIONS    
+	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
     shared_ptr<const Node> GetPatternPtr() const
     {
         return shared_from_this();
