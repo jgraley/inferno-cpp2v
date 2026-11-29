@@ -9,9 +9,9 @@ enum class NodeTag : unsigned int
 {
 #define NODE(NS, NAME) NS##_##NAME,
 #include "node_names.inc"	
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "operator_data.inc"
 #undef NODE
 };

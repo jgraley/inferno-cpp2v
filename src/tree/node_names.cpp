@@ -42,9 +42,9 @@ shared_ptr<Node> AvailableNodeData::MakeNode(NodeTag t) const
 	case NodeTag::NS##_##NAME: \
 		return shared_ptr<Node>( new NS::NAME ); 
 #include "node_names.inc"			
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "operator_data.inc"
 #undef NODE
 	}
@@ -62,9 +62,9 @@ shared_ptr<TreePtrInterface> AvailableNodeData::MakeTreePtr(NodeTag t) const
 	case NodeTag::NS##_##NAME: \
 		return make_shared<TreePtr<NS::NAME>>(); 
 #include "node_names.inc"			
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "operator_data.inc"
 #undef NODE
 	}
@@ -105,8 +105,10 @@ optional<NodeTag> AvailableNodeData::TryGetByKeywordIfToken( string keyword ) co
     for( auto it = it_begin; it != it_end; ++it ) try 
     {
 		NodeTag tag = it->second;
-		(void)tag_to_node_map.at(tag)->GetSignifierToken(); // throws if no token
-		found.insert( tag );
+		// throws or returns TOK_NEVER if no token
+		auto node_signifier_token = any_cast<YY::VNLangParser::token::token_kind_type>(tag_to_node_map.at(tag)->GetSignifierToken());
+		if( node_signifier_token != YY::VNLangParser::token::TOK_NEVER ) 
+			found.insert( tag );
 	} catch( Syntax::UnimplementedToken & ) {}
 							
 	if( found.size()>1 )
@@ -125,9 +127,9 @@ void AvailableNodeData::InitialiseMap()
 	{
 #define NODE(NS, NAME) { {#NS, #NAME}, NodeTag::NS##_##NAME },
 #include "node_names.inc"	
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "operator_data.inc"
 #undef NODE
 	};
@@ -160,9 +162,9 @@ void AvailableNodeData::InitialiseMap()
 
 #define NODE(NS, NAME) tag_to_node_map[NodeTag::NS##_##NAME] = MakeTreeNode<NS::NAME>();
 #include "node_names.inc"	
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "operator_data.inc"
 #undef NODE
 

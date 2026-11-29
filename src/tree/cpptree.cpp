@@ -2563,6 +2563,18 @@ TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location )
 
 //////////////////////////// PrefixOp ///////////////////////////////
 
+TreePtr<Node> PrefixOp::OnObject( TreePtr<Node> object, Location loc )
+{
+	// OnObject causes prefix operators to evolve into postfix where possible, otherwise not allowed.
+	if( dynamic_cast<PreIncrement *>(this) )
+		return MakeTreeNode<PostIncrement>()->OnObject(object, loc);
+	else if( dynamic_cast<PreDecrement *>(this) )
+		return MakeTreeNode<PostDecrement>()->OnObject(object, loc);
+	else
+		return Syntax::OnObject( object, loc );			
+}
+
+
 string PrefixOp::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
 { 
 	Sequence<Expression>::iterator operands_it = operands.begin(); 
@@ -2701,7 +2713,7 @@ list<TreePtrInterface *> AssignmentOperator::GetOperandsList()
 
 //////////////////////////// Operators from operator_data.inc ///////////////////////////////
 
-#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \
@@ -2709,10 +2721,14 @@ Syntax::Production NODE::GetMyProductionTerminal() const \
 string NODE::GetKeyword( Policy ) const \
 { \
 	return string(TEXT); \
+} \
+Syntax::Token NODE::GetSignifierToken() const \
+{ \
+	return YY::VNLangParser::token::TOKEN; \
 }
 
 
-#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \
@@ -2720,9 +2736,14 @@ Syntax::Production NODE::GetMyProductionTerminal() const \
 string NODE::GetKeyword( Policy ) const \
 { \
 	return string(TEXT); \
+} \
+Syntax::Token NODE::GetSignifierToken() const \
+{ \
+	return YY::VNLangParser::token::TOKEN; \
 }
 
-#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+
+#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 Syntax::Production NODE::GetMyProductionTerminal() const \
 { \
 	return Production::PROD; \

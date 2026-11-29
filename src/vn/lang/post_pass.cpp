@@ -22,9 +22,9 @@ static TreePtr<Node> CloneToStandardAgent(TreePtr<Node> x)
 	} \
 	else
 #include "tree/node_names.inc"			
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) NODE(CPPTree, NAME)
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) NODE(CPPTree, NAME)
 #include "tree/operator_data.inc"
 #undef NODE
 		

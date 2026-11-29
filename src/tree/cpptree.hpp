@@ -1297,6 +1297,7 @@ struct PrefixOp : Unop
 	NODE_FUNCTIONS
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
 	Token GetSignifierToken() const override; 
+	TreePtr<Node> OnObject( TreePtr<Node> object, Location loc ) override;
 };
 
 
@@ -1316,7 +1317,7 @@ struct Binop : Operator
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
 	virtual Association GetAssociation() const;
 	virtual list<TreePtrInterface *> GetOperandsList();
-	Token GetSignifierToken() const;
+	Token GetSignifierToken() const override;
 };
 
 
@@ -1357,23 +1358,27 @@ struct AssignmentOperator : Binop
 
 // Use an include file to generate nodes for all the actual operators based on
 // contents of operator_data.inc
-#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
 	string GetKeyword( Policy ) const override; \
+	Token GetSignifierToken() const override; \
 }; \
 
-#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+
+#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \
 	Production GetMyProductionTerminal() const override; \
 	string GetKeyword( Policy ) const override; \
+	Token GetSignifierToken() const override; \
 }; \
 
-#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+
+#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
 struct NODE : BASE \
 { \
 	NODE_FUNCTIONS_FINAL \

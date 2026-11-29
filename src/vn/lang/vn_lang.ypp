@@ -184,8 +184,10 @@
 <TreePtr<Node>> PREPROCESSOR_ID_SIGN	_("preprocessor identifier signifier") 
 <TreePtr<Node>> UNCATEGORISED_SIGN		_("uncategorised signifier") 
 <TreePtr<Node>> INIT_SIGN				_("initialiser signifier") 
+<TreePtr<Node>> UNOP_SIGN				_("unary operator signifier")
 <TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator signifier")
 <TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator signifier")
+<TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
 stmt_high
@@ -761,6 +763,7 @@ expr_mul_etc 		: expr_prefix
 		
 expr_prefix : expr_postfix
 			|                            PREFIX_OP_SIGN expr_prefix { $$ = $1->OnArgsList({$2}, @2); }
+			|                            	  UNOP_SIGN expr_prefix { $$ = $1->OnArgsList({$2}, @2); }
 			| 					            C_PREFIX_OP	expr_prefix	{ $$ = vn->OnPrefixOperator($1)->OnArgsList({$2}, @2); }
 			| 					                    '&' expr_prefix	{ $$ = vn->OnPrefixOperator("&")->OnArgsList({$2}, @2); }
 			| 					                    '*' expr_prefix	{ $$ = vn->OnPrefixOperator("*")->OnArgsList({$2}, @2); }
@@ -779,6 +782,7 @@ expr_prefix : expr_postfix
 // PostfixOp operators are treated like method calls, operand is regarded as object
 expr_postfix: expr_primary     
 			| expr_postfix POSTFIX_OP_SIGN 					 		{ $$ = $2->OnObject($1, @1); }
+			| expr_postfix UNOP_SIGN 						 		{ $$ = $2->OnObject($1, @1); }
 			| expr_postfix C_PRE_OR_POSTFIX_OP 				 		{ $$ = vn->OnPostfixOperator($2)->OnObject($1, @1); }
 			| expr_postfix '[' expression_boot ']'	 				{ $$ = vn->OnSubscript()->OnObject($1, @1)->OnArgsList({$3}, @3); }
 			| expr_postfix argumentation							{ $$ = vn->OnCall()->OnObject($1, @1)->OnArgumentation($2, @2); } 

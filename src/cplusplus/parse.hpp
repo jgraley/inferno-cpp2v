@@ -1070,7 +1070,7 @@ private:
         TreePtr<Operator> o;
         switch( Kind )
         {
-#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
             case clang::tok::TOK: \
                 o=MakeTreeNode<NODE>();\
                 break;
@@ -1100,7 +1100,7 @@ private:
 
         switch( Kind )
         {
-#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
             case clang::tok::TOK: \
                 o=MakeTreeNode<NODE>(); \
                 break;
@@ -1120,7 +1120,7 @@ private:
 
         switch( Kind )
         {
-#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
             case clang::tok::TOK:\
                 o=MakeTreeNode<NODE>(); \
                 break;

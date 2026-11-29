@@ -309,7 +309,7 @@ TreePtr<Node> VNLangActions::OnTypeSpecifierSeq( multiset<string> specifiers, Sy
 
 TreePtr<Node> VNLangActions::OnPrefixOperator( string tok )
 {
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) \
+#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
     if( tok==TEXT ) \
 		return MakeTreeNode<CPPTree::NAME>(); 
 #include "tree/operator_data.inc"
@@ -319,7 +319,7 @@ TreePtr<Node> VNLangActions::OnPrefixOperator( string tok )
 
 TreePtr<Node> VNLangActions::OnPostfixOperator( string tok )
 {
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) \
+#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
     if( tok==TEXT ) \
 		return MakeTreeNode<CPPTree::NAME>(); 
 #include "tree/operator_data.inc"	
@@ -329,7 +329,7 @@ TreePtr<Node> VNLangActions::OnPostfixOperator( string tok )
 
 TreePtr<Node> VNLangActions::OnInfixOperator( string tok )
 {
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC) \
+#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
     if( tok==TEXT ) \
 		return MakeTreeNode<CPPTree::NAME>(); 
 #include "tree/operator_data.inc"	

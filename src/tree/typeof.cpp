@@ -218,13 +218,13 @@ AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTr
 #define SPECIAL GetSpecial( kit, op, optypes )
 
     if(false) {}
-#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define INFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
     else if( AugTreePtr<NODE>::DynamicCast(op) ) \
         return CAT;
-#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define PREFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
     else if( AugTreePtr<NODE>::DynamicCast(op) ) \
         return CAT;
-#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC) \
+#define POSTFIX(TOK, TEXT, NODE, BASE, CAT, PROD, ASSOC, TOKEN) \
     else if( AugTreePtr<NODE>::DynamicCast(op) ) \
         return CAT;
 #include "tree/operator_data.inc"
