@@ -2564,14 +2564,32 @@ TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location )
 //////////////////////////// PrefixOp ///////////////////////////////
 
 TreePtr<Node> PrefixOp::OnObject( TreePtr<Node> object, Location loc )
-{
-	// OnObject causes prefix operators to evolve into postfix where possible, otherwise not allowed.
+{	
+	// OnObject causes prefix operators to evolve into postfix where possible.
+	TreePtr<Node> evolved;	
 	if( dynamic_cast<PreIncrement *>(this) )
-		return MakeTreeNode<PostIncrement>()->OnObject(object, loc);
+		evolved = MakeTreeNode<PostIncrement>();
 	else if( dynamic_cast<PreDecrement *>(this) )
-		return MakeTreeNode<PostDecrement>()->OnObject(object, loc);
+		evolved = MakeTreeNode<PostDecrement>();
+	else 
+		Syntax::OnObject( object, loc ); // i.e., not allowed
+		
+	// We need to perform the action on the evolved node
+	return evolved->OnObject( object, loc );			
+}
+
+
+TreePtr<Node> PrefixOp::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc )
+{
+	TreePtr<Node> evolved;
+	// OnTwoArgs causes prefix operators to evolve into binops where possible, otherwise not allowed.
+	if( dynamic_cast<Minus *>(this) )
+		evolved = MakeTreeNode<Subtract>();
 	else
-		return Syntax::OnObject( object, loc );			
+		Syntax::OnTwoArgs( arg_l, arg_r, loc ); // i.e., not allowed
+	
+	// We need to perform the action on the evolved node
+	return evolved->OnArgsList({arg_l, arg_r}, loc);
 }
 
 
@@ -2755,6 +2773,10 @@ Syntax::Association NODE::GetAssociation() const \
 string NODE::GetKeyword( Policy ) const \
 { \
 	return string(TEXT); \
+} \
+Syntax::Token NODE::GetSignifierToken() const \
+{ \
+	return YY::VNLangParser::token::TOKEN; \
 }
 
 #include "operator_data.inc"

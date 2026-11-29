@@ -1298,6 +1298,7 @@ struct PrefixOp : Unop
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
 	Token GetSignifierToken() const override; 
 	TreePtr<Node> OnObject( TreePtr<Node> object, Location loc ) override;
+	TreePtr<Node> OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc ) override;
 };
 
 
@@ -1385,6 +1386,7 @@ struct NODE : BASE \
 	Production GetMyProductionTerminal() const override; \
 	Association GetAssociation() const override; \
 	string GetKeyword( Policy ) const override; \
+	Token GetSignifierToken() const override; \
 }; \
 
 #include "operator_data.inc"
