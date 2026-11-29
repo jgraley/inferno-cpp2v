@@ -1296,6 +1296,7 @@ struct PrefixOp : Unop
 { 
 	NODE_FUNCTIONS
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+	Token GetSignifierToken() const override; 
 };
 
 
@@ -1304,6 +1305,7 @@ struct PostfixOp : Unop
 { 
 	NODE_FUNCTIONS
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override; 
+	Token GetSignifierToken() const override; 
 };
 
 

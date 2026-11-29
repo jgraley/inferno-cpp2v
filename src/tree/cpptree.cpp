@@ -2577,6 +2577,12 @@ string PrefixOp::GetRender( VN::RendererInterface *renderer, Production, Policy 
 	       (paren?")":""); \
 }
 
+
+Syntax::Token PrefixOp::GetSignifierToken() const
+{
+	return YY::VNLangParser::token::TOK_PREFIX_OP_SIGN;
+}
+
 //////////////////////////// PostfixOp ///////////////////////////////
 
 string PostfixOp::GetRender( VN::RendererInterface *renderer, Production, Policy policy ) 
@@ -2585,6 +2591,12 @@ string PostfixOp::GetRender( VN::RendererInterface *renderer, Production, Policy
 	return renderer->DoRender( &*operands_it, GetMyProductionTerminal(), policy) + 
 	       GetKeyword(policy); 
 } 
+
+
+Syntax::Token PostfixOp::GetSignifierToken() const
+{
+	return YY::VNLangParser::token::TOK_POSTFIX_OP_SIGN;
+}
 
 //////////////////////////// Binop ///////////////////////////////
 
