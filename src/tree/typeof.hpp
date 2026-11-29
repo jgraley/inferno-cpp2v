@@ -40,6 +40,8 @@ public:
     // If you have kit and an Expression, well done! You can call this one
     AugTreePtr<CPPTree::Type> Get( const TransKit &kit, AugTreePtr<CPPTree::Expression> o ) const;
 
+	bool ActsOnType() const override;
+
 private:    
     AugTreePtr<CPPTree::Type> GetRegularOperator( const TransKit &kit, AugTreePtr<CPPTree::Operator> op, list<AugTreePtr<CPPTree::Type>> optypes ) const;
     AugTreePtr<CPPTree::Type> GetStandard( const TransKit &kit, list<AugTreePtr<CPPTree::Type>> &optypes ) const;
@@ -50,6 +52,9 @@ private:
 public:
     static TypeOf instance; 
 };
+
+extern Transformation *TryGetTransformationInstanceByName( string ascii_text );
+
 
 #endif
 

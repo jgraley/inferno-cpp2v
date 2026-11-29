@@ -50,10 +50,23 @@ catch( TransUtilsInterface::UnknownNode &)
 #endif        
     throw DeclarationNotFound();
 }
+   
     
+bool DeclarationOf::ActsOnType() const
+{
+	return false;
+}
+
 
 // TODO Use these instead of constructing a temp (could contain lookup tables etc in the future)
 DeclarationOf DeclarationOf::instance; 
+
+
+bool TypeDeclarationOf::ActsOnType() const
+{
+	return true;
+}
+
 TypeDeclarationOf TypeDeclarationOf::instance; 
 
 // Look for a record, skipping over typedefs. Returns nullptr if not a record.

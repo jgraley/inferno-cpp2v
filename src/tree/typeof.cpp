@@ -148,6 +148,13 @@ AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expressio
     }
 }
 
+
+bool TypeOf::ActsOnType() const
+{
+	return false;
+}
+
+
 // Just discover the type of operators, where the types of the operands have already been determined
 // Note we always get a Sequence, even when the operator is commutative
 AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> optypes ) const
@@ -398,4 +405,17 @@ AugTreePtr<CPPTree::Type> TypeOf::GetLiteral( const TransKit &kit, AugTreePtr<Li
 
 
 TypeOf TypeOf::instance; 
+
+
+Transformation *TryGetTransformationInstanceByName( string ascii_text )
+{
+	if( ascii_text=="TypeOf" )
+		return &TypeOf::instance;
+	else if( ascii_text=="DeclarationOf" )
+		return &DeclarationOf::instance;		
+	else if( ascii_text=="TypeDeclarationOf" )
+		return &TypeDeclarationOf::instance;
+	else 
+	    return nullptr; // Failure
+}	
 

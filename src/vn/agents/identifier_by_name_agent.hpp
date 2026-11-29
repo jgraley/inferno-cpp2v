@@ -30,6 +30,8 @@ namespace CPPTree
 /// the identiy proprty itself that matters with identifiers). 
 struct IdentifierByNameAgent : public virtual NonlocatingAgent 
 {
+	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
+
     IdentifierByNameAgent( string n ) : name(n) {}
 	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
 
@@ -74,7 +76,6 @@ struct IdentifierByNameAgent : public virtual NonlocatingAgent
     bool IsFixedType() const final;
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
-	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
 
     string name;
 

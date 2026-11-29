@@ -281,7 +281,9 @@ public:
                                                      AugTreePtr<Node> node ) const = 0;    // Root of the subtree we want to modify                                      
 
     AugTreePtr<Node> ApplyTransformation( const TransKit &kit, // Handy functions
-                                          AugTreePtr<Node> node ) const;    // Root of the subtree we want to modify                                      
+                                          AugTreePtr<Node> node ) const;    // Root of the subtree we want to modify     
+                                          
+	virtual bool ActsOnType() const = 0;
 };
 
 #endif

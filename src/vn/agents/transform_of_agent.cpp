@@ -400,3 +400,11 @@ string TransformOfAgent::GetTrace() const
     return TransformOfAgent::GetName(); // No v-call, use our one
 }
 
+
+Syntax::Token TransformOfAgent::GetSignifierToken() const
+{
+	if( transformation->ActsOnType() )
+		return YY::VNLangParser::token::TOK_TRANSFORM_TYPE;
+	else
+		return YY::VNLangParser::token::TOK_TRANSFORM_NORMAL;			
+}

@@ -18,6 +18,18 @@ using namespace CPPTree;
 
 //---------------------------------- IdentifierByNameAgent ------------------------------------    
 
+TreePtr<Node> IdentifierByNameAgent::TryMakeFromDestignatedType( string type_ns, string type_name )
+{
+#define NODE(NS, NAME) \
+	if( #NS==type_ns && "Specific" #NAME "Identifier"==type_name ) \
+		return MakeTreeNode<Specific##NAME##IdentifierByNameAgent>(); \
+	else
+#include "tree/identifier_names.inc"	
+#undef NODE
+		return nullptr;
+}	
+
+
 TreePtr<Node> IdentifierByNameAgent::OnArgsList( list<TreePtr<Node>> args, Location loc )
 {
 	if( args.size() != 1 )
@@ -172,16 +184,6 @@ Graphable::NodeBlock IdentifierByNameAgent::GetGraphBlockInfo() const
 }
 
 
-TreePtr<Node> IdentifierByNameAgent::TryMakeFromDestignatedType( string type_ns, string type_name )
-{
-#define NODE(NS, NAME) \
-	if( #NS==type_ns && "Specific" #NAME "Identifier"==type_name ) \
-		return MakeTreeNode<Specific##NAME##IdentifierByNameAgent>(); \
-	else
-#include "tree/identifier_names.inc"	
-#undef NODE
-		return nullptr;
-}	
 
 //---------------------------------- SpecificAssetIdentifierByNameAgent ------------------------------------    
 

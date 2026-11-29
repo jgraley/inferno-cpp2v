@@ -148,26 +148,21 @@ YY::VNLangParser::symbol_type VNLangRecogniser::OnIdBuilderLexeme(wstring text, 
 
 YY::VNLangParser::symbol_type VNLangRecogniser::OnTransformLexeme(wstring text, Syntax::Location loc) const
 {
-	string ascii_text = ToASCII(text.substr(1));
 	
-	// Transformations that act on normal scopes (instances, in this case)
-	if( ascii_text=="TypeOf" )
-		return YY::VNLangParser::make_TRANSFORM_NORMAL( MakeTreeNode<TransformOfAgent>( &TypeOf::instance ), 
-		                                                any_cast<YY::VNLangParser::location_type>(loc) );
+	string ascii_text = ToASCII(text.substr(1));
+	Transformation *t = TryGetTransformationInstanceByName(ascii_text);
+	
+	if( !t )
+		throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
+			  SSPrintf("Unrecognised transform: %s", DiagQuote(text).c_str()) ); 
+		
+	TreePtr<Node> node = MakeTreeNode<TransformOfAgent>(t);
 
-	// Transformations that act on unified scopes (instances or types, in this case)
-	if( ascii_text=="DeclarationOf" )
-		return YY::VNLangParser::make_TRANSFORM_NORMAL( MakeTreeNode<TransformOfAgent>( &DeclarationOf::instance ), 
-		                                                any_cast<YY::VNLangParser::location_type>(loc) );
+	Syntax::Token token_kind = node->GetSignifierToken();
 
-	// Transformations that act on unified scopes (instances or types, in this case)
-	if( ascii_text=="TypeDeclarationOf" )
-		return YY::VNLangParser::make_TRANSFORM_TYPE( MakeTreeNode<TransformOfAgent>( &TypeDeclarationOf::instance ), 
-		                                              any_cast<YY::VNLangParser::location_type>(loc) );
-
-	// In these scopes, there are no designations so we must succeed and can raise an error here if we don#t
-	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
-	    SSPrintf("Unrecognised transform: %s", DiagQuote(text).c_str()) ); 
+	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(token_kind), 
+	                                      std::move(node), 
+	                                      any_cast<YY::VNLangParser::location_type>(loc) );		
 }
 
 

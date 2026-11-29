@@ -32,6 +32,7 @@ public:
 class DeclarationOf : public BaseDeclarationOf
 {
 public:
+	bool ActsOnType() const override;
     static DeclarationOf instance;
 };
 
@@ -43,6 +44,7 @@ public:
 class TypeDeclarationOf : public BaseDeclarationOf
 {
 public:
+	bool ActsOnType() const override;
     static TypeDeclarationOf instance;
 };
 

@@ -24,6 +24,7 @@ class TransformOfAgent : public virtual RelocatingAgent,
 {
 public:    
     SPECIAL_NODE_FUNCTIONS    
+
 	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
     shared_ptr<const Node> GetPatternPtr() const
     {
@@ -157,7 +158,8 @@ public:
     NodeBlock GetGraphBlockInfo() const final;
     string GetName() const override;
     string GetTrace() const override;
-    
+	Syntax::Token GetSignifierToken() const override;
+
     TreePtr<Node> pattern; 
     Transformation *transformation;
 };

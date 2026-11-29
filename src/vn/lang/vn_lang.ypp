@@ -350,7 +350,6 @@ compound	: compound_prefix
 // sugar for now.
 compound_prefix : compound_primary 
 				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); }
-				|       				   TRANSFORM_NORMAL compound_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); } // TODO why no ()?
 				|  						     stuff_op_scope compound_prefix	{ $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
 				|                    restricted_stuff_scope compound_prefix { $$ = vn->OnStuff($2, $1, VN::Limit()); }
 				|                         depth_stuff_scope compound_prefix { $$ = vn->OnStuff($2, nullptr, $1); }
@@ -944,8 +943,7 @@ type_primary: type_vn_prim
 type_vn_prim: type_id_primary
 			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 			| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP { $$ = vn->OnDelta($2, $4); }
-			| TRANSFORM_TYPE '(' unified_clause ')'		 						 { $$ = $1->OnArgsList( { $3 }, @3 );
-; }
+			| TRANSFORM_TYPE '(' unified_clause ')'		 						 { $$ = $1->OnArgsList( { $3 }, @3 ); }
 // TODO restricted star on types, probably needs to be typalised to avoid conflict with wildcarded access spec
 
 type_id_primary 	: DESIGNATED_TYPE     						

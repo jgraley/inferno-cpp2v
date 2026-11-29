@@ -34,7 +34,8 @@ namespace CPPTree
 /// in some sense you are "merging" objects with identifiers.
 struct BuildIdentifierAgent : public virtual BuilderAgent    
 {
-    // TODO do this via a transformation as with TransformOf/TransformOf
+	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
+
     BuildIdentifierAgent( string s ) : format(s) {}
 	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location loc ) override;
 
@@ -49,7 +50,6 @@ struct BuildIdentifierAgent : public virtual BuilderAgent
     bool IsFixedType() const final;    
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
-	static TreePtr<Node> TryMakeFromDestignatedType( string type_ns, string type_name );
 
     Sequence<Node> sources;
     string format;
