@@ -944,7 +944,7 @@ type_primary: type_vn_prim
 type_vn_prim: type_id_primary
 			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 			| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP { $$ = vn->OnDelta($2, $4); }
-			| TRANSFORM_NAME_TYPE OPEN_VN unified_clause CLOSE_VN 				 { $$ = vn->OnTransform($1, @1, $3, @3); }
+			| TRANSFORM_NAME_TYPE '(' unified_clause ')'		 				 { $$ = vn->OnTransform($1, @1, $3, @3); }
 // TODO restricted star on types, probably needs to be typalised to avoid conflict with wildcarded access spec
 
 type_id_primary 	: DESIGNATED_TYPE     						
@@ -970,7 +970,7 @@ vn_disloc_prefix:  						        stuff_op_scope unified_prefix { $$ = vn->OnStuf
 vn_primary 		: DESIGNATED_EXPR
 				| DESIGNATED_STAR
 				| DELTA_COMPARE_OP expression_boot DELTA_REPLACE_OP expression_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
-				| TRANSFORM_NAME_NORMAL OPEN_VN unified_clause CLOSE_VN	{ $$ = vn->OnTransform($1, @1, $3, @3); }
+				| TRANSFORM_NAME_NORMAL '(' unified_clause ')'		{ $$ = vn->OnTransform($1, @1, $3, @3); }
 
 // Keep this long-hand for symmetry with versions that only allow eg ..._IN_RECORD
 vn_any_node		: ANY_NODE_IN_RECORD								{ $$ = nullptr; }
