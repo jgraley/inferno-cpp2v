@@ -37,12 +37,8 @@ public:
 	
 	TreePtr<Node> OnTypeSpecifierSeq( multiset<string> specifiers, Syntax::Location loc );
 	
-	TreePtr<Node> OnInfixOperator( string tok );
-	TreePtr<Node> OnPrefixOperator( string tok );
-	TreePtr<Node> OnPostfixOperator( string tok );
 	TreePtr<Node> OnIntegralLiteral( string text, Syntax::Location loc ); 
 	TreePtr<Node> OnStringLiteral( wstring value );
-	TreePtr<Node> OnConditionalOperator();	
 	TreePtr<Node> OnSubscript();	
 	TreePtr<Node> OnCompound( list<TreePtr<Node>> members, Syntax::Location memb_loc, list<TreePtr<Node>> statements, Syntax::Location stmt_loc );	
 	TreePtr<Node> OnCodeUnit( list<TreePtr<Node>> members, Syntax::Location memb_loc );	

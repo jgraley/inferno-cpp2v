@@ -1395,7 +1395,7 @@ struct NODE : BASE \
 #include "operator_data.inc"
 
 
-/// The termary ?: operator
+/// The termary ?: operator, signified by the first symbol, i.e. the ?
 struct ConditionalOperator : Operator
 {
 	NODE_FUNCTIONS_FINAL
@@ -1405,7 +1405,9 @@ struct ConditionalOperator : Operator
 	
 	Production GetMyProductionTerminal() const override;
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override;
+	string GetKeyword( Policy ) const override; 
 	TreePtr<Node> OnArgsList( list<TreePtr<Node>> args, Location ) override;
+	Token GetSignifierToken() const override; 
 };
 
 

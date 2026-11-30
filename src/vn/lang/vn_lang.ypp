@@ -99,7 +99,6 @@
 	ANY_NODE_IN_OTHER					        _("‽ (in other)")
 	STAR 									    _("★")
 	RESTRICTED_STAR 							_("☆")
-	TRANSFORM_OP						        _("⤨")
 	NEGATION_OP							        _("¬")
 	CONJUNCTION_OP						        _("∧")
 	DISJUNCTION_OP						        _("∨")
@@ -110,7 +109,7 @@
 	TYPE_INDICATOR						        _("⍑")
 	CODE_UNIT 							        _("∞")
 	RESOLUTION_OP 						        _("::")
-	RANGE_OP 							        _("..")
+	DOT_DOT 							        _("..")
     STATIC_KEYWORD								
 	TYPENAME_KEYWORD						    
 	ELSE_KEYWORD					 			// eg else
@@ -124,8 +123,8 @@
 <string>    NEW_ASCII_NAME 					_("ASCII name")
 <wstring>   NEW_UNICODE_NAME 				_("Unicode name")
 <const ANDBlock *>	NODE_NAMESPACE			_("scope resolving name")
-<TreePtr<Node>> TRANSFORM_TYPE				_("type transform")
-<TreePtr<Node>> TRANSFORM_NORMAL			_("sing_stmt transform")
+<TreePtr<Node>> TRANSFORM_TYPE				_("type transformation")
+<TreePtr<Node>> TRANSFORM_NORMAL			_("statement/expression transformation")
 <TreePtr<Node>>	DESIGNATED_STMT			_("designated statement")
 <TreePtr<Node>>	DESIGNATED_EXPR			_("designated expression")
 <TreePtr<Node>>	DESIGNATED_LABEL_ID		_("designated label identifier")
@@ -188,7 +187,8 @@
 <TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator")
 <TreePtr<Node>> PURE_ASSIGN_OP_SIGN	    _("assign operator")
 <TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator")
-
+<TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator")
+<TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
@@ -429,7 +429,7 @@ instance_pre	: qualifiers
 				| qualifiers INSTANCE_SIGN								{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
 				| INSTANCE_SIGN 										{ $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $1) ); }
 
-memb_inits	: memb_inits ',' memb_init_element							{ $$ = $1; $$.push_back($3); }
+memb_inits	: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
 			| memb_init_element											{ $$ = {$1}; }
 
 memb_init_boot	: memb_init_element
@@ -525,7 +525,7 @@ params_scope	: '(' 										{ $$ = make_shared<VN::ParameterisationScopeGnomon>
 															  vn->AddGnomon($$); } 
 
 parameters		: param_element								{ $$.push_back($1); }
-				| parameters ',' param_element				{ $$ = $1; $$.push_back($3); }			
+				| parameters COMMA_OP_SIGN param_element	{ $$ = $1; $$.push_back($3); }			
 		
 param_element	: parameter
 				| star
@@ -556,7 +556,7 @@ record_scope    : RECORD_KEYWORD declaring_type_id_primary        				{ $$ = { $
 																		  vn->AddGnomon($$.gnomon); } 
 																			                                                  
 bases			: base_element                                          	{ $$.push_back($1); } 
-				| bases ',' base_element									{ $$ = $1; $$.push_back($3); } 
+				| bases COMMA_OP_SIGN base_element							{ $$ = $1; $$.push_back($3); } 
       
 base_element	: base      
 				| star
@@ -584,23 +584,23 @@ access_extras	: ACC_NODE_KEYWORD
 enum			: enum_scope '{' enumerators '}'		 					{ $$ = $1.node->OnMembers( $3, @3 ); }
 				| enum_scope '{' '}'		 								{ $$ = $1.node; }
              
-enum_scope      : enum_node declaring_type_id_primary       							{ $$ = { $1->OnIdentifier($2, @2), 
-																		                 vn->MakeRecordScopeGnomon($1) }; 
-																				  vn->AddGnomon($$.gnomon); } 
+enum_scope      : enum_node declaring_type_id_primary       				{ $$ = { $1->OnIdentifier($2, @2), 
+																                     vn->MakeRecordScopeGnomon($1) }; 
+																 				     vn->AddGnomon($$.gnomon); } 
 																			  
 enum_node		: ENUM_KEYWORD												
                                                                                                                                                        
 enumerators		: enum_element												{ $$.push_back($1); }
-				| enumerators ',' enum_element 								{ $$ = $1; $$.push_back($3); }
+				| enumerators COMMA_OP_SIGN enum_element 					{ $$ = $1; $$.push_back($3); }
 
 enum_element	: enumerator
 				| star
 				|              	         RESTRICTED_STAR enumerator 		{ $$ = vn->OnStar($2); }
 
 enumerator		: prototype_enumerator
-				| prototype_enumerator PURE_ASSIGN_OP_SIGN assign_init					{ $$ = $1->OnInitialiser($3, @3); } 
+				| prototype_enumerator PURE_ASSIGN_OP_SIGN assign_init		{ $$ = $1->OnInitialiser($3, @3); } 
 
-prototype_enumerator 	: declaring_asset_id 									{ $$ = vn->OnEnumerator(@1)->OnIdentifier( $1, @1 ); }
+prototype_enumerator 	: declaring_asset_id 								{ $$ = vn->OnEnumerator(@1)->OnIdentifier( $1, @1 ); }
 
 //////////////////////////////// SINGULAR STATEMENTS ////////////////////////////////////                 
 // Syntax for statements in a production that only accomodates exactly one statement node.
@@ -670,7 +670,7 @@ stmt_primary	: DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP sing_stmt_boot D
 // #903 generalise to comma separated args
 arrival		: ARRIVAL_KEYWORD 										
 			| ARRIVAL_KEYWORD expression								{ $$ = $1->OnArgsList({$2}, @2); } 
-			| ARRIVAL_KEYWORD expression RANGE_OP expression  			{ $$ = $1->OnArgsList({$2, $4}, @2+@4); }
+			| ARRIVAL_KEYWORD expression DOT_DOT expression  			{ $$ = $1->OnArgsList({$2, $4}, @2+@4); }
 			| declaring_label_id  			 							{ $$ = vn->OnLabel($1, @1); } 
 			| ANY_NODE_IN_COMPOUND 			 							{ $$ = vn->OnLabel(nullptr, @1); } 
 
@@ -723,14 +723,14 @@ expression			: expr_comma_op
                                    
 expr_comma_op       : expr_no_comma_op
 // Operator comma removed due to ambiguity with ∧ and ∨. Comma is lower in the case of eg parameters but higher here.
-//                    | expr_comma_op ',' expr_no_comma_op						{ $$ = vn->OnInfixOperator(",")->OnArgsList({$1, $3}, @$); }  
+//                    | expr_comma_op COMMA_OP_SIGN expr_no_comma_op			{ $$ = $2->OnArgsList({$1, $3}, @$); }  
                     
 expr_no_comma_op 	: expr_assignment
 					
 expr_assignment 	: expr_logical_or 
 					| 	    expr_logical_or PURE_ASSIGN_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
 					|        expr_logical_or ASSIGNMENT_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
-					|   	 expr_logical_or '?' expression ':' expr_assignment	{ $$ = vn->OnConditionalOperator()->OnArgsList({$1, $3, $5}, @$); }
+					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_assignment { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
 
 expr_logical_or 	: expr_logical_and
 					| expr_logical_or LOGICAL_OR_OP_SIGN expr_logical_and		{ $$ = $2->OnArgsList({$1, $3}, @$); }
@@ -775,6 +775,7 @@ expr_prefix : expr_postfix
 			|                		      BUILD_SIZE_OP stmt_prefix { $$ = vn->OnBuildSize($2); } 
 			|                	          BUILD_SIZE_OP expr_prefix { $$ = vn->OnBuildSize($2); } 
 			|                            STRINGIZE_OP any_id_prefix { $$ = vn->OnStringize($2); } 
+			| 						TRANSFORM_NORMAL unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
 			| vn_disloc_prefix 
 			
 // PostfixOp operators are treated like method calls, operand is regarded as object
@@ -882,7 +883,7 @@ argumentation	: OPEN_MAP_CALL map_args CLOSE_MAP_CALL			{ $$ = vn->OnMapArgs()->
 				| '(' ')'	 									{ $$ = vn->OnSeqArgs(); }
 		
 map_args		: map_arg_element								{ $$.push_back($1); }
-				| map_args ',' map_arg_element					{ $$ = $1; $$.push_back($3); }			
+				| map_args COMMA_OP_SIGN map_arg_element		{ $$ = $1; $$.push_back($3); }			
 		
 map_arg_element	: map_arg		
 				| star	
@@ -892,8 +893,8 @@ map_arg_element	: map_arg
 map_arg			: asset_id_prefix MAP_ARG_OP expr_no_comma_op			{ $$ = vn->OnIdValuePair()->OnArgsList({$1, $3}, @$); }
 				| vn_any_node
 								
-arguments		: argument_element								{ $$.push_back($1); }
-				| arguments ',' argument_element				{ $$ = $1; $$.push_back($3); }			
+arguments		: argument_element										{ $$.push_back($1); }
+				| arguments COMMA_OP_SIGN argument_element				{ $$ = $1; $$.push_back($3); }			
 
 argument_element: argument		
 				
@@ -929,6 +930,7 @@ type_prefix : type_postfix
 			| 							      POINTER_IS_OP type_prefix	{ $$ = vn->OnPointerIs($2); }
 			| 							        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
 			|                          		   TYPE_INDICATOR typalised { $$ = $2; }
+			| 							  TRANSFORM_TYPE unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
 
 // Things that are not obviously types, and have to be indicated as such using ⍑
 typalised	: vn_any_node
@@ -948,7 +950,6 @@ type_primary: type_vn_prim
 type_vn_prim: type_id_primary
 			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 			| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP { $$ = vn->OnDelta($2, $4); }
-			| TRANSFORM_TYPE '(' unified_clause ')'		 						 { $$ = $1->OnArgsList( { $3 }, @3 ); }
 // TODO restricted star on types, probably needs to be typalised to avoid conflict with wildcarded access spec
 
 type_id_primary 	: DESIGNATED_TYPE     						
@@ -974,7 +975,6 @@ vn_disloc_prefix:  						        stuff_op_scope unified_prefix { $$ = vn->OnStuf
 vn_primary 		: DESIGNATED_EXPR
 				| DESIGNATED_STAR
 				| DELTA_COMPARE_OP expression_boot DELTA_REPLACE_OP expression_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
-				| TRANSFORM_NORMAL '(' unified_clause ')'			{ $$ = $1->OnArgsList( { $3 }, @3 ); }
 
 // Keep this long-hand for symmetry with versions that only allow eg ..._IN_RECORD
 vn_any_node		: ANY_NODE_IN_RECORD								{ $$ = nullptr; }

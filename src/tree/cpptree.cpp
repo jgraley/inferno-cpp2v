@@ -2642,26 +2642,18 @@ Syntax::Association Binop::GetAssociation() const
 
 string Binop::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 { 
-	FTRACE(__LINE__)("<-\n");
 	Production prod_left = GetMyProductionTerminal(); 
-	FTRACE(__LINE__)("<-\n");
 	Production prod_right = GetMyProductionTerminal(); 
-	FTRACE(__LINE__)("<-\n");
 	switch( GetAssociation() ) 
 	{ 
 		case Association::RIGHT: prod_left = BoostPrecedence(prod_left); break; 
 		case Association::LEFT:  prod_right = BoostPrecedence(prod_right); break; 
 	} 
-	FTRACE(__LINE__)("<-\n");
 	list<TreePtrInterface *> ln = GetOperandsList();
-	FTRACE(__LINE__)("<-\n");
 	ASSERT( ln.size()==2 );
 	string s = renderer->DoRender( ln.front(), prod_left, policy ); 
-	FTRACE(__LINE__)("<-\n");
 	s += " " + renderer->DoRenderSignifier(this, policy) + " ";
-	FTRACE(__LINE__)("<-\n");
 	s += renderer->DoRender( ln.back(), prod_right, policy ); 
-	FTRACE(__LINE__)("<-\n");
 	return s; 
 } 
 
@@ -2824,12 +2816,18 @@ Syntax::Production ConditionalOperator::GetMyProductionTerminal() const
 string ConditionalOperator::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
 	return renderer->DoRender( &condition, BoostPrecedence(Production::ASSIGN), policy ) + 
-		   " ? " +
+		   " " + renderer->DoRenderSignifier(this, policy) + " " +
 		   // Middle expression boots parser - so you can't split it up using (), [] etc
 		   renderer->DoRender( &expr_then, Production::BOTTOM_EXPR, policy ) + 
 		   " : " +
 		   renderer->DoRender( &expr_else, Production::ASSIGN, policy );          
 }
+
+
+string ConditionalOperator::GetKeyword( Policy ) const 
+{ 
+	return "?"; 
+} 
 
 
 TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Location )
@@ -2843,6 +2841,11 @@ TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Locatio
 	return TreePtr<Node>( shared_from_this() );	
 }
 
+
+Syntax::Token ConditionalOperator::GetSignifierToken() const 
+{ 
+	return YY::VNLangParser::token::TOK_CONDITIONAL_OP_SIGN; 
+}
 
 //////////////////////////// Subscript ///////////////////////////////
 

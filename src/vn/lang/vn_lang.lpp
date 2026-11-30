@@ -74,7 +74,6 @@ node_name               ({ascii_name}|::)*
 ▲				{ return YY::VNLangParser::make_DELTA_COMPARE_OP(location()); };
 ⯈				{ return YY::VNLangParser::make_DELTA_REPLACE_OP(location()); };
 ⯇				{ return YY::VNLangParser::make_DELTA_END_OP(location()); };
-⤨				{ return YY::VNLangParser::make_TRANSFORM_OP(location()); };
 ¬				{ return YY::VNLangParser::make_NEGATION_OP(location()); };
 ∧				{ return YY::VNLangParser::make_CONJUNCTION_OP(location()); };
 ∨				{ return YY::VNLangParser::make_DISJUNCTION_OP(location()); };
@@ -86,6 +85,8 @@ node_name               ({ascii_name}|::)*
 ∞ 				{ return YY::VNLangParser::make_CODE_UNIT(location()); };
 ★				{ return YY::VNLangParser::make_STAR(location()); } 
 ☆				{ return YY::VNLangParser::make_RESTRICTED_STAR(location()); } 
+
+\.\. 			{ return YY::VNLangParser::make_DOT_DOT(location()); };
 
 ==|!=			{ return recogniser->OnUnquotedLexeme(str(), location()); }
 <|<=|>|>=		{ return recogniser->OnUnquotedLexeme(str(), location()); }
@@ -100,10 +101,9 @@ node_name               ({ascii_name}|::)*
 \|				{ return recogniser->OnUnquotedLexeme(str(), location()); }
 \^				{ return recogniser->OnUnquotedLexeme(str(), location()); }
 &|\*			{ return recogniser->OnUnquotedLexeme(str(), location()); }
+[?,]			{ return recogniser->OnUnquotedLexeme(str(), location()); }
 
-\.\. 			{ return YY::VNLangParser::make_RANGE_OP(location()); };
-
-[()\{\};?:\[\]\.,]	{ return YY::VNLangParser::symbol_type(chr(), location()); }
+[()\{\};:\[\]\.]	{ return YY::VNLangParser::symbol_type(chr(), location()); }
 
 static			{ return YY::VNLangParser::make_STATIC_KEYWORD(location()); }
 typename		{ return YY::VNLangParser::make_TYPENAME_KEYWORD(location()); }

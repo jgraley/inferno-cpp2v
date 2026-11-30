@@ -57,7 +57,7 @@ INFIX(pipepipe             , "||",  LogicalOr,            NonCommutativeBinop,  
 INFIX(pipeequal            , "|=",  AssignmentBitwiseOr,  AssignmentOperator,     BITWISE,    ASSIGN,      RIGHT, TOK_ASSIGNMENT_OP_SIGN )
 INFIX(equal                , "=",   Assign,               AssignmentOperator,     SPECIAL,    ASSIGN,      RIGHT, TOK_PURE_ASSIGN_OP_SIGN )
 INFIX(equalequal           , "==",  Equal,                CommutativeBinop,       COMPARISON, EQ_COMP,     LEFT,  TOK_EQUALITY_OP_SIGN )
-INFIX(comma                , ",",   Comma,                NonCommutativeBinop,    SPECIAL,    COMMA_OP,    LEFT,  TOK_PREFIX_OP_SIGN ) 
+INFIX(comma                , ",",   Comma,                NonCommutativeBinop,    SPECIAL,    COMMA_OP,    LEFT,  TOK_COMMA_OP_SIGN ) 
 
 // save typing by undefining macros
 #undef PREFIX

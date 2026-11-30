@@ -344,14 +344,17 @@ int TransformOfAgent::GetExtenderChannelOrdinal() const
 
 Syntax::Production TransformOfAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
-	return Syntax::Production::PRIMARY_EXPR;
+	return Syntax::Production::PREFIX;
 }
 
 
 string TransformOfAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax::Production surround_prod, Syntax::Policy policy ) const
 {
 	(void)surround_prod;
-	return "⤨" + transformation->GetName() + "(" + renderer->DoRender( &pattern, Syntax::Production::PREFIX, policy ) + ")";
+	return "⤨" + 
+	       transformation->GetName() + 
+	       " " + 
+	       renderer->DoRender( &pattern, Syntax::Production::PREFIX, policy );
 } 
 
     

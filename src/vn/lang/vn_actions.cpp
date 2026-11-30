@@ -307,36 +307,6 @@ TreePtr<Node> VNLangActions::OnTypeSpecifierSeq( multiset<string> specifiers, Sy
 }
 
 
-TreePtr<Node> VNLangActions::OnPrefixOperator( string tok )
-{
-#define PREFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
-    if( tok==TEXT ) \
-		return MakeTreeNode<CPPTree::NAME>(); 
-#include "tree/operator_data.inc"
-	ASSERTFAIL("PrefixOp operator parsed but not found in operator_data.inc"); 
-}
-
-
-TreePtr<Node> VNLangActions::OnPostfixOperator( string tok )
-{
-#define POSTFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
-    if( tok==TEXT ) \
-		return MakeTreeNode<CPPTree::NAME>(); 
-#include "tree/operator_data.inc"	
-	ASSERTFAIL("PostfixOp operator parsed but not found in operator_data.inc"); 	
-}
-
-
-TreePtr<Node> VNLangActions::OnInfixOperator( string tok )
-{
-#define INFIX(TOK, TEXT, NAME, BASE, CAT, PROD, ASSOC, TOKEN) \
-    if( tok==TEXT ) \
-		return MakeTreeNode<CPPTree::NAME>(); 
-#include "tree/operator_data.inc"	
-	ASSERTFAIL("Infix operator parsed but not found in operator_data.inc"); 
-}
-
-
 TreePtr<Node> VNLangActions::OnIntegralLiteral( string text, Syntax::Location loc )
 {
 	// Normalise to upper case
@@ -356,12 +326,6 @@ TreePtr<Node> VNLangActions::OnStringLiteral( wstring wvalue )
 	return MakeTreeNode<CPPTree::SpecificString>(value);
 }
 
-
-TreePtr<Node> VNLangActions::OnConditionalOperator()
-{
-	return MakeTreeNode<CPPTree::ConditionalOperator>();
-}
-	
 
 TreePtr<Node> VNLangActions::OnSubscript()
 {
@@ -865,7 +829,6 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // Agents inherit from nodes so Agent::GetAgentRender() can just be GetRender(). Simplify the call sites.
 
 // C fold-in: 
-// things like OnPrefixOperator() should take an actual parser token not a string
 
 // Types: see https://alx71hub.github.io/hcb/#decl-specifier-seq
 // Keep the () on types for disambiguation unless you can prove away or just rely on designations TODO.
