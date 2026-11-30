@@ -120,7 +120,6 @@ char|short|int|long|signed|unsigned|float|double { return YY::VNLangParser::make
 ⊛{node_name} 	{ return recogniser->OnIdByNameLexeme(wstr(), location()); }
 ⧇{node_name} 	{ return recogniser->OnIdBuilderLexeme(wstr(), location()); }
 ⤨{ascii_name}	{ return recogniser->OnTransformLexeme(wstr(), location()); }
-
 ‽				{ return recogniser->OnAnyNodeLexeme(location()); } 
 
 %%

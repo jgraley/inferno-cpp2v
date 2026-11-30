@@ -139,9 +139,11 @@ Syntax::Token Expression::GetSignifierToken() const
 
 Syntax::Production Type::GetMyProductionTerminal() const
 {
+	return Production::PRIMARY_TYPE;
+
 	// GetMyProductionTerminal on types is for non-booted anonymous types eg with auto a = new <here>;
 	// Default shall be to stmt_boot (i.e. force parentheses).
-	return Production::BOTTOM_EXPR;
+	//return Production::BOTTOM_EXPR;
 }
 
 
