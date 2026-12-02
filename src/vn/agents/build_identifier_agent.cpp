@@ -66,7 +66,7 @@ TreePtr<Node> BuildIdentifierAgent::BuildNewSubtree(const SCREngine *acting_engi
 string BuildIdentifierAgent::GetNewName(const SCREngine *acting_engine)
 {
     INDENT("B");
-    list<string> ls;
+    vector<string> vs;
     bool all_same = true;
     for( TreePtrInterface &source : sources )
     {
@@ -86,21 +86,21 @@ string BuildIdentifierAgent::GetNewName(const SCREngine *acting_engine)
 		else
 			ASSERT(false)("Unacceptable parameter to BuildIdentifierAgent: ")(param);
 		   
-        ls.push_back( s );
+        vs.push_back( s );
     }
 
     ASSERT( !format.empty() ); // Format string is now required - so can be understood as similar to printf
 
     // Use sprintf to build a new identifier based on the found one. Obviously %s
     // becomes the old identifier's name.
-    switch( ls.size() )
+    switch( vs.size() )
     {
         case 0:
             return SSPrintf( format.c_str() );
         case 1:
-            return SSPrintf( format.c_str(), ls.front().c_str() );
+            return SSPrintf( format.c_str(), vs[0].c_str() );
         case 2:
-            return SSPrintf( format.c_str(), ls.front().c_str(), next(ls.begin())->c_str() );
+            return SSPrintf( format.c_str(), vs[0].c_str(), vs[1].c_str() );
         default:
             ASSERTFAIL("Please add more cases to GetNewName()");
     }
@@ -141,14 +141,18 @@ string BuildIdentifierAgent::GetDesignationNameHint() const
 		return "new_" + t;
 	}
 	
-    switch( sources.size() )
+	vector<string> vs;
+    for( TreePtrInterface & source : (const_cast<BuildIdentifierAgent *>(this))->sources )
+		vs.push_back( ((TreePtr<Node>)source)->GetDesignationNameHint() );
+	
+    switch( vs.size() )
     {
         case 0:
             return SSPrintf( format.c_str() );
         case 1:
-            return SSPrintf( format.c_str(), "x" );
+            return SSPrintf( format.c_str(), vs[0].c_str() );
         case 2:
-            return SSPrintf( format.c_str(), "x", "y" );
+            return SSPrintf( format.c_str(), vs[0].c_str(), vs[1].c_str() );
         default:
             ASSERTFAIL("Please add more cases to GetDesignationNameHint()");
 	}

@@ -36,7 +36,7 @@ string StringizeAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax::
     
 string StringizeAgent::GetDesignationNameHint() const
 {
-	return "stringize"; 
+	return "stringized_"+source->GetDesignationNameHint(); 
 } 
 
 

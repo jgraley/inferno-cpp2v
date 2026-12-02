@@ -165,6 +165,12 @@ bool TypeOf::ActsOnType() const
 }
 
 
+string TypeOf::GetReversedName() const
+{
+	return "HasType";
+}
+
+
 // Just discover the type of operators, where the types of the operands have already been determined
 // Note we always get a Sequence, even when the operator is commutative
 AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> optypes ) const
@@ -413,11 +419,11 @@ TypeOf TypeOf::instance;
 
 Transformation *TryGetTransformationInstanceByName( string ascii_text )
 {
-	if( ascii_text=="TypeOf" )
+	if( ascii_text==TypeOf::instance.GetReversedName() )
 		return &TypeOf::instance;
-	else if( ascii_text=="DeclarationOf" )
+	else if( ascii_text==DeclarationOf::instance.GetReversedName() )
 		return &DeclarationOf::instance;		
-	else if( ascii_text=="TypeDeclarationOf" )
+	else if( ascii_text==TypeDeclarationOf::instance.GetReversedName() )
 		return &TypeDeclarationOf::instance;
 	else 
 	    return nullptr; // Failure

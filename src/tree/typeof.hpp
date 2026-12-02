@@ -41,6 +41,7 @@ public:
     AugTreePtr<CPPTree::Type> Get( const TransKit &kit, AugTreePtr<CPPTree::Expression> o ) const;
 
 	bool ActsOnType() const override;
+	string GetReversedName() const override;
 
 private:    
     AugTreePtr<CPPTree::Type> GetRegularOperator( const TransKit &kit, AugTreePtr<CPPTree::Operator> op, list<AugTreePtr<CPPTree::Type>> optypes ) const;

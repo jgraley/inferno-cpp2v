@@ -57,7 +57,7 @@ public:
     NodeBlock GetGraphBlockInfo() const override;    
     string GetDesignationNameHint() const final
     {
-		return "embedded"; 
+		return "embedded";  // Stop looking at children here, to keep length of string sane
 	}    
 private:
     bool is_search;

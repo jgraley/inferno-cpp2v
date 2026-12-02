@@ -59,7 +59,7 @@ class ChildAgent : public DepthAgent,
     NodeBlock GetGraphBlockInfo() const final;
     string GetDesignationNameHint() const final
     {
-		return "child"; 
+		return "child_of_" + terminus->GetDesignationNameHint(); 
 	}  
 };
 
@@ -99,7 +99,7 @@ public:
 
     string GetDesignationNameHint() const final
     {
-		return "stuff"; 
+		return "ancestor_of_" + terminus->GetDesignationNameHint(); 
 	}  
 };
 

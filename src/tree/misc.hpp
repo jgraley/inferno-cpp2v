@@ -33,6 +33,7 @@ class DeclarationOf : public BaseDeclarationOf
 {
 public:
 	bool ActsOnType() const override;
+	string GetReversedName() const override;
     static DeclarationOf instance;
 };
 
@@ -45,6 +46,7 @@ class TypeDeclarationOf : public BaseDeclarationOf
 {
 public:
 	bool ActsOnType() const override;
+	string GetReversedName() const override;
     static TypeDeclarationOf instance;
 };
 

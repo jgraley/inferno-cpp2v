@@ -39,7 +39,8 @@ public:
     }
     string GetDesignationNameHint() const final
     {
-		return "ptr_is"; 
+		return "ptr_is_" + pointer->GetDesignationNameHint(); 
+; 
 	}   
 };
     

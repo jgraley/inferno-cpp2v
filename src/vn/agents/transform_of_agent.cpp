@@ -352,7 +352,7 @@ string TransformOfAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 {
 	(void)surround_prod;
 	return "⤨" + 
-	       transformation->GetName() + 
+	       transformation->GetReversedName() + 
 	       " " + 
 	       renderer->DoRender( &pattern, Syntax::Production::PREFIX, policy );
 } 
@@ -360,12 +360,7 @@ string TransformOfAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
     
 string TransformOfAgent::GetDesignationNameHint() const
 {
-	string s = transformation->GetName();
-	transform(s.begin(), s.end(), s.begin(),
-        [](unsigned char c){ return tolower(c); });
-	// try to address the old issue that the node itself is pre-transform, and it's the child pattern
-	// that must match the transformed subtree.
-	return "has_" + s; 
+	return "instance_of_" + pattern->GetDesignationNameHint();
 } 
 
 

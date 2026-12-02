@@ -58,6 +58,9 @@ public:
     NodeBlock GetGraphBlockInfo() const final;
     string GetDesignationNameHint() const final
     {
+		if( restriction )
+			return restriction->GetDesignationNameHint()+"s"; 
+
 		return "many"; 
 	} 
     bool IsSubContainer() const override;

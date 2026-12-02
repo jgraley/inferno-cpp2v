@@ -39,7 +39,7 @@ public:
     
     string GetDesignationNameHint() const final
     {
-		return "green"; 
+		return "unmodified"; 
 	} 
 	   
     class IsGreenGrassOperator : public SYM::PredicateOperator

@@ -80,6 +80,16 @@ public:
 };
 
 
+class InitialisationScopeGnomon : public ScopeGnomon
+{
+public:	
+	InitialisationScopeGnomon( TreePtr<Node> type_ );
+	string GetMessageText() const override;
+
+	TreePtr<Node> type;
+};
+
+
 class UnknownScopeGnomon : public ScopeGnomon
 {
 public:	

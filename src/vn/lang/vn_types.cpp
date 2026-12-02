@@ -100,6 +100,18 @@ TreePtr<Node> ParameterisationScopeGnomon::GetDeclarationNode(Syntax::Location l
 }
 
 
+InitialisationScopeGnomon::InitialisationScopeGnomon(TreePtr<Node> type_) :
+	type(type_)
+{
+}	
+
+
+string InitialisationScopeGnomon::GetMessageText() const 
+{
+	return "initialisation scope for type " + type->MyBestErrName();
+}
+
+
 UnknownScopeGnomon::UnknownScopeGnomon(string reason_) :
 	reason( reason_ )
 {

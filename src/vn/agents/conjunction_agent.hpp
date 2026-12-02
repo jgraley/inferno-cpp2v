@@ -39,7 +39,7 @@ private:
     }
     string GetDesignationNameHint() const final
     {
-		return "all"; 
+		return "conjunction"; // Stop looking at children here, to keep length of string sane
 	}
 };
 

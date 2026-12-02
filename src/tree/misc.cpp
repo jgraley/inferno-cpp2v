@@ -58,6 +58,12 @@ bool DeclarationOf::ActsOnType() const
 }
 
 
+string DeclarationOf::GetReversedName() const
+{
+	return "HasDeclaration";
+}
+
+
 // TODO Use these instead of constructing a temp (could contain lookup tables etc in the future)
 DeclarationOf DeclarationOf::instance; 
 
@@ -66,6 +72,13 @@ bool TypeDeclarationOf::ActsOnType() const
 {
 	return true;
 }
+
+
+string TypeDeclarationOf::GetReversedName() const
+{
+	return "HasTypeDeclaration";
+}
+
 
 TypeDeclarationOf TypeDeclarationOf::instance; 
 

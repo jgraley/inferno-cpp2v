@@ -62,7 +62,7 @@ public:
     
     string GetDesignationNameHint() const final
     {
-		return "any"; 
+		return "disjunction"; // Stop looking at children here, to keep length of string sane
 	}
 
 private:

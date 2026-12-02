@@ -59,8 +59,8 @@ string Syntax::GetDesignationNameHint() const
 	// To lower case
 	transform(s.begin(), s.end(), s.begin(),
         [](unsigned char c){ return tolower(c); });
-	
-	return "my_"+s; // feeble attempt to stop clashes with keywords in the VN language
+
+	return s;
 }
 
 

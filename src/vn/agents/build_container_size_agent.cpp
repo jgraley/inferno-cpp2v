@@ -43,7 +43,8 @@ string BuildContainerSizeAgent::GetAgentRender( VN::RendererInterface *renderer,
     
 string BuildContainerSizeAgent::GetDesignationNameHint() const
 {
-	return "size";
+	const TreePtr<Node> &cont_node = const_cast<Collection<Node> &>(container).front();
+	return "size_of_"+cont_node->GetDesignationNameHint();
 } 
 
 

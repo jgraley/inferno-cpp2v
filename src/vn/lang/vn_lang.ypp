@@ -212,7 +212,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param bare_initialiser initialiser
-%type <TreePtr<Node>> 				prototype_param prototype_np
+%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np 
 %type <TreePtr<Node>> 				assign_init
 %type <TreePtr<Node>> 				compound compound_prefix compound_primary type_boot 
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
@@ -245,6 +245,7 @@ stmt_high
 %type <shared_ptr<VN::RegularScopeGnomon>>		code_unit_scope compound_scope  stmt_expr_scope
 %type <VN::NodeAndGnomon>			node_full_explicit_start type_full_explicit_start decl_full_explicit_start stmt_full_explicit_start qual_full_explicit_start mi_full_explicit_start label_id_full_explicit_start
 %type <VN::NodeAndGnomon>			record_scope enum_scope
+%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments
@@ -381,26 +382,29 @@ declaration_na	: bare_decl_param ';'
 				| declaration_np									
 
 // Declarations go straight to compound because statement is much too ambiguous.			
-declaration_np	: prototype_param initialiser							{ $$ = $1->OnInitialiser($2, @2); }			
-				| prototype_np initialiser								{ $$ = $1->OnInitialiser($2, @2); }			
-				| prototype_np ':' memb_inits initialiser				{ $$ = $1->OnMemberInits($3, @3); 
-																		  $$ = $1->OnInitialiser($4, @4); } 
-				| prototype_np ';'
-				| prototype_np bare_initialiser	';'						{ $$ = $1->OnInitialiser($2, @2); } 
-				| prototype_np ':' memb_inits bare_initialiser ';'  	{ $$ = $1->OnMemberInits($3, @3); 
-																		  $$ = $1->OnInitialiser($4, @4); } 
+declaration_np	: protoscope_param initialiser							{ $$ = $1.node->OnInitialiser($2, @2); }			
+				| protoscope_np_mi initialiser							{ $$ = $1.node->OnInitialiser($2, @2); }			
+				| prototype_np_mi ';'									
+				| protoscope_np_mi bare_initialiser	';'					{ $$ = $1.node->OnInitialiser($2, @2); } 
 				| record ';'
 				| enum ';'			
 
 bare_decl_param	: prototype_param
-				| prototype_param bare_initialiser					{ $$ = $1->OnInitialiser($2, @2); } // init would be a default on a parameter
+				| protoscope_param bare_initialiser						{ $$ = $1.node->OnInitialiser($2, @2); } // init would be a default on a parameter
 				
 initialiser		: compound
-					
-bare_initialiser: PURE_ASSIGN_OP_SIGN assign_init									{ $$ = $2; } 
-				| DESIGNATED_EXPR	
-				| DESIGNATED_STAR	
+				| DESIGNATED_STMT
 				| INIT_SIGN							
+					
+bare_initialiser: PURE_ASSIGN_OP_SIGN assign_init						{ $$ = $2; } 
+			
+protoscope_np_mi: prototype_np_mi										{ $$.node = $1; 
+																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
+																		  vn->AddGnomon($$.gnomon); }
+
+protoscope_param: prototype_param										{ $$.node = $1; 
+																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
+																		  vn->AddGnomon($$.gnomon); }
 			
 // Note: C++ grammar allows to go directly into declarator, but we don't since we want to resolve "real" declarators 
 // immediately, and don't want to invoke that mechanism for things that turn out to be something other than a prototype.
@@ -409,6 +413,9 @@ prototype_param	: type_for_declarator declarator							{ $$ = vn->OnDeclaratorDe
 				| instance_pre type_for_declarator declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
 				| type_for_declarator qualifiers declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
 				| instance_pre type_for_declarator qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
+
+prototype_np_mi : prototype_np
+				| prototype_np ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
 				
 prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
 				| instance_pre DESIGNATED_CURRENT_RECORD_ID st_declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
