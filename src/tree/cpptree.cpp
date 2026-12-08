@@ -2891,8 +2891,8 @@ string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production 
 {
 	(void)surround_prod;
 	// Allow render if in an assignment, which will be true in initialiser case due to accomodation
-	if( surround_prod != Production::ASSIGN )
-		throw RefuseDifficultSyntax(); 
+	//if( surround_prod != Production::ASSIGN )
+	//	throw RefuseDifficultSyntax(); 
 		
 	list<string> ls;    	
     for( auto &e : elements )
