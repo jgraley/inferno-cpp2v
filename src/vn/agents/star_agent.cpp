@@ -18,7 +18,7 @@ bool StarAgent::IsStatemental() const
 	auto agent = TryAsAgentConst(restriction);
 	if( agent )
 		return agent->IsStatemental();
-	return restriction->IsStatementalSyntax(); 
+	return restriction->IsStatemental(); 
 }
 
 

@@ -40,9 +40,7 @@ bool Render::IsStatemental(TreePtr<Node> node) const
 {
 	if( !node )
 		return false;
-	if( auto agent = Agent::TryAsAgentConst(node) )
-		return agent->IsStatemental();
-	return node->IsStatementalSyntax(); 
+	return node->IsStatemental(); 
 }
 
 

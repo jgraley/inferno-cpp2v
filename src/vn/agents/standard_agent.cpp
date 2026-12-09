@@ -190,12 +190,6 @@ string StandardAgent::Plan::GetTrace() const
     return algo->GetName() + ".plan" + algo->GetSerialString();
 }
 
-bool StandardAgent::IsStatemental() const
-{
-	return GetArchetypeNode()->IsStatementalSyntax(); 
-}
-
-
 // ---------------------------- Pattern Query ----------------------------------                                               
 
 shared_ptr<PatternQuery> StandardAgent::GetPatternQuery() const
