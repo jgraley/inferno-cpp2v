@@ -78,3 +78,8 @@ Graphable::NodeBlock BuildContainerSizeAgent::GetGraphBlockInfo() const
     return block;
 }
 
+
+bool BuildContainerSizeAgent::IsStatemental() const
+{
+	return false; // Size is an integer, which is expressional
+}

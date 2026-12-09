@@ -186,6 +186,12 @@ Graphable::NodeBlock BuildIdentifierAgent::GetGraphBlockInfo() const
     return block;
 }
 
+
+bool BuildIdentifierAgent::IsStatemental() const
+{
+	return false; // None of the identifiers are statemental (not even label id, which requires a : to be a statement)
+}
+
 //---------------------------------- BuildSpecificAssetIdentifierAgent ------------------------------------    
 
 TreePtr<CPPTree::SpecificIdentifier> BuildSpecificAssetIdentifierAgent::BuildSpecificIdentifier(string format) const

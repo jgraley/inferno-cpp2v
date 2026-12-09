@@ -35,6 +35,7 @@ public:
     {
         return &terminus;
     }
+    bool IsStatemental() const override;
 };
 
 //---------------------------------- ChildAgent ------------------------------------    

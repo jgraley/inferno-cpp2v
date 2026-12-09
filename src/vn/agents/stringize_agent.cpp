@@ -58,3 +58,9 @@ Graphable::NodeBlock StringizeAgent::GetGraphBlockInfo() const
     block.item_blocks = Node::GetSubblocks(const_cast<TreePtr<Node> *>(&source), phase);
     return block;
 }
+
+
+bool StringizeAgent::IsStatemental() const
+{
+	return false; // Stringize returns a string, which is expressional
+}

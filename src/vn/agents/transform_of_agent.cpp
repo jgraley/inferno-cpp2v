@@ -406,3 +406,9 @@ Syntax::Token TransformOfAgent::GetSignifierToken() const
 	else
 		return YY::VNLangParser::token::TOK_TRANSFORM_NORMAL;			
 }
+
+
+bool TransformOfAgent::IsStatemental() const
+{
+	return false; // TODO some of these are statemental because they return declarations, query the transformation itself?
+}

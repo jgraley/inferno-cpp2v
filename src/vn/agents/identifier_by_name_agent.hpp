@@ -76,9 +76,9 @@ struct IdentifierByNameAgent : public virtual NonlocatingAgent
     bool IsFixedType() const final;
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
+	bool IsStatemental() const override;
 
     string name;
-
 };
 
 //---------------------------------- SpecificAssetIdentifierByNameAgent ------------------------------------    

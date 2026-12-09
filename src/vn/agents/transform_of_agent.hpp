@@ -159,6 +159,7 @@ public:
     string GetName() const override;
     string GetTrace() const override;
 	Syntax::Token GetSignifierToken() const override;
+	bool IsStatemental() const override;
 
     TreePtr<Node> pattern; 
     Transformation *transformation;

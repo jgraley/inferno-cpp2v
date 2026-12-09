@@ -91,3 +91,9 @@ Graphable::NodeBlock PointerIsAgent::GetGraphBlockInfo() const
                            { link } } };
     return block;
 }
+
+
+bool PointerIsAgent::IsStatemental() const
+{
+	return AsAgentConst(pointer)->IsStatemental(); // Assuming the tree is type-correct, this should hold, I think
+}

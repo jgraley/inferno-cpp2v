@@ -50,6 +50,7 @@ struct BuildIdentifierAgent : public virtual BuilderAgent
     bool IsFixedType() const final;    
     virtual string GetIdentifierSubTypeName() const = 0;
     NodeBlock GetGraphBlockInfo() const final;
+	bool IsStatemental() const override;
 
     Sequence<Node> sources;
     string format;

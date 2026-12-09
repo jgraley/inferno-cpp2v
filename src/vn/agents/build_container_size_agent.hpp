@@ -36,6 +36,7 @@ private:
     string GetDesignationNameHint() const final; 
     bool IsFixedType() const final;           
     NodeBlock GetGraphBlockInfo() const final;
+    bool IsStatemental() const override;
 }; 
 
 #endif
