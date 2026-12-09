@@ -229,7 +229,7 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
 						  Tracer::GetPrefix().c_str(), 
 						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-						  IsStatemental(node) ? "" : "not ",
+						  (node && IsStatemental(node)) ? "" : "not ",
 						  Syntax::GetPrecedence(surround_prod), 
 						  Syntax::GetPrecedence(node_prod) );		
 
@@ -314,7 +314,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		s += SSPrintf("\n//%s Node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
 					  Tracer::GetPrefix().c_str(), 
 					  node ? Trace(node).c_str() : "NULL", // No serial numbers because we diff these
-					  IsStatemental(node) ? "" : "not ",					  
+					  (node && IsStatemental(node)) ? "" : "not ",					  
 					  Syntax::GetPrecedence(surround_prod), 
 					  Syntax::GetPrecedence(node_prod) );		
 
@@ -418,7 +418,7 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
-		if( !IsStatemental(node) && 
+		if( !(node && IsStatemental(node)) && 
 		    node_prod != Syntax::Production::VN_CONJUNCTION && // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
 		    node_prod != Syntax::Production::VN_DISJUNCTION)   // TODO add a virtual, eg IsAdaptive()
 		{
