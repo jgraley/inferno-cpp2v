@@ -410,5 +410,10 @@ Syntax::Token TransformOfAgent::GetSignifierToken() const
 
 bool TransformOfAgent::IsStatemental() const
 {
-	return false; // TODO some of these are statemental because they return declarations, query the transformation itself?
+	if( transformation->ActsOnType() )
+		return false; 
+	else // Otherwise it acts on an expression
+		return false; 
+    // TODO happens to be true for the current set of xformations, but add eg ActsOnStatemental() to them and use that.
 }
+
