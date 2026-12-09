@@ -113,6 +113,7 @@
     STATIC_KEYWORD								
 	TYPENAME_KEYWORD						    
 	ELSE_KEYWORD					 			// eg else
+	NOP 									    _("⛒")
 		
 <string>	C_PRE_OR_INFIX_OP				_("prefix/infix operator")
 <string>    C_PRE_OR_POSTFIX_OP 			_("prefix/postfix operator")
@@ -683,14 +684,12 @@ statement_nca	: bare_statement ';'
 				  %prec CONTROL_STMT_SIGN								{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5); }
 				| control_stmt_sign '(' semicolon_args ')' statement
 				  ELSE_KEYWORD statement									{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5)->OnElseBody($7, @6); }
-				| ';'														{ $$ = vn->OnNop(@1); FTRACE("Warning nops!!!!\n")(ToString(@1))("\n"); }      
-// ';' producing Nop is too confusing when debugging. Nops change behaviour, for example causing patterns to not match.
-// Nops to be rendered and parsed as short-form explicit
 
-bare_statement	: SIMPLE_STMT_SIGN										
+bare_statement	: expression 	
+				| SIMPLE_STMT_SIGN										
 				| SIMPLE_STMT_SIGN expression							{ $$ = $1->OnArgsList({$2}, @2); }
 				| DO_KEYWORD sing_stmt_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
-				| expression 											
+				| NOP													{ $$ = vn->OnNop(@1); }
 
 control_stmt_sign 	: CONTROL_STMT_SIGN
 					| WHILE_KEYWORD

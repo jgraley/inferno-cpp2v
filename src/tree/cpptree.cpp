@@ -3708,7 +3708,7 @@ Syntax::Token Break::GetSignifierToken() const
 
 Syntax::Production Nop::GetMyProductionTerminal() const
 { 
-	return Production::BARE_STMT_DECL; // Force a ;
+	return Production::BARE_STMT_DECL; // Force a ; whether hiding or not
 }
 
 
@@ -3718,9 +3718,9 @@ string Nop::GetRender( VN::RendererInterface *renderer, Production, Policy polic
 }
 
 
-string Nop::GetKeyword( Policy ) const 
+string Nop::GetKeyword( Policy policy ) const 
 {
-	return "";
+	return policy.hide_nops ? "" : "⛒";
 }
 
 //////////////////////////// PreprocessorIdentifier //////////////////////////////
