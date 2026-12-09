@@ -253,7 +253,7 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 	    if( Syntax::IsRequireSemicolon(surround_prod) )
         {
 			newline = true;
-            if( !IsStatemental(node) )
+            if( !node || !IsStatemental(node) )
 				semicolon = true;
 		}
 			
@@ -391,7 +391,7 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 			if( Syntax::IsRequireSemicolon(surround_prod) )
 			{
 				// Adding ; inside the parens would only affect the last of multiple elements.
-				if( !IsStatemental(node) )
+				if( !node || !IsStatemental(node) )
 					s += ";";
 			}				
 			
