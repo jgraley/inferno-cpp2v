@@ -91,3 +91,12 @@ Graphable::NodeBlock PointerIsAgent::GetGraphBlockInfo() const
                            { link } } };
     return block;
 }
+
+
+bool PointerIsAgent::IsStatemental() const
+{
+	// Assuming the tree is type-correct, this should hold, I think, because we convert a node
+	// to one of the parent pointers to it, which will have the same statementality. And thus PointerIs 
+	// is a kind of honourary AutolocatingAgent. The parser certainly treats it like one.
+	return AsAgentConst(pointer)->IsStatemental(); 
+}

@@ -184,6 +184,10 @@ Graphable::NodeBlock IdentifierByNameAgent::GetGraphBlockInfo() const
 }
 
 
+bool IdentifierByNameAgent::IsStatemental() const
+{
+	return false; // None of the identifiers are statemental (not even label id, which requires a : to be a statement)
+}
 
 //---------------------------------- SpecificAssetIdentifierByNameAgent ------------------------------------    
 
@@ -243,3 +247,5 @@ string SpecificPreprocessorIdentifierByNameAgent::GetIdentifierSubTypeName() con
 {
 	return "Preprocessor";
 }  
+
+

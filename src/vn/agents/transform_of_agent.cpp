@@ -406,3 +406,14 @@ Syntax::Token TransformOfAgent::GetSignifierToken() const
 	else
 		return YY::VNLangParser::token::TOK_TRANSFORM_NORMAL;			
 }
+
+
+bool TransformOfAgent::IsStatemental() const
+{
+	if( transformation->ActsOnType() )
+		return false; 
+	else // Otherwise it acts on an expression
+		return false; 
+    // TODO happens to be true for the current set of xformations, but add eg ActsOnStatemental() to them and use that.
+}
+

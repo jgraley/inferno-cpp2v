@@ -77,6 +77,9 @@ Syntax::Policy CppRender::GetDefaultPolicy()
 	// Render constructors and destructors per C++ standard
 	policy.hide_xstructor_identifiers = true;
 		
+	// Render nop as just nothing before a semicolon
+	policy.hide_nops = true;
+		
 	// Eg on a call to a string, dequote the string so it could conform to C++
 	policy.conformalise_irregular_callees = true;
 	

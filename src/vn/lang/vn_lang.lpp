@@ -85,6 +85,7 @@ node_name               ({ascii_name}|::)*
 ∞ 				{ return YY::VNLangParser::make_CODE_UNIT(location()); };
 ★				{ return YY::VNLangParser::make_STAR(location()); } 
 ☆				{ return YY::VNLangParser::make_RESTRICTED_STAR(location()); } 
+⛒				{ return YY::VNLangParser::make_NOP(location()); } 
 
 \.\. 			{ return YY::VNLangParser::make_DOT_DOT(location()); };
 

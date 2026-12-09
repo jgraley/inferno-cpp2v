@@ -73,12 +73,6 @@ list<PatternLink> AgentCommon::GetAutolocatedChildren() const
 }
 
 
-bool AgentCommon::IsStatemental() const
-{
-	return false;
-}
-
-
 shared_ptr<DecidedQuery> AgentCommon::CreateDecidedQuery() const
 {    
     return make_shared<DecidedQuery>( GetPatternQuery() );

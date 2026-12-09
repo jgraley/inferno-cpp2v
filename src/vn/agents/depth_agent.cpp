@@ -71,6 +71,12 @@ Graphable::NodeBlock DepthAgent::GetGraphBlockInfo() const
     return block;
 }
 
+
+bool DepthAgent::IsStatemental() const
+{
+	return false; // Stuff etc are expressional by rule #964
+}
+
 //---------------------------------- ChildAgent ------------------------------------    
 
 SYM::Lazy<SYM::BooleanExpression> ChildAgent::SymbolicNormalLinkedQueryPRed(PatternLink keyer_plink) const
