@@ -347,6 +347,7 @@ unified_conj	: sing_stmt_conj
 
 unified_prefix	: expr_prefix
 				| stmt_prefix
+				| compound_prefix
 				| type_prefix
   
 //////////////////////////////// COMPOUND ////////////////////////////////////         
@@ -374,15 +375,11 @@ compound	: compound_prefix
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
 				| 								NEGATION_OP compound_prefix2	{ $$ = vn->OnNegation($2); }
-				|  						     stuff_op_scope compound_prefix2	{ $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
-				|                    restricted_stuff_scope compound_prefix2 { $$ = vn->OnStuff($2, $1, VN::Limit()); }
-				|                         depth_stuff_scope compound_prefix2 { $$ = vn->OnStuff($2, nullptr, $1); }
+// No stuff syntax here per rule #964
 
 compound_prefix2 : compound_parens 
 				| 								NEGATION_OP compound_prefix2	{ $$ = vn->OnNegation($2); }
-				|  						     stuff_op_scope compound_prefix2	{ $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
-				|                    restricted_stuff_scope compound_prefix2 { $$ = vn->OnStuff($2, $1, VN::Limit()); }
-				|                         depth_stuff_scope compound_prefix2 { $$ = vn->OnStuff($2, nullptr, $1); }
+// No stuff syntax here per rule #964
 
 compound_parens :  compound_primary
 				| '(' compound_boot ')'									{ $$ = $2; }
@@ -688,9 +685,7 @@ stmt_prefix		: stmt_parens
 				| 						     GREEN_GRASS_OP stmt_prefix	{ $$ = vn->OnGrass($2); }
 				| 						      POINTER_IS_OP stmt_prefix	{ $$ = vn->OnPointerIs($2); }
 				| 					         	NEGATION_OP	stmt_prefix	{ $$ = vn->OnNegation($2); }
-// No stuff syntax here: Stuff can go to an expression which is then ambiguous with the next statement
-// (statements need ; or } to separate them)
-//				| vn_disloc_prefix
+// No stuff syntax here per rule #964
 						
 stmt_parens		: '(' sing_stmt_boot ')'					{ $$ = $2; }
 				| stmt_primary

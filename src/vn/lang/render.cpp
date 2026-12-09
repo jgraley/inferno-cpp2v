@@ -325,7 +325,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		return s + AccomodateBoot(node, node_prod, surround_prod, policy ); 
 
 	// Deal with expression in initialiser production by prepending =
-	if( node_prod != Syntax::Production::COMPOUND ) // no = for COMPOUND
+	if( !IsStatemental(node) ) // no = for COMPOUND
 	{
 		if( ReadArgs::use.contains("c") )
 			s += SSPrintf("\n//%s Add init assignment, surround prod to ASSIGN\n",
