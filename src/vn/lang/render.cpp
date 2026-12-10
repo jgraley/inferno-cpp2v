@@ -36,14 +36,6 @@ Render::Render( Syntax::Policy default_policy_, string output_x_path_ ) :
 }
 
 
-bool Render::IsStatemental(TreePtr<Node> node) const
-{
-	if( !node )
-		return false;
-	return node->IsStatemental(); 
-}
-
-
 string Render::RenderToString( shared_ptr<CompareReplace> pattern, bool lowering_for_render )
 {
     // Context is used for various lookups but does not need
@@ -229,7 +221,7 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
 						  Tracer::GetPrefix().c_str(), 
 						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-						  (node && IsStatemental(node)) ? "" : "not ",
+						  (node && node->IsStatemental()) ? "" : "not ",
 						  Syntax::GetPrecedence(surround_prod), 
 						  Syntax::GetPrecedence(node_prod) );		
 
@@ -253,7 +245,7 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 	    if( Syntax::IsRequireSemicolon(surround_prod) )
         {
 			newline = true;
-            if( !node || !IsStatemental(node) )
+            if( !node || !node->IsStatemental() )
 				semicolon = true;
 		}
 			
@@ -314,7 +306,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		s += SSPrintf("\n//%s Node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
 					  Tracer::GetPrefix().c_str(), 
 					  node ? Trace(node).c_str() : "NULL", // No serial numbers because we diff these
-					  (node && IsStatemental(node)) ? "" : "not ",					  
+					  (node && node->IsStatemental()) ? "" : "not ",					  
 					  Syntax::GetPrecedence(surround_prod), 
 					  Syntax::GetPrecedence(node_prod) );		
 
@@ -391,7 +383,7 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 			if( Syntax::IsRequireSemicolon(surround_prod) )
 			{
 				// Adding ; inside the parens would only affect the last of multiple elements.
-				if( !node || !IsStatemental(node) )
+				if( !node || !node->IsStatemental() )
 					s += ";";
 			}				
 			
@@ -418,7 +410,7 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
-		if( !(node && IsStatemental(node)) && 
+		if( !(node && node->IsStatemental()) && 
 		    node_prod != Syntax::Production::VN_CONJUNCTION && // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
 		    node_prod != Syntax::Production::VN_DISJUNCTION)   // TODO add a virtual, eg IsAdaptive()
 		{
