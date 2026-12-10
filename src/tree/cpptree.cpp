@@ -1296,7 +1296,9 @@ Syntax::Production Resource::GetMyProduction(const VN::RendererInterface *, Poli
 					  !policy.rendering_definitions && 
 					  ShouldSplitInstance(policy);
 	
-	if( initialiser && DynamicTreePtrCast<Compound>(initialiser) && !will_split ) 
+	// Hoping that the only statemental initialsiers will be compoundal, after the C rules
+	// Note using just -> triggers strict type checks that fail if it's eg an agent TODO smarter checks
+	if( initialiser && initialiser.get()->IsStatemental() && !will_split ) 
 		return Production::STMT_DECL; // won't get ; added
 	else
 		return Production::BARE_STMT_DECL; // will get ; added

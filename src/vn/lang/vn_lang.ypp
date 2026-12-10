@@ -650,6 +650,7 @@ sing_stmt_clause	: sing_stmt_conj
 
 sing_stmt_conj 	: sing_stmt       
 				| sing_stmt_conj CONJUNCTION_OP sing_stmt   			{ $$ = vn->OnConjunction($1, $3); }
+				| sing_stmt_conj CONJUNCTION_OP compound   				{ $$ = vn->OnConjunction($1, $3); }
 		
 // Disambiguating "wildcard:" when not in a record or compound scope: if on own, assume label; if preceding decl, assume access
 sing_stmt    	: statement_nc		
@@ -692,6 +693,7 @@ stmt_parens		: '(' sing_stmt_boot ')'					{ $$ = $2; }
 				| stmt_primary
 
 stmt_primary	: DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+				| DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP compound_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 				| DESIGNATED_STMT
 				| stmt_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| decl_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }

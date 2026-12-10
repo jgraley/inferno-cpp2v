@@ -315,7 +315,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		return s + AccomodateBoot(node, node_prod, surround_prod, policy ); 
 
 	// Deal with expression in initialiser production by prepending =
-	if( !IsStatemental(node) ) // no = for COMPOUND
+	if( !node || !node->IsStatemental() ) // no = for COMPOUND
 	{
 		if( ReadArgs::use.contains("c") )
 			s += SSPrintf("\n//%s Add init assignment, surround prod to ASSIGN\n",
@@ -324,8 +324,15 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 	}
 	else
 	{
+		string rendered_init = AccomodateBoot(node, node_prod, surround_prod, policy );
+		
+		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track.
+		// the first gets us into compound_prefix2 and the second cancels the semantics of the first. Yuck.
+		if( rendered_init[0] == '(' )
+			rendered_init = "¬¬" + rendered_init;
+			
 		// more readable with newline before initialiser when initialiser is compound
-		return s + "\n" + AccomodateBoot(node, node_prod, surround_prod, policy ); 
+		return s + "\n" + rendered_init;
 	}
 }
 
