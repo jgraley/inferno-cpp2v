@@ -86,7 +86,7 @@ Syntax::Production Uninitialised::GetMyProductionTerminal() const
 
 //////////////////////////// Statement ///////////////////////////////
 
-bool Statement::IsStatementalSyntax() const
+bool Statement::IsStatemental() const
 {
 	return true;
 }
@@ -110,7 +110,7 @@ Syntax::Token Statement::GetSignifierToken() const
 
 //////////////////////////// Expression ///////////////////////////////
 
-bool Expression::IsStatementalSyntax() const
+bool Expression::IsStatemental() const
 {
 	return false;
 }
@@ -354,7 +354,7 @@ TreePtr<Node> DeclScope::OnMembers( list<TreePtr<Node>> members_, Location )
 
 //////////////////////////// CodeUnit ///////////////////////////////
 
-bool CodeUnit::IsStatementalSyntax() const
+bool CodeUnit::IsStatemental() const
 {
 	return true;
 }

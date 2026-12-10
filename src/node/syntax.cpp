@@ -143,7 +143,7 @@ bool Syntax::IsDeclaredAsXstructor(TreePtr<Node>) const
 }
 
 
-bool Syntax::IsStatementalSyntax() const
+bool Syntax::IsStatemental() const
 {
 	return false;
 }
