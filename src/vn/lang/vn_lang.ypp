@@ -367,7 +367,7 @@ compound_clause : compound_conj
 
 compound_conj : compound       
 			  | compound_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
-			  | compound_conj CONJUNCTION_OP vn_disloc_prefix ';'  	{ $$ = vn->OnConjunction($1, $3); } // or sing_stmt?
+//			  | compound_conj CONJUNCTION_OP vn_disloc_prefix ';'  	{ $$ = vn->OnConjunction($1, $3); } // or sing_stmt?
 
 compound_entry	: compound
 				| NEGATION_OP NEGATION_OP '(' compound_boot ')'    { $$ = $4; } // #967
@@ -379,7 +379,7 @@ compound	: compound_prefix
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
 				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); } 
-// No stuff syntax here per rule #964
+				| vn_disloc_prefix ';'
 
 compound_primary	: compound_scope '}'                					{ $$ = $1->scope_node; } 
 					| compound_scope statements '}'    		 				{ $$ = $1->scope_node->OnStatements($2, @2); }
