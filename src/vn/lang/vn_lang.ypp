@@ -216,8 +216,8 @@ stmt_high
 %type <TreePtr<Node>> 				bare_decl_param assign_init
 %type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np 
 %type <TreePtr<Node>> 				initialiser pure_initialiser
-%type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound 
-%type <TreePtr<Node>> 				compound_prefix compound_prefix2 compound_parens compound_primary type_boot 
+%type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
+%type <TreePtr<Node>> 				compound_prefix compound_primary type_boot 
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
 %type <TreePtr<Node>> 				type_for_declarator 
 %type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary
@@ -230,14 +230,14 @@ stmt_high
 %type <TreePtr<Node>>				memb_init_boot memb_init_element memb_init_prefix memb_init_postfix memb_init_primary mi_id
 %type <TreePtr<Node>> 				enumerator enum_element prototype_enumerator
 %type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_st_asset_id declaring_label_id
-%type <TreePtr<Node>> 				statement_element statement_clause statement_conj
+%type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
 %type <TreePtr<Node>> 				map_arg_element map_arg 
 %type <TreePtr<Node>> 				argument_element argument
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
-%type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands
+%type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands statement_commands
 %type <shared_ptr<VN::Command>>		script_command 
 %type <VN::Limit>					stuff_depth depth_stuff_scope
 %type <VN::Itemisation>				itemisation items_bare items_sep
@@ -248,7 +248,7 @@ stmt_high
 %type <shared_ptr<VN::RegularScopeGnomon>>		code_unit_scope compound_scope  stmt_expr_scope
 %type <VN::NodeAndGnomon>			node_full_explicit_start type_full_explicit_start decl_full_explicit_start stmt_full_explicit_start qual_full_explicit_start mi_full_explicit_start label_id_full_explicit_start
 %type <VN::NodeAndGnomon>			record_scope enum_scope
-%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi
+%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi protoscope_gen
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments
@@ -329,6 +329,7 @@ item		: item VN_SUB_SEP unified_element		{ $$ = $1; $$.nodes.push_back($3); $$.l
 
 unified_element	: sing_stmt_element
 				| expression_element
+				| compound_element
 				| star			
 				| type_entry
 				| qualifier_node		
@@ -369,21 +370,18 @@ compound_conj : compound
 			  | compound_conj CONJUNCTION_OP statement_nc   			{ $$ = vn->OnConjunction($1, $3); } // or sing_stmt?
 
 
+
+compound_entry	: compound
+				| NEGATION_OP NEGATION_OP '(' compound_boot ')'    { $$ = $4; } // #967
+
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).
 compound	: compound_prefix
 
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
-				| 								NEGATION_OP compound_prefix2	{ $$ = vn->OnNegation($2); }
+				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); } 
 // No stuff syntax here per rule #964
-
-compound_prefix2 : compound_parens 
-				| 								NEGATION_OP compound_prefix2	{ $$ = vn->OnNegation($2); }
-// No stuff syntax here per rule #964
-
-compound_parens :  compound_primary
-				| '(' compound_boot ')'									{ $$ = $2; }
 
 compound_primary	: compound_scope '}'                					{ $$ = $1->scope_node; } 
 					| compound_scope statements '}'    		 				{ $$ = $1->scope_node->OnStatements($2, @2); }
@@ -408,10 +406,9 @@ declaration_na	: bare_decl_param ';'
 				| declaration_np									
 
 // Declarations go straight to compound because statement is much too ambiguous.			
-declaration_np	: protoscope_param compound							{ $$ = $1.node->OnInitialiser($2, @2); }			
-				| protoscope_np_mi compound							{ $$ = $1.node->OnInitialiser($2, @2); }			
+declaration_np	: protoscope_gen compound_entry										{ $$ = $1.node->OnInitialiser($2, @2); }			
 				| prototype_np_mi ';'									
-				| protoscope_np_mi assign_init	';'					{ $$ = $1.node->OnInitialiser($2, @2); } 
+				| protoscope_np_mi assign_init	';'								{ $$ = $1.node->OnInitialiser($2, @2); } 
 				| record ';'
 				| enum ';'			
 
@@ -419,6 +416,10 @@ bare_decl_param	: prototype_param
 				| protoscope_param assign_init						{ $$ = $1.node->OnInitialiser($2, @2); } // init would be a default on a parameter
 									
 assign_init		: PURE_ASSIGN_OP_SIGN initialiser						{ $$ = $2; } 
+			
+protoscope_gen  : protoscope_param
+				| protoscope_np_mi
+
 			
 protoscope_np_mi: prototype_np_mi										{ $$.node = $1; 
 																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
@@ -650,7 +651,7 @@ sing_stmt_clause	: sing_stmt_conj
 
 sing_stmt_conj 	: sing_stmt       
 				| sing_stmt_conj CONJUNCTION_OP sing_stmt   			{ $$ = vn->OnConjunction($1, $3); }
-				| sing_stmt_conj CONJUNCTION_OP compound   				{ $$ = vn->OnConjunction($1, $3); }
+				| sing_stmt_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
 		
 // Disambiguating "wildcard:" when not in a record or compound scope: if on own, assume label; if preceding decl, assume access
 sing_stmt    	: statement_nc		
@@ -661,6 +662,11 @@ sing_stmt    	: statement_nc
 //////////////////////////////// STATEMENTS ////////////////////////////////////                 
 // Statement is taken to include expressions and declarations. But an expression
 // here would need a terminating semicolon.
+
+statement_boot	: statement_clause 
+				| statement_commands								{ $$ = vn->OnEmbeddedCommands($1); }
+
+statement_commands	: statement_clause commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 
 statements		: statement_element											            { $$ = {$1}; } 
 				| statement_element statements											{ $$ = $2; $$.push_front($1); }
@@ -690,10 +696,12 @@ stmt_prefix		: stmt_parens
 // No stuff syntax here per rule #964
 						
 stmt_parens		: '(' sing_stmt_boot ')'					{ $$ = $2; }
+				| '(' compound_boot ')'					{ $$ = $2; }
 				| stmt_primary
 
 stmt_primary	: DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 				| DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP compound_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+				| DELTA_COMPARE_OP compound_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 				| DESIGNATED_STMT
 				| stmt_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| decl_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
@@ -719,7 +727,7 @@ statement_nca	: bare_statement ';'
 bare_statement	: expression 	
 				| SIMPLE_STMT_SIGN										
 				| SIMPLE_STMT_SIGN expression							{ $$ = $1->OnArgsList({$2}, @2); }
-				| DO_KEYWORD sing_stmt_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
+				| DO_KEYWORD statement_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
 				| NOP													{ $$ = vn->OnNop(@1); }
 
 control_stmt_sign 	: CONTROL_STMT_SIGN

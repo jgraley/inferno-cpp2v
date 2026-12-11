@@ -326,8 +326,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 	{
 		string rendered_init = AccomodateBoot(node, node_prod, surround_prod, policy );
 		
-		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track.
-		// the first gets us into compound_prefix2 and the second cancels the semantics of the first. Yuck.
+		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track. #967
 		if( rendered_init[0] == '(' )
 			rendered_init = "¬¬" + rendered_init;
 			
