@@ -208,7 +208,7 @@ stmt_high
 %type <TreePtr<Node>> 				argumentation
 %type <TreePtr<Node>> 				type_entry type_specified type_primary type_postfix type_prefix type_vn_prim 
 %type <TreePtr<Node>> 				type_clause type_conjunction type_boot 
-%type <TreePtr<Node>> 				unified_element unified_clause unified_conj unified_prefix 
+%type <TreePtr<Node>> 				unified_element unified_clause unified_conj unified_prefix unified
 %type <TreePtr<Node>> 				arrival star
 %type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
@@ -336,13 +336,15 @@ unified_element	: sing_stmt_element
 				| PREPROCESSOR_ID_SIGN	
 				| UNCATEGORISED_SIGN
 
-// Permit disjunction of different kinds of things, but not conjunction (would never match)
 unified_clause	: unified_conj
 				| unified_clause DISJUNCTION_OP unified_conj	{ $$ = vn->OnDisjunction($1, $3); }
 
-unified_conj	: sing_stmt_conj
-				| compound_conj
-				| expression_conj
+unified_conj	: unified
+				| unified_conj CONJUNCTION_OP unified	{ $$ = vn->OnConjunction($1, $3); }
+
+unified			: sing_stmt
+				| compound
+				| expression
 				| type_entry
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	
