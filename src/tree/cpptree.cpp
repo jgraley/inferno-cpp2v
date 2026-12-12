@@ -1353,8 +1353,11 @@ string Resource::GetRender( VN::RendererInterface *renderer, Production, Policy 
 	
 	// Use DIRECT_INIT so accomodation maybe adds an = depending on the node
     if( !TreePtr<Uninitialised>::DynamicCast(initialiser) )
+    {
+		sub_policy.rendering_initialiser = true;
 		ls.push_back( renderer->DoRender(&initialiser, Production::DIRECT_INIT, sub_policy) );
-
+	}
+	
 	return Join( ls, " " ) + (policy.rendering_definitions?"\n":"");
 }
 
@@ -2892,8 +2895,8 @@ Syntax::Production ArrayInitialiser::GetMyProductionTerminal() const
 string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy )
 {
 	(void)surround_prod;
-	// Allow render if in an assignment, which will be true in initialiser case due to accomodation
-	if( surround_prod != Production::ASSIGN )
+	// Allow render if in an initialiser
+	if( !policy.rendering_initialiser )
 		throw RefuseDifficultSyntax(); 
 		
 	list<string> ls;    	
