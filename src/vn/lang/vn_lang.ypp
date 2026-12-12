@@ -173,24 +173,25 @@
 <TreePtr<Node>> PREPROCESSOR_ID_SIGN	_("preprocessor identifier signifier") 
 <TreePtr<Node>> UNCATEGORISED_SIGN		_("uncategorised signifier") 
 <TreePtr<Node>> INIT_SIGN				_("assign_init signifier") 
-<TreePtr<Node>> UNOP_SIGN				_("unary operator")
-<TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator")
-<TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator")
-<TreePtr<Node>> DIV_MOD_OP_SIGN			_("divide/modulo operator")
-<TreePtr<Node>> ASTERISK_SIGN			_("asterisk signifier")
-<TreePtr<Node>> ADD_SUB_OP_SIGN			_("add/subtract operator")
-<TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator")
-<TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator")
-<TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator")
-<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier")
-<TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator")
-<TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator")
-<TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator")
-<TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator")
-<TreePtr<Node>> PURE_ASSIGN_OP_SIGN	    _("assign operator")
-<TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator")
-<TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator")
-<TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator")
+<TreePtr<Node>> UNOP_SIGN				_("unary operator signifier")
+<TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator signifier")
+<TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator signifier")
+<TreePtr<Node>> DIV_MOD_OP_SIGN			_("divide/modulo operator signifier")
+<TreePtr<Node>> ASTERISK_SIGN			_("asterisk signifier signifier")
+<TreePtr<Node>> ADD_SUB_OP_SIGN			_("add/subtract operator signifier")
+<TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator signifier")
+<TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator signifier")
+<TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator signifier")
+<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier signifier")
+<TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator signifier")
+<TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator signifier")
+<TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator signifier")
+<TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator signifier")
+<TreePtr<Node>> PURE_ASSIGN_OP_SIGN	    _("assign operator signifier")
+<TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator signifier")
+<TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator signifier")
+<TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator signifier")
+<TreePtr<Node>> ARRAY_INIT_SIGN			_("array initialiser signifier")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
@@ -215,7 +216,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param assign_init
 %type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np 
-%type <TreePtr<Node>> 				initialiser pure_initialiser
+%type <TreePtr<Node>> 				initialiser pure_init array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
@@ -454,11 +455,13 @@ prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDec
 
 initialiser		: expression
 //				| stmt_parens
-				| pure_initialiser
+				| pure_init
 
-pure_initialiser :'{' arguments '}'      								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
-				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }               
-				| DELTA_COMPARE_OP pure_initialiser DELTA_REPLACE_OP initialiser DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+pure_init 		: array_init      
+				| DELTA_COMPARE_OP pure_init DELTA_REPLACE_OP initialiser DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+
+array_init		:'{' arguments '}'      								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
+				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
 
 instance_pre	: qualifiers		
 				| qualifiers INSTANCE_SIGN								{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
@@ -830,19 +833,20 @@ expr_postfix: expr_primary
 			| FUNC_ON_TYPE '(' type_boot ')'       					{ $$ = $1->OnType($3, @3); }			
 		
 expr_primary: asset_id_extras
-			| INTEGRAL_LITERAL					      			{ $$ = vn->OnIntegralLiteral($1, @1); }
-			| STRING_LITERAL					      			{ $$ = vn->OnStringLiteral($1); }
+			| INTEGRAL_LITERAL					      				{ $$ = vn->OnIntegralLiteral($1, @1); }
+			| STRING_LITERAL					      				{ $$ = vn->OnStringLiteral($1); }
 			| BOOL_LITERAL									
 			| PRIMARY_EXPR_SIGN							
 			| INIT_SIGN
 			| stmt_expr_scope '}'                					{ $$ = $1->scope_node; } 
 			| stmt_expr_scope statements '}'    		 			{ $$ = $1->scope_node->OnStatements($2, @2); }		
 			| vn_primary
-			| '(' expression_boot ')'                       			{ $$ = $2; }
+			| '(' expression_boot ')'                      		 	{ $$ = $2; }
 			| vn_any_node
+			| ARRAY_INIT_SIGN array_init							{ $$ = $2; }
 		
-stmt_expr_scope	: STMT_EXPR_SIGN '{'							{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
-																  vn->AddGnomon($$); }
+stmt_expr_scope	: STMT_EXPR_SIGN '{'								{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
+																	  vn->AddGnomon($$); }
 			
 //////////////////////////////// DECLARING IDS ////////////////////////////////////                 
 // Identifiers to use in C declaring constructs. We can designate here.

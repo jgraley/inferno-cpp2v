@@ -2892,18 +2892,18 @@ Syntax::Production ArrayInitialiser::GetMyProductionTerminal() const
 }
 
 
-string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy )
+string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
-	(void)surround_prod;
+	string s;
 	// Allow render if in an initialiser
 	if( !policy.rendering_initialiser )
-		throw RefuseDifficultSyntax(); 
+		s += renderer->DoRenderSignifier(this, policy);
 		
 	list<string> ls;    	
     for( auto &e : elements )
 		ls.push_back( renderer->DoRender( &e, Production::COMMA_SEP, policy ) );
 
-    return Join(ls, ", ", "{", "}\n"); 
+    return s + Join(ls, ", ", "{", "}\n"); 
 }
 
 
@@ -2917,7 +2917,7 @@ TreePtr<Node> ArrayInitialiser::OnArgsList( list<TreePtr<Node>> args, Location )
 
 Syntax::Token ArrayInitialiser::GetSignifierToken() const
 {
-	throw UnimplementedToken();
+	return YY::VNLangParser::token::TOK_ARRAY_INIT_SIGN;
 }
 
 
