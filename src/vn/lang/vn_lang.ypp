@@ -192,6 +192,7 @@
 <TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator signifier")
 <TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator signifier")
 <TreePtr<Node>> ARRAY_INIT_SIGN			_("array initialiser signifier")
+<TreePtr<Node>> INTEGRAL_SIGN			_("integral type signifier")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
@@ -966,10 +967,11 @@ type_prefix : type_postfix
 			| 							        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
 			|                          		   TYPE_INDICATOR typalised { $$ = $2; }
 			| 							  TRANSFORM_TYPE unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
+			| 							  INTEGRAL_SIGN ':' expr_prefix { $$ = $1->OnArgsList( { $3 }, @2+@3 ); }
 
 // Things that are not obviously types, and have to be indicated as such using ⍑
 typalised	: vn_any_node
-			| '(' ab_type ')'											{ $$ = $2; }
+			| '(' ab_type ')'												 { $$ = $2; }
 			| stuff
 
 type_postfix: type_for_declarator

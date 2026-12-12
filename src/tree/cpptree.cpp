@@ -2141,29 +2141,38 @@ Syntax::Production Numeric::GetMyProductionTerminal() const
 
 //////////////////////////// Integral ///////////////////////////////
 
+TreePtr<Node> Integral::OnSoloArg(TreePtr<Node> arg, Syntax::Location ) 
+{
+	width = arg;
+	return (TreePtr<Node>)shared_from_this();	
+}
+
+
 string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, string declarator, 
                                              Production declarator_prod, Production surround_prod, Policy policy,
                                              TreePtr<Node> constant)
 {
-    int64_t width_val;
+    bool bitfield = true;
     auto ic = DynamicTreePtrCast<SpecificInteger>( width );
-    if( !ic )
-		throw Unimplemented(); // Cannot render because width was wildcarded (eg using NULL or Integer node)
-		
-    // Fix the width by possibly adding bitfield notation to the declarator
-    width_val = ic->GetInt64();
-    TRACE("width %" PRId64 "\n", width_val);
-    bool bitfield = !( width_val == TypeDb::char_bits ||
-                       width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_short] ||
-                       width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_unspecified] ||
-                       width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_long] ||
-                       width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_longlong] );
-
+    if( ic )
+	{
+		// Fix the width by possibly adding bitfield notation to the declarator
+		int64_t width_val = ic->GetInt64();
+		TRACE("width %" PRId64 "\n", width_val);
+		if( width_val == TypeDb::char_bits ||
+			width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_short] ||
+			width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_unspecified] ||
+			width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_long] ||
+			width_val == TypeDb::integral_bits[clang::DeclSpec::TSW_longlong] )
+			bitfield = false;
+	}
+	
     if( bitfield )
     {
 		// This function only exists to provide bitfields in member declarations that use declarators.
 		// RenderSimpleTypeIntegral() can provide the pure types directly, without bitfields.
-		declarator += SSPrintf(":%" PRId64, width_val);
+		declarator += ":";
+		declarator += renderer->DoRender(&width, Production::PREFIX, policy);
 		declarator_prod = Production::POSTFIX;
     }
 
@@ -2171,15 +2180,18 @@ string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, st
 }
 
 
-string Integral::GetRenderTypeSpec( VN::RendererInterface *, Policy )
+string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy policy)
 {
     bool ds;
     int64_t width_bits;
     auto ic = DynamicTreePtrCast<SpecificInteger>( width );
-    if(!ic)
-		throw UnimplementedIntegralType();
-    width_bits = ic->GetInt64();
-
+    
+    // If we can't know the actual value of the width, then just use the signifier
+    if(ic)
+		width_bits = ic->GetInt64();
+	else
+		return renderer->DoRenderSignifier(width.get(), policy);
+		   
     TRACE("width %" PRId64 "\n", width);
 
     if( width_bits == TypeDb::char_bits )
@@ -2219,7 +2231,7 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *, Policy )
 
 Syntax::Token Integral::GetSignifierToken() const
 {
-	throw UnimplementedToken(); // Integral::GetRenderTypeSpec() can fail so need long-form explicit
+	return YY::VNLangParser::token::TOK_INTEGRAL_SIGN;
 }
 
 //////////////////////////// SpecificFloatSemantics ///////////////////////////////
