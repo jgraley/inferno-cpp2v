@@ -127,6 +127,7 @@
 <TreePtr<Node>> TRANSFORM_TYPE				_("type transformation")
 <TreePtr<Node>> TRANSFORM_NORMAL			_("statement/expression transformation")
 <TreePtr<Node>>	DESIGNATED_STMT			_("designated statement")
+<TreePtr<Node>>	DESIGNATED_COMPOUND 	_("designated compound")
 <TreePtr<Node>>	DESIGNATED_EXPR			_("designated expression")
 <TreePtr<Node>>	DESIGNATED_LABEL_ID		_("designated label identifier")
 <TreePtr<Node>>	DESIGNATED_STAR			_("designated ★")
@@ -172,31 +173,32 @@
 <TreePtr<Node>> PREPROCESSOR_ID_SIGN	_("preprocessor identifier signifier") 
 <TreePtr<Node>> UNCATEGORISED_SIGN		_("uncategorised signifier") 
 <TreePtr<Node>> INIT_SIGN				_("assign_init signifier") 
-<TreePtr<Node>> UNOP_SIGN				_("unary operator")
-<TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator")
-<TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator")
-<TreePtr<Node>> DIV_MOD_OP_SIGN			_("divide/modulo operator")
-<TreePtr<Node>> ASTERISK_SIGN			_("asterisk signifier")
-<TreePtr<Node>> ADD_SUB_OP_SIGN			_("add/subtract operator")
-<TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator")
-<TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator")
-<TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator")
-<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier")
-<TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator")
-<TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator")
-<TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator")
-<TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator")
-<TreePtr<Node>> PURE_ASSIGN_OP_SIGN	    _("assign operator")
-<TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator")
-<TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator")
-<TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator")
+<TreePtr<Node>> UNOP_SIGN				_("unary operator signifier")
+<TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator signifier")
+<TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator signifier")
+<TreePtr<Node>> DIV_MOD_OP_SIGN			_("divide/modulo operator signifier")
+<TreePtr<Node>> ASTERISK_SIGN			_("asterisk signifier signifier")
+<TreePtr<Node>> ADD_SUB_OP_SIGN			_("add/subtract operator signifier")
+<TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator signifier")
+<TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator signifier")
+<TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator signifier")
+<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier signifier")
+<TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator signifier")
+<TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator signifier")
+<TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator signifier")
+<TreePtr<Node>> LOGICAL_OR_OP_SIGN		_("logical OR operator signifier")
+<TreePtr<Node>> PURE_ASSIGN_OP_SIGN	    _("assign operator signifier")
+<TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator signifier")
+<TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator signifier")
+<TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator signifier")
+<TreePtr<Node>> ARRAY_INIT_SIGN			_("array initialiser signifier")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
 stmt_high
 	
 %type <TreePtr<Node>> 				sing_stmt_boot sing_stmt_element sing_stmt_clause sing_stmt_conj sing_stmt 
-%type <TreePtr<Node>> 				vn_disloc_prefix vn_primary vn_any_node
+%type <TreePtr<Node>> 				stuff vn_primary vn_any_node
 %type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_relational 
 %type <TreePtr<Node>> 				expr_assignment expr_equality expr_add_etc expr_logical_or expr_logical_and 
 %type <TreePtr<Node>> 				expr_mul_etc expr_shift expr_bitwise_and expr_bitwise_or expr_bitwise_xor  
@@ -206,16 +208,17 @@ stmt_high
 %type <TreePtr<Node>> 			    access_wildcard access_primary
 %type <TreePtr<Node>> 				argumentation
 %type <TreePtr<Node>> 				type_entry type_specified type_primary type_postfix type_prefix type_vn_prim 
-%type <TreePtr<Node>> 				type_clause type_conjunction
-%type <TreePtr<Node>> 				unified_element unified_clause unified_conj unified_prefix 
+%type <TreePtr<Node>> 				type_clause type_conjunction type_boot 
+%type <TreePtr<Node>> 				unified_element unified_clause unified_conj unified_prefix unified
 %type <TreePtr<Node>> 				arrival star
-%type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement bare_statement statement_nca control_stmt_sign       
+%type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param assign_init
 %type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np 
-%type <TreePtr<Node>> 				initialiser
-%type <TreePtr<Node>> 				compound compound_prefix compound_primary type_boot 
+%type <TreePtr<Node>> 				initialiser pure_init array_init
+%type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
+%type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
 %type <TreePtr<Node>> 				type_for_declarator 
 %type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary
@@ -228,14 +231,14 @@ stmt_high
 %type <TreePtr<Node>>				memb_init_boot memb_init_element memb_init_prefix memb_init_postfix memb_init_primary mi_id
 %type <TreePtr<Node>> 				enumerator enum_element prototype_enumerator
 %type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_st_asset_id declaring_label_id
-%type <TreePtr<Node>> 				statement_element statement_clause statement_conj
+%type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
 %type <TreePtr<Node>> 				map_arg_element map_arg 
 %type <TreePtr<Node>> 				argument_element argument
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
-%type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands
+%type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands statement_commands
 %type <shared_ptr<VN::Command>>		script_command 
 %type <VN::Limit>					stuff_depth depth_stuff_scope
 %type <VN::Itemisation>				itemisation items_bare items_sep
@@ -246,7 +249,7 @@ stmt_high
 %type <shared_ptr<VN::RegularScopeGnomon>>		code_unit_scope compound_scope  stmt_expr_scope
 %type <VN::NodeAndGnomon>			node_full_explicit_start type_full_explicit_start decl_full_explicit_start stmt_full_explicit_start qual_full_explicit_start mi_full_explicit_start label_id_full_explicit_start
 %type <VN::NodeAndGnomon>			record_scope enum_scope
-%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi
+%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi protoscope_gen
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments
@@ -297,6 +300,7 @@ script_command	: ENGINE_COMMAND unified_clause   		 	{ $$ = make_shared<VN::Engi
 
 // or here
 designation_command	: new_vn_name sing_stmt_element	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
+					| new_vn_name compound_element	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
 					| new_vn_name expression_element	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
 					| new_vn_name label_id_primary		{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
 					| new_vn_name star					{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
@@ -326,46 +330,67 @@ item		: item VN_SUB_SEP unified_element		{ $$ = $1; $$.nodes.push_back($3); $$.l
 
 unified_element	: sing_stmt_element
 				| expression_element
+				| compound_element
 				| star			
 				| type_entry
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	
 				| UNCATEGORISED_SIGN
 
-// Permit disjunction of different kinds of things, but not conjunction (would never match)
 unified_clause	: unified_conj
 				| unified_clause DISJUNCTION_OP unified_conj	{ $$ = vn->OnDisjunction($1, $3); }
 
-unified_conj	: sing_stmt_conj
-				| expression_conj
+unified_conj	: unified
+				| unified_conj CONJUNCTION_OP unified	{ $$ = vn->OnConjunction($1, $3); }
+
+unified			: sing_stmt
+				| compound
+				| expression
 				| type_entry
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	
 
 unified_prefix	: expr_prefix
 				| stmt_prefix
+				| compound_prefix
 				| type_prefix
   
 //////////////////////////////// COMPOUND ////////////////////////////////////         
+// This column must work as initialsier without = 
+
+compound_boot	: compound_clause
+				| compound_commands								{ $$ = vn->OnEmbeddedCommands($1); }
+
+compound_commands	: compound_clause commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
+
+compound_element : compound_clause
+
+compound_clause : compound_conj
+			  | compound_clause DISJUNCTION_OP compound_conj   			{ $$ = vn->OnDisjunction($1, $3); }
+
+compound_conj : compound       
+			  | compound_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
+			  | compound_conj CONJUNCTION_OP compound_restrict  	{ $$ = vn->OnConjunction($1, $3); } 
+
+compound_restrict : stuff ';' //
+
+compound_entry	: compound
+				| NEGATION_OP NEGATION_OP '(' compound_boot ')'    { $$ = $4; } // #967
 
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).
 compound	: compound_prefix
 
-// Very sensitive to conflicts here because no semicolon before next statement begins. Consider prefix_op primary ++ primary;
-// Is  the ++ a postfix for us nor a prefix for next statement? We're coping by only acting on compounds, which is right for
-// AutolocatingAgents but not so good for RelocatingAgents which shouldn't be so restricted. Considering these syntactical
-// sugar for now.
+// Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
-				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); }
-				|  						     stuff_op_scope compound_prefix	{ $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
-				|                    restricted_stuff_scope compound_prefix { $$ = vn->OnStuff($2, $1, VN::Limit()); }
-				|                         depth_stuff_scope compound_prefix { $$ = vn->OnStuff($2, nullptr, $1); }
+				| 								NEGATION_OP compound_prefix	{ $$ = vn->OnNegation($2); } 
+// No stuff syntax here per rule #964
 
 compound_primary	: compound_scope '}'                					{ $$ = $1->scope_node; } 
-					| compound_scope arguments '}'    		 				{ ASSERTFAIL("TODO"); }
 					| compound_scope statements '}'    		 				{ $$ = $1->scope_node->OnStatements($2, @2); }
 					| code_unit_scope statements '}' 						{ $$ = $1->scope_node->OnMembers($2, @2); }
+					| DELTA_COMPARE_OP compound_boot DELTA_REPLACE_OP compound_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+					| DESIGNATED_COMPOUND
 
 compound_scope	: '{'														{ $$ = make_shared<VN::RegularScopeGnomon>(MakeTreeNode<CPPTree::Compound>()); 
 																			  vn->AddGnomon($$); }
@@ -384,10 +409,9 @@ declaration_na	: bare_decl_param ';'
 				| declaration_np									
 
 // Declarations go straight to compound because statement is much too ambiguous.			
-declaration_np	: protoscope_param compound							{ $$ = $1.node->OnInitialiser($2, @2); }			
-				| protoscope_np_mi compound							{ $$ = $1.node->OnInitialiser($2, @2); }			
+declaration_np	: protoscope_gen compound_entry										{ $$ = $1.node->OnInitialiser($2, @2); }			
 				| prototype_np_mi ';'									
-				| protoscope_np_mi assign_init	';'					{ $$ = $1.node->OnInitialiser($2, @2); } 
+				| protoscope_np_mi assign_init	';'								{ $$ = $1.node->OnInitialiser($2, @2); } 
 				| record ';'
 				| enum ';'			
 
@@ -395,6 +419,10 @@ bare_decl_param	: prototype_param
 				| protoscope_param assign_init						{ $$ = $1.node->OnInitialiser($2, @2); } // init would be a default on a parameter
 									
 assign_init		: PURE_ASSIGN_OP_SIGN initialiser						{ $$ = $2; } 
+			
+protoscope_gen  : protoscope_param
+				| protoscope_np_mi
+
 			
 protoscope_np_mi: prototype_np_mi										{ $$.node = $1; 
 																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
@@ -426,9 +454,14 @@ prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDec
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
 initialiser		: expression
-				| '{' '}'             				  					{ $$ = vn->OnArrayInitialiser()->OnArgsList({}, @1+@2); } 
-				| '{' arguments '}'      								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
-				| stmt_parens
+//				| stmt_parens
+				| pure_init
+
+pure_init 		: array_init      
+				| DELTA_COMPARE_OP pure_init DELTA_REPLACE_OP initialiser DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+
+array_init		:'{' arguments '}'      								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
+				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
 
 instance_pre	: qualifiers		
 				| qualifiers INSTANCE_SIGN								{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
@@ -446,7 +479,7 @@ memb_init_element: memb_init_prefix
 memb_init_prefix: memb_init_postfix
 				| 						        GREEN_GRASS_OP memb_init_prefix	{ $$ = vn->OnGrass($2); }
 				| 					               NEGATION_OP memb_init_prefix	{ $$ = vn->OnNegation($2); }
-				| vn_disloc_prefix
+				| stuff
 			
 memb_init_postfix	: memb_init_primary
 					| mi_id '(' expression_boot ')'						{ $$ = vn->OnMemberInitialiser($1, @2, $3, @3); } 
@@ -542,7 +575,7 @@ param_prefix	: param_primary
 				| 		        GREEN_GRASS_OP param_prefix	{ $$ = vn->OnGrass($2); }
 				| 		         POINTER_IS_OP param_prefix	{ $$ = vn->OnPointerIs($2); }
 				| 	         	   NEGATION_OP param_prefix	{ $$ = vn->OnNegation($2); }
-				| vn_disloc_prefix
+				| stuff
                          
 param_primary	: vn_primary              
 				| '(' parameter ')' 									{ $$ = $2; }
@@ -607,7 +640,7 @@ prototype_enumerator 	: declaring_asset_id 								{ $$ = vn->OnEnumerator(@1)->
 
 //////////////////////////////// SINGULAR STATEMENTS ////////////////////////////////////                 
 // Syntax for statements in a production that only accomodates exactly one statement node.
-
+// No compounds in sign statements because they have to be a separate column for when used as initialsier without =
 sing_stmt_boot	: sing_stmt_clause 
 				| sing_stmt_commands								{ $$ = vn->OnEmbeddedCommands($1); }
 
@@ -623,9 +656,10 @@ sing_stmt_clause	: sing_stmt_conj
 
 sing_stmt_conj 	: sing_stmt       
 				| sing_stmt_conj CONJUNCTION_OP sing_stmt   			{ $$ = vn->OnConjunction($1, $3); }
+				| sing_stmt_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
 		
 // Disambiguating "wildcard:" when not in a record or compound scope: if on own, assume label; if preceding decl, assume access
-sing_stmt    	: statement		
+sing_stmt    	: statement_nc		
 				| ANY_NODE_IN_OTHER ':'             	{ $$ = vn->OnLabel(nullptr, @1); }   // treat as label because an access spec on its own doesn't produce a node
 				| ANY_NODE_IN_OTHER ':' declaration_na 	{ $$ = $3->OnAccess(nullptr, @1); }  // treat as access because a label with another node would be two nodes
 				| ':' memb_init_element ';'				{ $$ = $2; } // Sneak memb inits into the general grammar using a leading : and trailing semicolon
@@ -633,6 +667,11 @@ sing_stmt    	: statement
 //////////////////////////////// STATEMENTS ////////////////////////////////////                 
 // Statement is taken to include expressions and declarations. But an expression
 // here would need a terminating semicolon.
+
+statement_boot	: statement_clause 
+				| statement_commands								{ $$ = vn->OnEmbeddedCommands($1); }
+
+statement_commands	: statement_clause commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 
 statements		: statement_element											            { $$ = {$1}; } 
 				| statement_element statements											{ $$ = $2; $$.push_front($1); }
@@ -647,22 +686,27 @@ statement_clause: statement_conj
 statement_conj	: statement       
 				| statement_conj CONJUNCTION_OP statement  		{ $$ = vn->OnConjunction($1, $3); }
 
-statement		: statement_nca												
+statement		: statement_nc
+				| compound
+
+statement_nc	: statement_nca												
 				| arrival ':'											
 				| declaration		
 				| stmt_prefix	
-				| compound
 				
 stmt_prefix		: stmt_parens
 				| 						     GREEN_GRASS_OP stmt_prefix	{ $$ = vn->OnGrass($2); }
 				| 						      POINTER_IS_OP stmt_prefix	{ $$ = vn->OnPointerIs($2); }
 				| 					         	NEGATION_OP	stmt_prefix	{ $$ = vn->OnNegation($2); }
-//				| vn_disloc_prefix
+// No stuff syntax here per rule #964
 						
 stmt_parens		: '(' sing_stmt_boot ')'					{ $$ = $2; }
+				| '(' compound_boot ')'					{ $$ = $2; }
 				| stmt_primary
 
 stmt_primary	: DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+				| DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP compound_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+				| DELTA_COMPARE_OP compound_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 				| DESIGNATED_STMT
 				| stmt_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| decl_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
@@ -688,7 +732,7 @@ statement_nca	: bare_statement ';'
 bare_statement	: expression 	
 				| SIMPLE_STMT_SIGN										
 				| SIMPLE_STMT_SIGN expression							{ $$ = $1->OnArgsList({$2}, @2); }
-				| DO_KEYWORD sing_stmt_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
+				| DO_KEYWORD statement_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
 				| NOP													{ $$ = vn->OnNop(@1); }
 
 control_stmt_sign 	: CONTROL_STMT_SIGN
@@ -773,7 +817,7 @@ expr_prefix : expr_postfix
 			|                	      BUILD_SIZE_OP DESIGNATED_STAR { $$ = vn->OnBuildSize($2); } 
 			|                            STRINGIZE_OP any_id_prefix { $$ = vn->OnStringize($2); } 
 			| 						TRANSFORM_NORMAL unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
-			| vn_disloc_prefix 
+			| stuff 
 			
 // PostfixOp operators are treated like method calls, operand is regarded as object
 expr_postfix: expr_primary     
@@ -789,19 +833,20 @@ expr_postfix: expr_primary
 			| FUNC_ON_TYPE '(' type_boot ')'       					{ $$ = $1->OnType($3, @3); }			
 		
 expr_primary: asset_id_extras
-			| INTEGRAL_LITERAL					      			{ $$ = vn->OnIntegralLiteral($1, @1); }
-			| STRING_LITERAL					      			{ $$ = vn->OnStringLiteral($1); }
+			| INTEGRAL_LITERAL					      				{ $$ = vn->OnIntegralLiteral($1, @1); }
+			| STRING_LITERAL					      				{ $$ = vn->OnStringLiteral($1); }
 			| BOOL_LITERAL									
 			| PRIMARY_EXPR_SIGN							
 			| INIT_SIGN
 			| stmt_expr_scope '}'                					{ $$ = $1->scope_node; } 
 			| stmt_expr_scope statements '}'    		 			{ $$ = $1->scope_node->OnStatements($2, @2); }		
 			| vn_primary
-			| '(' expression_boot ')'                       			{ $$ = $2; }
+			| '(' expression_boot ')'                      		 	{ $$ = $2; }
 			| vn_any_node
+			| ARRAY_INIT_SIGN array_init							{ $$ = $2; }
 		
-stmt_expr_scope	: STMT_EXPR_SIGN '{'							{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
-																  vn->AddGnomon($$); }
+stmt_expr_scope	: STMT_EXPR_SIGN '{'								{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
+																	  vn->AddGnomon($$); }
 			
 //////////////////////////////// DECLARING IDS ////////////////////////////////////                 
 // Identifiers to use in C declaring constructs. We can designate here.
@@ -933,7 +978,7 @@ type_prefix : type_postfix
 // Things that are not obviously types, and have to be indicated as such using ⍑
 typalised	: vn_any_node
 			| '(' ab_type ')'											{ $$ = $2; }
-			| vn_disloc_prefix
+			| stuff
 
 type_postfix: type_for_declarator
 		   
@@ -965,9 +1010,9 @@ type_specifier_seq	: TYPE_SPECIFIER											{ $$.insert($1); }
 
 // General dislocating prefix. Takes us out of the current column, so doesn't need to loop back
 // directly, instead will go through unified.
-vn_disloc_prefix:  						        stuff_op_scope unified_prefix { $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
-				|                       restricted_stuff_scope unified_prefix { $$ = vn->OnStuff($2, $1, VN::Limit()); }
-				|                            depth_stuff_scope unified_prefix { $$ = vn->OnStuff($2, nullptr, $1); }
+stuff	:  						        stuff_op_scope unified_prefix { $$ = vn->OnStuff($2, nullptr, VN::Limit()); }
+		|                       restricted_stuff_scope unified_prefix { $$ = vn->OnStuff($2, $1, VN::Limit()); }
+		|                            depth_stuff_scope unified_prefix { $$ = vn->OnStuff($2, nullptr, $1); }
 
 vn_primary 		: DESIGNATED_EXPR
 				| DELTA_COMPARE_OP expression_boot DELTA_REPLACE_OP expression_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 

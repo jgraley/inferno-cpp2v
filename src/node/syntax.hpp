@@ -131,6 +131,7 @@ public:
 			missing_access_to_public(true),
 			refuse_preprocessor(false),
 			refuse_identifiers(false),
+			rendering_initialiser(false),
 			context(make_shared<any>()) {}
 		bool rendering_definitions;
 		bool force_incomplete_records;
@@ -156,6 +157,7 @@ public:
 		bool missing_access_to_public; // See #877
 		bool refuse_preprocessor;
 		bool refuse_identifiers;
+		bool rendering_initialiser;
 		shared_ptr<Syntax> pointer_archetype;
 		shared_ptr<any> context;
 		any surrounding_record;

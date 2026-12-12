@@ -1296,7 +1296,9 @@ Syntax::Production Resource::GetMyProduction(const VN::RendererInterface *, Poli
 					  !policy.rendering_definitions && 
 					  ShouldSplitInstance(policy);
 	
-	if( initialiser && DynamicTreePtrCast<Compound>(initialiser) && !will_split ) 
+	// Hoping that the only statemental initialsiers will be compoundal, after the C rules
+	// Note using just -> triggers strict type checks that fail if it's eg an agent TODO smarter checks
+	if( initialiser && initialiser.get()->IsStatemental() && !will_split ) 
 		return Production::STMT_DECL; // won't get ; added
 	else
 		return Production::BARE_STMT_DECL; // will get ; added
@@ -1351,8 +1353,11 @@ string Resource::GetRender( VN::RendererInterface *renderer, Production, Policy 
 	
 	// Use DIRECT_INIT so accomodation maybe adds an = depending on the node
     if( !TreePtr<Uninitialised>::DynamicCast(initialiser) )
+    {
+		sub_policy.rendering_initialiser = true;
 		ls.push_back( renderer->DoRender(&initialiser, Production::DIRECT_INIT, sub_policy) );
-
+	}
+	
 	return Join( ls, " " ) + (policy.rendering_definitions?"\n":"");
 }
 
@@ -2887,18 +2892,18 @@ Syntax::Production ArrayInitialiser::GetMyProductionTerminal() const
 }
 
 
-string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy )
+string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
-	(void)surround_prod;
-	// Allow render if in an assignment, which will be true in initialiser case due to accomodation
-	if( surround_prod != Production::ASSIGN )
-		throw RefuseDifficultSyntax(); 
+	string s;
+	// Allow render if in an initialiser
+	if( !policy.rendering_initialiser )
+		s += renderer->DoRenderSignifier(this, policy);
 		
 	list<string> ls;    	
     for( auto &e : elements )
 		ls.push_back( renderer->DoRender( &e, Production::COMMA_SEP, policy ) );
 
-    return Join(ls, ", ", "{", "}\n"); 
+    return s + Join(ls, ", ", "{", "}\n"); 
 }
 
 
@@ -2912,7 +2917,7 @@ TreePtr<Node> ArrayInitialiser::OnArgsList( list<TreePtr<Node>> args, Location )
 
 Syntax::Token ArrayInitialiser::GetSignifierToken() const
 {
-	throw UnimplementedToken();
+	return YY::VNLangParser::token::TOK_ARRAY_INIT_SIGN;
 }
 
 

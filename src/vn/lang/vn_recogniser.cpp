@@ -279,7 +279,7 @@ YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseDesignation(wstring tex
 	                                      std::move(node), 
 	                                      any_cast<YY::VNLangParser::location_type>(loc) );
 
-	// The designation_gnomon->token is based on syntax in particurar and there's no expectation
+	// The designation_gnomon->token is based on syntax in particular and there's no expectation
 	// that the node should know what it should be. It's a parser -> parser message in effect.
 	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(designation_gnomon->token), 
 	                                      std::move(node), 
