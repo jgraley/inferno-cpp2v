@@ -215,7 +215,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param assign_init
-%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np 
+%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np prototype_gen
 %type <TreePtr<Node>> 				initialiser pure_init array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
@@ -249,7 +249,6 @@ stmt_high
 %type <shared_ptr<VN::RegularScopeGnomon>>		code_unit_scope compound_scope  stmt_expr_scope
 %type <VN::NodeAndGnomon>			node_full_explicit_start type_full_explicit_start decl_full_explicit_start stmt_full_explicit_start qual_full_explicit_start mi_full_explicit_start label_id_full_explicit_start
 %type <VN::NodeAndGnomon>			record_scope enum_scope
-%type <VN::NodeAndGnomon>			protoscope_param protoscope_np_mi protoscope_gen
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments
@@ -356,7 +355,10 @@ unified_prefix	: expr_prefix
 				| type_prefix
   
 //////////////////////////////// COMPOUND ////////////////////////////////////         
-// This column must work as initialsier without = 
+// This column must work as initialsier without '='.
+// Syntax is tight here due to the declarator on the left and possible next statement/declaration/expression
+// on the right. So, following C grammar, we introduce a column that sticks strictly to compounds
+// with their '{' ... '}'
 
 compound_boot	: compound_clause
 				| compound_commands								{ $$ = vn->OnEmbeddedCommands($1); }
@@ -372,7 +374,7 @@ compound_conj : compound
 			  | compound_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
 			  | compound_conj CONJUNCTION_OP compound_restrict  	{ $$ = vn->OnConjunction($1, $3); } 
 
-compound_restrict : stuff ';' //
+compound_restrict : stuff ';' // stuff is expressional, so statementalise using ;
 
 compound_entry	: compound
 				| NEGATION_OP NEGATION_OP '(' compound_boot ')'    { $$ = $4; } // #967
@@ -403,35 +405,26 @@ code_unit_scope	: CODE_UNIT '{'												{ $$ = make_shared<VN::RegularScopeGn
 //////////////////////////////// DECLARATIONS ////////////////////////////////////         
 
 declaration		: declaration_na 								
-				| access declaration_na 								{ $$ = $2->OnAccess($1, @1); }
+				| access declaration_na 									{ $$ = $2->OnAccess($1, @1); }
 
 declaration_na	: bare_decl_param ';'								
 				| declaration_np									
 
 // Declarations go straight to compound because statement is much too ambiguous.			
-declaration_np	: protoscope_gen compound_entry										{ $$ = $1.node->OnInitialiser($2, @2); }			
+declaration_np	: prototype_gen compound_entry								{ $$ = $1->OnInitialiser($2, @2); }			
 				| prototype_np_mi ';'									
-				| protoscope_np_mi assign_init	';'								{ $$ = $1.node->OnInitialiser($2, @2); } 
+				| prototype_np_mi assign_init	';'							{ $$ = $1->OnInitialiser($2, @2); } 
 				| record ';'
 				| enum ';'			
 
 bare_decl_param	: prototype_param
-				| protoscope_param assign_init						{ $$ = $1.node->OnInitialiser($2, @2); } // init would be a default on a parameter
+				| prototype_param assign_init								{ $$ = $1->OnInitialiser($2, @2); } // init would be a default on a parameter
 									
-assign_init		: PURE_ASSIGN_OP_SIGN initialiser						{ $$ = $2; } 
+assign_init		: PURE_ASSIGN_OP_SIGN initialiser							{ $$ = $2; } 
 			
-protoscope_gen  : protoscope_param
-				| protoscope_np_mi
-
-			
-protoscope_np_mi: prototype_np_mi										{ $$.node = $1; 
-																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
-																		  vn->AddGnomon($$.gnomon); }
-
-protoscope_param: prototype_param										{ $$.node = $1; 
-																		  $$.gnomon = make_shared<VN::InitialisationScopeGnomon>($1); 
-																		  vn->AddGnomon($$.gnomon); }
-			
+prototype_gen  	: prototype_param
+				| prototype_np_mi
+	
 // Note: C++ grammar allows to go directly into declarator, but we don't since we want to resolve "real" declarators 
 // immediately, and don't want to invoke that mechanism for things that turn out to be something other than a prototype.
 // Use of strict declarators with DESIGNATED_CURRENT_RECORD_ID is for constructors. See See #919.
@@ -447,47 +440,46 @@ prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDec
 				| instance_pre DESIGNATED_CURRENT_RECORD_ID st_declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
 				| DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
 				| instance_pre DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
-				| DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary				{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
+				| DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
 				| '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'								{ $$ = vn->OnXStructorDecl(true, @$); }
 				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 				| ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
 initialiser		: expression
-//				| stmt_parens
 				| pure_init
 
 pure_init 		: array_init      
 				| DELTA_COMPARE_OP pure_init DELTA_REPLACE_OP initialiser DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 
-array_init		:'{' arguments '}'      								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
-				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
+array_init		:'{' arguments '}'      									{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
+				| '{' '}'      												{ $$ = vn->OnArrayInitialiser(); }        
 
 instance_pre	: qualifiers		
-				| qualifiers INSTANCE_SIGN								{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
-				| INSTANCE_SIGN 										{ $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $1) ); }
+				| qualifiers INSTANCE_SIGN									{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
+				| INSTANCE_SIGN 											{ $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $1) ); }
 
-memb_inits	: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
-			| memb_init_element											{ $$ = {$1}; }
+memb_inits		: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
+				| memb_init_element											{ $$ = {$1}; }
 
 memb_init_boot	: memb_init_element
 
 memb_init_element: memb_init_prefix
 				| star
-				| 					   RESTRICTED_STAR memb_init_prefix { $$ = vn->OnStar($2); }
+				| 						   RESTRICTED_STAR memb_init_prefix { $$ = vn->OnStar($2); }
 
 memb_init_prefix: memb_init_postfix
-				| 						        GREEN_GRASS_OP memb_init_prefix	{ $$ = vn->OnGrass($2); }
-				| 					               NEGATION_OP memb_init_prefix	{ $$ = vn->OnNegation($2); }
+				| 					        GREEN_GRASS_OP memb_init_prefix	{ $$ = vn->OnGrass($2); }
+				| 					           NEGATION_OP memb_init_prefix	{ $$ = vn->OnNegation($2); }
 				| stuff
 			
 memb_init_postfix	: memb_init_primary
-					| mi_id '(' expression_boot ')'						{ $$ = vn->OnMemberInitialiser($1, @2, $3, @3); } 
+					| mi_id '(' expression_boot ')'							{ $$ = vn->OnMemberInitialiser($1, @2, $3, @3); } 
 					// TODO shouldn't need sing_stmt in C syntax, try expr_element
 					
-memb_init_primary	: '(' memb_init_boot ')'                          			{ $$ = $2; }
+memb_init_primary	: '(' memb_init_boot ')'                       			{ $$ = $2; }
 					| DELTA_COMPARE_OP memb_init_boot DELTA_REPLACE_OP memb_init_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
-					| mi_full_explicit_start itemisation						{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
+					| mi_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 					| vn_any_node
 
 // TODO try and use asset_id_primary for this. But asset_id_primary goes to vn_primary and thence to an expressional DELTA
@@ -495,8 +487,8 @@ mi_id				: DESIGNATED_EXPR
 					| vn_any_node
 //					| asset_id_primary
                      
-mi_full_explicit_start 	: EXPLICIT_MEMB_INIT						{ $$ = vn->MakeScopeGnomonForNode($1); 
-																	  vn->AddGnomon($$.gnomon); }
+mi_full_explicit_start 	: EXPLICIT_MEMB_INIT								{ $$ = vn->MakeScopeGnomonForNode($1); 
+																			  vn->AddGnomon($$.gnomon); }
 
 //////////////////////////////// CONCRETE DECLARATORS /////////////////////////////////////         
                           		
