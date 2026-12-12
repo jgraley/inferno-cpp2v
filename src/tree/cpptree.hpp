@@ -1111,6 +1111,7 @@ struct Signed : Integral
 { 
 	NODE_FUNCTIONS_FINAL 
 	bool IsSigned() final { return true; }
+	string GetKeyword( Policy ) const override;
 };
 
 /// Type of an unsigned integer number.
@@ -1118,6 +1119,7 @@ struct Unsigned : Integral
 { 
 	NODE_FUNCTIONS_FINAL
 	bool IsSigned() final { return false; }
+	string GetKeyword( Policy ) const override;
 };	
 
 /// Property for the details of any floating point behaviour

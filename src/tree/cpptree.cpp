@@ -2189,6 +2189,7 @@ string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, st
 string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy policy)
 {
     bool ds;
+    string s;
     int64_t width_bits;
     auto ic = DynamicTreePtrCast<SpecificInteger>( width );
     
@@ -2196,8 +2197,10 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy poli
     if(ic)
 		width_bits = ic->GetInt64();
 	else
-		return renderer->DoRenderSignifier(this, policy);
+		goto USE_SIGNIFIER;
 		   
+	if( ReadArgs::use.contains("c") )
+		s += SSPrintf("/* %d bits */", width_bits );
     TRACE("width %" PRId64 "\n", width);
 
     if( width_bits == TypeDb::char_bits )
@@ -2207,12 +2210,20 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy poli
 
     // Produce signed or unsigned if required
     // Note: literal strings can be converted to char * but not unsigned char * or signed char *
-    bool is_signed = IsSigned();
-    string s;
+    bool is_signed;
+    try
+    {
+		is_signed = IsSigned();
+	}
+	catch( Unimplemented & )
+	{
+		goto USE_SIGNIFIER; // we don't have a signedness, so cannot use any C type specifiers
+	}
+	
     if( is_signed && !ds )
-        s = "signed ";
+        s += "signed ";
     else if( !is_signed && ds )
-        s = "unsigned ";
+        s += "unsigned ";
 
     // Fix the width
     if( width_bits <= TypeDb::char_bits )
@@ -2226,18 +2237,33 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy poli
     else if( width_bits <= TypeDb::integral_bits[clang::DeclSpec::TSW_longlong] )
         s += "long long";
     else
-		throw UnimplementedIntegralType();
+		goto USE_SIGNIFIER;
 		
-	if( ReadArgs::use.contains("c") )
-		s += SSPrintf("/* %d bits */", width_bits );
-
     return s;	
+    
+USE_SIGNIFIER: // sorry
+    return renderer->DoRenderSignifier(this, policy);
 }
 
 
 Syntax::Token Integral::GetSignifierToken() const
 {
 	return YY::VNLangParser::token::TOK_TYPE_SIGN;
+}
+
+//////////////////////////// Signed ///////////////////////////////
+
+string Signed::GetKeyword( Policy ) const 
+{
+	
+	return "signed";
+}
+
+//////////////////////////// Unsigned ///////////////////////////////
+
+string Unsigned::GetKeyword( Policy ) const 
+{
+	return "unsigned";
 }
 
 //////////////////////////// SpecificFloatSemantics ///////////////////////////////
