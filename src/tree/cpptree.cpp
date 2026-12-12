@@ -2148,6 +2148,12 @@ TreePtr<Node> Integral::OnSoloArg(TreePtr<Node> arg, Syntax::Location )
 }
 
 
+string Integral::GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy )
+{
+	return UseAnonymousDeclarator(renderer, surround_prod, policy);
+}
+
+
 string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, string declarator, 
                                              Production declarator_prod, Production surround_prod, Policy policy,
                                              TreePtr<Node> constant)
@@ -2172,7 +2178,7 @@ string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, st
 		// This function only exists to provide bitfields in member declarations that use declarators.
 		// RenderSimpleTypeIntegral() can provide the pure types directly, without bitfields.
 		declarator += ":";
-		declarator += renderer->DoRender(&width, Production::PREFIX, policy);
+		declarator += renderer->DoRender(&width, Production::PRIMARY_EXPR, policy);
 		declarator_prod = Production::POSTFIX;
     }
 
@@ -2190,7 +2196,7 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy poli
     if(ic)
 		width_bits = ic->GetInt64();
 	else
-		return renderer->DoRenderSignifier(width.get(), policy);
+		return renderer->DoRenderSignifier(this, policy);
 		   
     TRACE("width %" PRId64 "\n", width);
 
@@ -2231,7 +2237,7 @@ string Integral::GetRenderTypeSpec( VN::RendererInterface *renderer, Policy poli
 
 Syntax::Token Integral::GetSignifierToken() const
 {
-	return YY::VNLangParser::token::TOK_INTEGRAL_SIGN;
+	return YY::VNLangParser::token::TOK_TYPE_SIGN;
 }
 
 //////////////////////////// SpecificFloatSemantics ///////////////////////////////

@@ -1095,6 +1095,9 @@ struct Integral : Numeric
 	struct UnimplementedIntegralType : Unimplemented {};
 
 	TreePtr<Node> OnSoloArg(TreePtr<Node> arg, Syntax::Location loc) override;
+
+	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override;
+	
 	string GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, string declarator, 
                                        Production object_prod, Production surround_prod, Policy policy,
                                        TreePtr<Node> constant ) final;

@@ -112,6 +112,16 @@ struct Function : UniDeclarator // NOT a Call - has params, not args
    	CVQuals cv_quals_decl;
 };    
 
+
+struct Bitfield : UniDeclarator // NOT a lookup - gives size of array not index
+{
+	Bitfield(TreePtr<Node> child_, TreePtr<Node> size_);
+
+   	Result DeclaratorReduce( TreePtr<Node> type_view, CVQuals cv_quals_view ) const override;
+
+    TreePtr<Node> width; ///< evaluates to the width in bits
+};
+
 };
 
 #endif

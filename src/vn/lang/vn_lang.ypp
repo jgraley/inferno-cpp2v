@@ -192,7 +192,6 @@
 <TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator signifier")
 <TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator signifier")
 <TreePtr<Node>> ARRAY_INIT_SIGN			_("array initialiser signifier")
-<TreePtr<Node>> INTEGRAL_SIGN			_("integral type signifier")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
@@ -216,7 +215,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param assign_init
-%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np prototype_gen
+%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np prototype_gen prototype_xtor
 %type <TreePtr<Node>> 				initialiser pure_init array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
@@ -435,17 +434,19 @@ prototype_param	: type_for_declarator declarator							{ $$ = vn->OnDeclaratorDe
 				| instance_pre type_for_declarator qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
 
 prototype_np_mi : prototype_np
-				| prototype_np ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
+				| prototype_xtor
+				| prototype_xtor ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
 				
 prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
 				| instance_pre DESIGNATED_CURRENT_RECORD_ID st_declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
 				| DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
 				| instance_pre DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
-				| DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
-				| '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'								{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 				| ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
+
+prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
+				| '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'								{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
 initialiser		: expression
 				| pure_init
@@ -505,7 +506,8 @@ declarator_postfix	: declarator_primary
 					| declarator_postfix parameterisation qualifiers{ $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
 					| declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
 					| declarator_postfix '[' ']'					{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
-                
+                	| declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
+
 declarator_primary	: declaring_asset_id									{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
 //////////////////////////////// STRICT CONCRETE DECLARATORS /////////////////////////////////////         
@@ -523,6 +525,7 @@ st_declarator_postfix	: st_declarator_primary
 						| st_declarator_postfix parameterisation qualifiers { $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
 						| st_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
 						| st_declarator_postfix '[' ']'						{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
+						| st_declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
                 
 st_declarator_primary	: declaring_st_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
@@ -541,10 +544,12 @@ ab_declarator_prefix	: ab_declarator_postfix
 ab_declarator_postfix	: ab_declarator_postfix parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }          
 ab_declarator_postfix	: ab_declarator_postfix parameterisation qualifiers	{ $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); }        
 						| ab_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
+						| ab_declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
 						| parameterisation									{ $$ = make_shared<Declarators::Function>(nullptr, $1, Declarators::CVQuals()); }   
 						| parameterisation qualifiers						{ $$ = make_shared<Declarators::Function>(nullptr, $1, vn->ExtractCVQuals($2)); }   
 						| '[' expression_boot ']'									{ $$ = make_shared<Declarators::Array>(nullptr, $2); }                 		
 						| '[' ']'											{ $$ = make_shared<Declarators::Array>(nullptr, MakeTreeNode<CPPTree::Uninitialised>()); } 
+						| ':' expr_primary 									{ $$ = make_shared<Declarators::Bitfield>(nullptr, $2); } 
 
 //////////////////////////////////////// PARAMETERS /////////////////////////////////////////////
 
@@ -967,7 +972,6 @@ type_prefix : type_postfix
 			| 							        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
 			|                          		   TYPE_INDICATOR typalised { $$ = $2; }
 			| 							  TRANSFORM_TYPE unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
-			| 							  INTEGRAL_SIGN ':' expr_prefix { $$ = $1->OnArgsList( { $3 }, @2+@3 ); }
 
 // Things that are not obviously types, and have to be indicated as such using ⍑
 typalised	: vn_any_node

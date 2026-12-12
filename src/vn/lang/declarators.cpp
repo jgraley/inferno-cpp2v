@@ -99,3 +99,20 @@ Result Function::DeclaratorReduce( TreePtr<Node> type_view, CVQuals cv_quals_vie
 	node->OnParams(params, Location() );
 	return DoReduce(child, node, cv_quals_decl);
 }
+
+
+Bitfield::Bitfield(TreePtr<Node> child_, TreePtr<Node> width_) :
+	UniDeclarator(child_),
+	width(width_)
+{
+}
+
+
+Result Bitfield::DeclaratorReduce( TreePtr<Node> type_view, CVQuals cv_quals_view ) const
+{
+	auto integral = TreePtr<CPPTree::Integral>::DynamicCast(type_view);
+	ASSERT( integral )("Bitfield declarator used on type other than Integral");		
+	integral->width = width;
+	return DoReduce(child, integral, cv_quals_view); // Copy the constness for bitfield
+}
+
