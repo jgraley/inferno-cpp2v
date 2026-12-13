@@ -59,7 +59,7 @@ CleanupStatementExpression::CleanupStatementExpression() // LIMITAION: decls in 
     auto s_post = MakePatternNode<StarAgent, Statement>();
     auto body = MakePatternNode<StarAgent, Statement>();
     auto decls = MakePatternNode<StarAgent, Declaration>();
-    auto r_temp = MakePatternNode<Temporary>();
+    auto r_temp = MakePatternNode<Instance>();
     auto last = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("result");
     auto r_assign = MakePatternNode<Assign>();

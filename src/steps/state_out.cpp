@@ -493,7 +493,7 @@ AddYieldFlag::AddYieldFlag()
     auto lr_not = MakePatternNode<LogicalNot>();
     auto func_over = MakePatternNode<DeltaAgent, Compound>();
     auto delta = MakePatternNode<DeltaAgent, Compound>();
-    auto r_flag_decl = MakePatternNode<Temporary>();
+    auto r_flag_decl = MakePatternNode<Instance>();
     auto r_flag_init = MakePatternNode<Assign>();
     auto mr_assign = MakePatternNode<Assign>();
     auto msx_assign = MakePatternNode<Assign>();

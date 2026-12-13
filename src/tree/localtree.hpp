@@ -97,10 +97,10 @@ struct CombableBreak : CPPTree::Break
 // From GenerateStacks
 // Requires long-form explicit because no keyword to override
 // TODO #902 switch to short-form explicit
-struct TempReturnAddress : CPPTree::Temporary 
+struct TempReturnAddress : CPPTree::Instance 
 { 
 	NODE_FUNCTIONS_FINAL 
-	RENDER_AS_BASE_IN_CPP_ONLY(CPPTree::Temporary) 
+	RENDER_AS_BASE_IN_CPP_ONLY(CPPTree::Instance) 
 };
 
 

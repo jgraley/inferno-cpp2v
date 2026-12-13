@@ -537,7 +537,7 @@ LogicalAndToIf::LogicalAndToIf()
     auto op2 = MakePatternNode<Expression>();
     auto r_comp = MakePatternNode<StatementExpression>();
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("andtemp");
-    auto r_temp = MakePatternNode<Temporary>();
+    auto r_temp = MakePatternNode<Instance>();
     auto r_boolean = MakePatternNode<Boolean>();
     auto r_if = MakePatternNode<If>();
     auto r_assign1 = MakePatternNode<Assign>();
@@ -568,7 +568,7 @@ LogicalOrToIf::LogicalOrToIf()
     auto op2 = MakePatternNode<Expression>();
     auto r_comp = MakePatternNode<StatementExpression>();
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("ortemp");
-    auto r_temp = MakePatternNode<Temporary>();
+    auto r_temp = MakePatternNode<Instance>();
     auto r_boolean = MakePatternNode<Boolean>();
     auto r_if = MakePatternNode<If>();
     auto r_not = MakePatternNode<LogicalNot>();
@@ -599,7 +599,7 @@ ConditionalOperatorToIf::ConditionalOperatorToIf()
     auto op3 = MakePatternNode<Expression>();
     auto r_comp = MakePatternNode<StatementExpression>();
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("muxtemp");
-    auto r_temp = MakePatternNode<Temporary>();
+    auto r_temp = MakePatternNode<Instance>();
     auto op2 = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
     auto type = MakePatternNode<Type>();
     auto r_if = MakePatternNode<If>();
@@ -642,7 +642,7 @@ ExtractCallParams::ExtractCallParams()
     auto r_call = MakePatternNode<Call>();
     auto r_args = MakePatternNode<MapArgumentation>();
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("temp_%s");
-    auto r_temp = MakePatternNode<Temporary>();
+    auto r_temp = MakePatternNode<Instance>();
     auto r_ce = MakePatternNode<StatementExpression>();
     auto r_assign = MakePatternNode<Assign>();
     auto params = MakePatternNode<StarAgent, IdValuePair>();

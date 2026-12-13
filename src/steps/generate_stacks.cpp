@@ -86,7 +86,7 @@ UseTempForReturnValue::UseTempForReturnValue()
     
     // replace with a new sub-compound, that declares a Temp, intialises it to the return value and returns it
     auto r_sub_comp= MakeTreeNode<Compound>();
-    auto r_newvar = MakeTreeNode< Temporary >();
+    auto r_newvar = MakeTreeNode<Instance>();
     r_newvar->type = type;
     r_newvar->permission = MakePatternNode<NonConst>();    
     auto id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("temp_ret_value");

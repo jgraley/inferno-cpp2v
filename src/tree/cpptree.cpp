@@ -2255,7 +2255,9 @@ Syntax::Token Integral::GetSignifierToken() const
 
 string Signed::GetKeyword( Policy ) const 
 {
-	
+	// Hopefully to be called when Integral::GetRenderTypeSpec() gives up on C type specifiers
+	// (because width is nonstandard or uses VNs) and goes to DoRenderSignifier() but the type 
+	// node is really Signed, and so rendering eg `signed :13` is correct.
 	return "signed";
 }
 
@@ -2263,6 +2265,7 @@ string Signed::GetKeyword( Policy ) const
 
 string Unsigned::GetKeyword( Policy ) const 
 {
+	// See Signed::GetKeyword()
 	return "unsigned";
 }
 

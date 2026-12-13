@@ -76,7 +76,7 @@ TempsAndStaticsToModule::TempsAndStaticsToModule()
     auto vstmts_pre = MakePatternNode<StarAgent, Statement>();
     auto vstmts_post = MakePatternNode<StarAgent, Statement>();
     auto var = MakePatternNode<DisjunctionAgent, Instance>();
-    auto s_tempvar = MakePatternNode<Temporary>();
+    auto s_tempvar = MakePatternNode<Instance>();
     auto s_staticvar = MakePatternNode<Global>();
     auto r_var = MakePatternNode<Member>();
     auto thread = MakePatternNode<Thread>();
@@ -231,7 +231,7 @@ AddEnableFlag::AddEnableFlag()
     auto m_pre = MakePatternNode<StarAgent, Statement>();
     auto m_mid = MakePatternNode<StarAgent, Statement>();
     auto m_post = MakePatternNode<StarAgent, Statement>();
-    auto r_flag = MakePatternNode<Temporary>();
+    auto r_flag = MakePatternNode<Instance>();
     auto r_boolean = MakePatternNode<Boolean>();
     auto r_flag_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("enabled");
     auto lr_false = MakePatternNode<False>();

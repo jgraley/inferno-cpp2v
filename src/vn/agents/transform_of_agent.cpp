@@ -360,7 +360,7 @@ string TransformOfAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
     
 string TransformOfAgent::GetDesignationNameHint() const
 {
-	return "instance_of_" + pattern->GetDesignationNameHint();
+	return "has_" + pattern->GetDesignationNameHint();
 } 
 
 
