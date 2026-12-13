@@ -1628,7 +1628,13 @@ void XStructor::OnInScope( shared_ptr<VN::ScopeGnomon> spg, Location loc )
 
 //////////////////////////// Constructor //////////////////////////////
 
-list<string> Constructor::RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy id_policy) const
+list<string> Constructor::RenderDominant( VN::RendererInterface *, Policy, Policy) const
+{
+	return {};
+}
+
+
+list<string> Constructor::RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const
 {
 	string s;
 
@@ -1643,13 +1649,7 @@ list<string> Constructor::RenderDominant( VN::RendererInterface *renderer, Polic
 	
 	// Absolutely no scope resolving this time
 	s += renderer->DoRender( &record_id, Production::SPACE_SEP_STMT_DECL, local_id_policy );		
-	
-	return {s};
-}
 
-
-list<string> Constructor::RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const
-{
 	ASSERT(record_id);
 	list<string> ls;
 	
@@ -1660,7 +1660,7 @@ list<string> Constructor::RenderMiddlePart( VN::RendererInterface *renderer, Pol
     for( auto &p : const_cast<Constructor *>(this)->params )	
 		lsp.push_back( renderer->DoRender( &p, Production::BARE_STMT_DECL, policy ) );       
 
-	string s = Join( lsp, ", ", "(", ")" );
+	s += Join( lsp, ", ", "(", ")" );
 	
 	// Required for resolved constructors - allows to tie directly to constructor usages
 	ls.push_back( s );
@@ -1693,8 +1693,16 @@ TreePtr<Node> Constructor::OnParams( list<TreePtr<Node>> params_, Location )
 
 //////////////////////////// Destructor //////////////////////////////
 
-list<string> Destructor::RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy id_policy) const
+list<string> Destructor::RenderDominant( VN::RendererInterface *, Policy , Policy ) const
 {
+	return {};
+}
+
+
+list<string> Destructor::RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const
+{
+	ASSERT(record_id);
+	
 	// Suppress rendering of dominant: syntax is unambiguous
 	string s;
 
@@ -1711,16 +1719,8 @@ list<string> Destructor::RenderDominant( VN::RendererInterface *renderer, Policy
 	// Absolutely no scope resolving this time
 	s += renderer->DoRender( &record_id, Production::SPACE_SEP_STMT_DECL, local_id_policy );		
 
-	return {s};
-}
-
-
-list<string> Destructor::RenderMiddlePart( VN::RendererInterface *, Policy, Policy ) const
-{
-	ASSERT(record_id);
-	
 	// No params or identifier (this is a resource)
-	string s = "()";
+	s += "()";
 
 	return { s };
 }
