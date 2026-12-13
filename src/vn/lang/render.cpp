@@ -155,9 +155,6 @@ Syntax::Policy Render::GetDefaultPolicy()
 	// Need to separate members from statements in Compound
 	policy.compound_uses_vn_separator = true;
 	
-	// TRUE for VN renders when temporarily disabling stuff
-	policy.is_vn_render_for_temp_disables = true;
-	
 	// Don't bother trying to use * and && with goto-a-variable
 	policy.goto_uses_ref_and_deref = false;
 	

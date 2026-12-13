@@ -100,7 +100,7 @@ struct CombableBreak : CPPTree::Break
 struct TempReturnAddress : CPPTree::Instance 
 { 
 	NODE_FUNCTIONS_FINAL 
-	RENDER_AS_BASE_IN_CPP_ONLY(CPPTree::Instance) 
+	list<string> RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const override;
 };
 
 

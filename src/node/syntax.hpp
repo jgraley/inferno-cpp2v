@@ -116,7 +116,7 @@ public:
 			convert_argumentation_to_seq(true),
 			boot_statements_using_braces(true),
 			compound_uses_vn_separator(false),
-			is_vn_render_for_temp_disables(false),
+			hide_local_dominants(false),
 			goto_uses_ref_and_deref(true),
 			permit_inherited_keyword(false),
 			full_render_code_unit(true),
@@ -142,7 +142,7 @@ public:
 		bool convert_argumentation_to_seq;
 		bool boot_statements_using_braces;
 		bool compound_uses_vn_separator;
-		bool is_vn_render_for_temp_disables;
+		bool hide_local_dominants;
 		bool goto_uses_ref_and_deref;
 		bool permit_inherited_keyword;
 		bool full_render_code_unit;

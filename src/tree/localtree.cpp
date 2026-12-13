@@ -13,3 +13,12 @@ string GlobalsModule::GetKeyword( Policy ) const
 {
 	return "globals_module";
 }
+
+
+list<string> TempReturnAddress::RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy) const
+{
+	if( policy.hide_local_dominants )
+		return {};
+	else
+		return { renderer->DoRenderSignifier(this, policy) };
+}

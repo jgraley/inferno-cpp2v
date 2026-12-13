@@ -74,6 +74,9 @@ Syntax::Policy CppRender::GetDefaultPolicy()
 	// This can be necessary to resolve dependencies or at least produce readable code
 	policy.can_split_instances = true;
 		
+	// Local dominants are typically short-form explicit and not c++, so try skipping them (used as attributes)
+	policy.hide_local_dominants = true;
+	
 	// Render constructors and destructors per C++ standard
 	policy.hide_xstructor_identifiers = true;
 		
