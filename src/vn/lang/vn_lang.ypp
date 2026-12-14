@@ -191,7 +191,7 @@
 <TreePtr<Node>> ASSIGNMENT_OP_SIGN		_("assignment operator signifier")
 <TreePtr<Node>> CONDITIONAL_OP_SIGN 	_("conditional operator signifier")
 <TreePtr<Node>> COMMA_OP_SIGN 			_("comma operator signifier")
-<TreePtr<Node>> ARRAY_INIT_SIGN			_("array initialiser signifier")
+<TreePtr<Node>> ARRAY_INIT_SIGN			_("init_exprs initialiser signifier")
 <TreePtr<Node>> NEVER					_("never parsed")
 
 stmt_low 
@@ -216,7 +216,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaration_np
 %type <TreePtr<Node>> 				bare_decl_param assign_init
 %type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np prototype_gen prototype_xtor
-%type <TreePtr<Node>> 				initialiser pure_init array_init
+%type <TreePtr<Node>> 				init_expr_primary init_expr_prefix array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
@@ -233,7 +233,7 @@ stmt_high
 %type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_st_asset_id declaring_label_id
 %type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
 %type <TreePtr<Node>> 				map_arg_element map_arg 
-%type <TreePtr<Node>> 				argument_element argument
+%type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
 %type <wstring> 					new_vn_name
@@ -251,7 +251,7 @@ stmt_high
 %type <VN::NodeAndGnomon>			record_scope enum_scope
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
-%type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments
+%type <list<TreePtr<Node>>>			semicolon_args parameters parameterisation map_args arguments init_exprs
 %type <list<TreePtr<Node>>>			bases memb_inits
 %type <VN::QualifierData> 			qualifier qualifier_nw
 %type <list<VN::QualifierData>>		qualifiers instance_pre 
@@ -420,7 +420,7 @@ declaration_np	: prototype_gen compound_entry								{ $$ = $1->OnInitialiser($2
 bare_decl_param	: prototype_param
 				| prototype_param assign_init								{ $$ = $1->OnInitialiser($2, @2); } // init would be a default on a parameter
 									
-assign_init		: PURE_ASSIGN_OP_SIGN initialiser							{ $$ = $2; } 
+assign_init		: PURE_ASSIGN_OP_SIGN init_expr							{ $$ = $2; } 
 			
 prototype_gen  	: prototype_param
 				| prototype_np_mi
@@ -448,15 +448,24 @@ prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary	
 				| '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'								{ $$ = vn->OnXStructorDecl(true, @$); }
 				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
-initialiser		: expression
-				| pure_init
+init_exprs		: init_expr_element											{ $$.push_back($1); }
+				| init_exprs COMMA_OP_SIGN init_expr_element				{ $$ = $1; $$.push_back($3); }			
 
-pure_init 		: array_init      
-				| DELTA_COMPARE_OP pure_init DELTA_REPLACE_OP initialiser DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+init_expr_element	: init_expr
+					| star	
+					|          		      RESTRICTED_STAR init_expr_element { $$ = vn->OnStar($2); }			
 
-array_init		:'{' arguments '}'      									{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
-				| '{' '}'      												{ $$ = vn->OnArrayInitialiser(); }        
+init_expr		: init_expr_primary
+				| expr_no_comma_op		
 
+init_expr_prefix	: init_expr_primary            
+
+init_expr_primary	: array_init
+					| DELTA_COMPARE_OP init_expr_prefix DELTA_REPLACE_OP init_expr DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
+
+array_init		: '{' init_exprs '}'    								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
+				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
+					
 instance_pre	: qualifiers		
 				| qualifiers INSTANCE_SIGN									{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
 				| INSTANCE_SIGN 											{ $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $1) ); }
@@ -815,6 +824,7 @@ expr_prefix : expr_postfix
 			|                	      BUILD_SIZE_OP DESIGNATED_STAR { $$ = vn->OnBuildSize($2); } 
 			|                            STRINGIZE_OP any_id_prefix { $$ = vn->OnStringize($2); } 
 			| 						TRANSFORM_NORMAL unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
+			| 					   ARRAY_INIT_SIGN array_init	{ $$ = $2; } // TODO not prefix?
 			| stuff 
 			
 // PostfixOp operators are treated like method calls, operand is regarded as object
@@ -841,7 +851,6 @@ expr_primary: asset_id_extras
 			| vn_primary
 			| '(' expression_boot ')'                      		 	{ $$ = $2; }
 			| vn_any_node
-			| ARRAY_INIT_SIGN array_init							{ $$ = $2; }
 		
 stmt_expr_scope	: STMT_EXPR_SIGN '{'								{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
 																	  vn->AddGnomon($$); }

@@ -955,5 +955,3 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // NOTE: Compounds are significant in VN lang: {} implies something, () doesn't
 
-// TODO:
-// Remove pre-restriction syntax entirely
