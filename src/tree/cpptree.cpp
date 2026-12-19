@@ -2178,7 +2178,7 @@ string Integral::GetRenderTypeAndDeclarator( VN::RendererInterface *renderer, st
 		// This function only exists to provide bitfields in member declarations that use declarators.
 		// RenderSimpleTypeIntegral() can provide the pure types directly, without bitfields.
 		declarator += ":";
-		declarator += renderer->DoRender(&width, Production::PRIMARY_EXPR, policy);
+		declarator += renderer->DoRender(&width, Production::COND_EXPR, policy); // Not assign because would conflist with = before initialsier
 		declarator_prod = Production::POSTFIX;
     }
 
@@ -2863,7 +2863,7 @@ Syntax::Production ConditionalOperator::GetMyProductionTerminal() const
 { 
 	// This operator borros ASSIGN's precidence and both are right-associative, 
 	// so the two can be mingled freely and will always evaluate right-to-left.
-	return Production::ASSIGN; 
+	return Production::COND_EXPR; 
 }
 
 
@@ -2874,7 +2874,7 @@ string ConditionalOperator::GetRender( VN::RendererInterface *renderer, Producti
 		   // Middle expression boots parser - so you can't split it up using (), [] etc
 		   renderer->DoRender( &expr_then, Production::BOTTOM_EXPR, policy ) + 
 		   " : " +
-		   renderer->DoRender( &expr_else, Production::ASSIGN, policy );          
+		   renderer->DoRender( &expr_else, Production::COND_EXPR, policy );          
 }
 
 
@@ -3628,9 +3628,9 @@ string RangeCase::GetRender( VN::RendererInterface *renderer, Production, Policy
 	// See LabelDeclaration::GetRender() about the ;
 	return renderer->DoRenderSignifier(this, policy) + 
 	       " " + 
-	       renderer->DoRender( &value_lo, Production::EXPR_CONST, policy) + 
+	       renderer->DoRender( &value_lo, Production::COND_EXPR, policy) + // TODO come in lower down in expressions?
 	       ".." +
-	       renderer->DoRender( &value_hi, Production::EXPR_CONST, policy) + 
+	       renderer->DoRender( &value_hi, Production::COND_EXPR, policy) + 
 	       ": ";	
 }
 
@@ -3654,7 +3654,10 @@ Syntax::Token RangeCase::GetSignifierToken() const
 string Case::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
 	// See LabelDeclaration::GetRender() about the ;
-	return renderer->DoRenderSignifier(this, policy) + " " + renderer->DoRender( &value, Production::EXPR_CONST, policy) + ": ";	
+	return renderer->DoRenderSignifier(this, policy) + 
+	       " " + 
+	       renderer->DoRender( &value, Production::COND_EXPR, policy) + // TODO come in lower down in expressions?
+	       ": ";	
 }
 
 

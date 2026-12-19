@@ -68,8 +68,7 @@ public:
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
 		ASSIGN = 70, //C++: assign ops and statement-like keywords eg throw
-		EXPR_CONST,
-		// TODO ?: precedence here,
+		COND_EXPR, // ?: is separate from assign per https://alx71hub.github.io/hcb/#conditional-expression
 		LOGIC_OR,
 		LOGIC_AND,		
 		BITWISE_OR,
@@ -78,7 +77,7 @@ public:
 		EQ_COMP,
 		MAG_COMP,
 		SHIFT, 
-		ADD_SUB,//80
+		ADD_SUB, // 80
 		MUL_DIV,
 		TYPE_IN_NEW, // new(args) <here>(args)
 		PREFIX, // C++ and VN: all prefix 
@@ -88,7 +87,7 @@ public:
 		PRIMARY_EXPR, // one-token literal eg 12, 12.34, "foo"
 		PRIMARY_TYPE, // one-token type eg void, bool
 		COMPOUND, // excluded from added ;
-		PARENTHESISED, // (), {} from the outside		
+		PARENTHESISED, // 90: (), {} from the outside		
 		TOP_EXPR, // Highest expression precedence 
 		
 		// ----- Abstract, lexer-ish productions of no particuler kind

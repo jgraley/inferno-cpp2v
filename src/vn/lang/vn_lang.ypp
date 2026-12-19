@@ -199,7 +199,7 @@ stmt_high
 	
 %type <TreePtr<Node>> 				sing_stmt_boot sing_stmt_element sing_stmt_clause sing_stmt_conj sing_stmt 
 %type <TreePtr<Node>> 				stuff vn_primary vn_any_node
-%type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_relational 
+%type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_relational expr_conditional expr_no_assign
 %type <TreePtr<Node>> 				expr_assignment expr_equality expr_add_etc expr_logical_or expr_logical_and 
 %type <TreePtr<Node>> 				expr_mul_etc expr_shift expr_bitwise_and expr_bitwise_or expr_bitwise_xor  
 %type <TreePtr<Node>> 				expr_comma_op expr_no_comma_op expression 
@@ -221,7 +221,7 @@ stmt_high
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
 %type <TreePtr<Node>> 				type_for_declarator 
-%type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary
+%type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary 
 %type <TreePtr<Node>> 				st_declarator st_declarator_prefix st_declarator_postfix st_declarator_primary
 %type <TreePtr<Node>> 				typalised type_id_primary 
 %type <TreePtr<Node>> 				ab_type ab_declarator ab_declarator_prefix ab_declarator_postfix 
@@ -504,6 +504,8 @@ mi_full_explicit_start 	: EXPLICIT_MEMB_INIT								{ $$ = vn->MakeScopeGnomonFo
 //////////////////////////////// CONCRETE DECLARATORS /////////////////////////////////////         
                           		
 declarator			: declarator_prefix		
+					// No need to support bitfield of (pointer, ref, array, function or bitfield)
+                	| declarator_postfix ':' expr_no_assign 		 { $$ = make_shared<Declarators::Bitfield>($1, $3); } 
 
 declarator_prefix	: declarator_postfix
 					|               AMPERSAND_SIGN declarator_prefix { $$ = make_shared<Declarators::Reference>($2); } 
@@ -511,18 +513,23 @@ declarator_prefix	: declarator_postfix
 					|     ASTERISK_SIGN qualifiers declarator_prefix { $$ = make_shared<Declarators::Pointer>(vn->ExtractCVQuals($2), $3); } 
 
 declarator_postfix	: declarator_primary
-					| declarator_postfix parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }               
-					| declarator_postfix parameterisation qualifiers{ $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
-					| declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
+					// postfix () rule does not recurse per #969
+					| declarator_primary parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }               
+					| declarator_primary parameterisation qualifiers{ $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
+					| declarator_postfix '[' expression_boot ']'	{ $$ = make_shared<Declarators::Array>($1, $3); } 
 					| declarator_postfix '[' ']'					{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
-                	| declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
 
 declarator_primary	: declaring_asset_id									{ $$ = make_shared<Declarators::Concrete>($1); } 
+                     
+// Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
+// do nothing regardless of where the ( is placed relative to the prefix ops.
                      
 //////////////////////////////// STRICT CONCRETE DECLARATORS /////////////////////////////////////         
 // Strict means no parens around the central identifier
                           		
 st_declarator			: st_declarator_prefix		
+						// No need to support bitfield of (pointer, ref, array, function or bitfield)
+						| st_declarator_postfix ':' expr_no_assign 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
 
 st_declarator_prefix	: st_declarator_postfix
 						|               AMPERSAND_SIGN st_declarator_prefix { $$ = make_shared<Declarators::Reference>($2); } 
@@ -530,17 +537,23 @@ st_declarator_prefix	: st_declarator_postfix
 						|     ASTERISK_SIGN qualifiers st_declarator_prefix { $$ = make_shared<Declarators::Pointer>(vn->ExtractCVQuals($2), $3); } 
 
 st_declarator_postfix	: st_declarator_primary
-						| st_declarator_postfix parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }               
-						| st_declarator_postfix parameterisation qualifiers { $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
+						// postfix () rule does not recurse per #969
+						| st_declarator_primary parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }               
+						| st_declarator_primary parameterisation qualifiers { $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
 						| st_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
 						| st_declarator_postfix '[' ']'						{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
-						| st_declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
                 
-st_declarator_primary	: declaring_st_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
+st_declarator_primary	: declaring_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
+                     
+// Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
+// do nothing regardless of where the ( is placed relative to the prefix ops.                     
                      
 //////////////////////////////// ABSTRACT DECLARATORS /////////////////////////////////////         
                           		
-ab_declarator			: ab_declarator_prefix									 
+ab_declarator			: ab_declarator_prefix					
+						// No need to support bitfield of (pointer, ref, array, function or bitfield)
+						| ':' expr_no_assign 								{ $$ = make_shared<Declarators::Bitfield>(nullptr, $2); } 
+						| ab_declarator_postfix ':' expr_no_assign 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
 
 ab_declarator_prefix	: ab_declarator_postfix
 						|               AMPERSAND_SIGN ab_declarator_prefix { $$ = make_shared<Declarators::Reference>($2); } 
@@ -550,15 +563,15 @@ ab_declarator_prefix	: ab_declarator_postfix
 						|                               	  ASTERISK_SIGN { $$ = make_shared<Declarators::Pointer>(Declarators::CVQuals(), nullptr); } 
 						|                          ASTERISK_SIGN qualifiers { $$ = make_shared<Declarators::Pointer>(vn->ExtractCVQuals($2), nullptr); } 
 
-ab_declarator_postfix	: ab_declarator_postfix parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }          
-ab_declarator_postfix	: ab_declarator_postfix parameterisation qualifiers	{ $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); }        
-						| ab_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
-						| ab_declarator_postfix ':' expr_primary 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
+						// no recursive rule for postfix () per #969
+ab_declarator_postfix	: ab_declarator_postfix '[' expression_boot ']'		{ $$ = make_shared<Declarators::Array>($1, $3); } 
 						| parameterisation									{ $$ = make_shared<Declarators::Function>(nullptr, $1, Declarators::CVQuals()); }   
 						| parameterisation qualifiers						{ $$ = make_shared<Declarators::Function>(nullptr, $1, vn->ExtractCVQuals($2)); }   
-						| '[' expression_boot ']'									{ $$ = make_shared<Declarators::Array>(nullptr, $2); }                 		
+						| '[' expression_boot ']'							{ $$ = make_shared<Declarators::Array>(nullptr, $2); }                 		
 						| '[' ']'											{ $$ = make_shared<Declarators::Array>(nullptr, MakeTreeNode<CPPTree::Uninitialised>()); } 
-						| ':' expr_primary 									{ $$ = make_shared<Declarators::Bitfield>(nullptr, $2); } 
+
+// Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : as above but not quite sure
+// about eg (*)[2] - is that putting the * at higher prec? Check. If so, much the same will apply.
 
 //////////////////////////////////////// PARAMETERS /////////////////////////////////////////////
 
@@ -734,7 +747,7 @@ statement_nca	: bare_statement ';'
 				| control_stmt_sign '(' semicolon_args ')' statement	
 				  %prec CONTROL_STMT_SIGN								{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5); }
 				| control_stmt_sign '(' semicolon_args ')' statement
-				  ELSE_KEYWORD statement									{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5)->OnElseBody($7, @6); }
+				  ELSE_KEYWORD statement								{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5)->OnElseBody($7, @6); }
 
 bare_statement	: expression 	
 				| SIMPLE_STMT_SIGN										
@@ -776,10 +789,15 @@ expression_conj 	: expression
 						
 expression			: expr_assignment
                                    					
-expr_assignment 	: expr_logical_or 
-					| 	    expr_logical_or PURE_ASSIGN_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
-					|        expr_logical_or ASSIGNMENT_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
-					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_assignment { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
+expr_assignment 	: expr_conditional 
+					| 	   expr_conditional PURE_ASSIGN_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
+					|       expr_conditional ASSIGNMENT_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
+					
+// higher prec than assign per https://alx71hub.github.io/hcb/#assignment-expression					
+expr_conditional	: expr_logical_or				
+					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_conditional { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
+
+expr_no_assign		: expr_conditional    // For width of bitfields in declarator, assign would conflict with the = before initaliser
 
 expr_logical_or 	: expr_logical_and
 					| expr_logical_or LOGICAL_OR_OP_SIGN expr_logical_and		{ $$ = $2->OnArgsList({$1, $3}, @$); }
@@ -832,6 +850,7 @@ expr_postfix: expr_primary
 			| expr_postfix POSTFIX_OP_SIGN 					 		{ $$ = $2->OnObject($1, @1); }
 			| expr_postfix UNOP_SIGN 						 		{ $$ = $2->OnObject($1, @1); }
 			| expr_postfix '[' expression_boot ']'	 				{ $$ = vn->OnSubscript()->OnObject($1, @1)->OnArgsList({$3}, @3); }
+			| expr_postfix '[' expression_boot DOT_DOT expression_boot ']'	 { ASSERTFAIL("TODO add Range node for range subscript syntax"); }
 			| expr_postfix argumentation							{ $$ = vn->OnCall()->OnObject($1, @1)->OnArgumentation($2, @2); } 
 			| LIBRARY_FUNC '(' arguments ')'   						{ $$ = $1->OnArgsList($3, @3); }	
 			| LIBRARY_FUNC '(' ')'   							

@@ -128,7 +128,7 @@ MainToThread::MainToThread()
 	//s_func->members = ()        require no parameters
 	s_func->return_type = my_int;
 	my_int->width = MakePatternNode<SpecificInteger>(TypeDb::int_bits);
-	auto r_embedded = MakePatternNode<EmbeddedSearchReplaceAgent, Declaration>( r_member, e_stuff );
+	auto r_embedded = MakePatternNode<EmbeddedCompareReplaceAgent, Declaration>( r_member, e_stuff );
 	delta->overlay = r_embedded;
 	r_member->access = MakePatternNode<Private>();
 	r_member->permission = MakePatternNode<NonConst>();

@@ -810,7 +810,8 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // Renaming of productions and nodes 
 // - Use eg https://alx71hub.github.io/hcb/#statement to rename everything in line with C++ grammar terminology. 
-// - There are other interesting things here, like assign and ?: are not merged, ?: is higher and some RValue-like cases go straight to ?:, excluding assign - reproduce in parser and renderer, don't accept what C++ doesn't!
+// - There are other interesting things here, like assign and ?: are not merged, ?: is higher and some RValue-like cases go straight to ?:, 
+//   excluding assign - reproduce in parser and renderer, don't accept what C++ doesn't!
 // - Labels will need their own "stuff" I think, otherwise it will be too hard to disambiguate with things like : and && hanging around
 // Organisation: stuff from the C++ BNF
  
@@ -818,7 +819,7 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // MAYBE Move conj and disj back to original precidences. The lowered precs require two syntaxes, statement and expression. So we can
 // get confused by eg { return x; ∧ goto y; } (=new form) versus { (return x;) ∧ (goto y;); } - or maybe we use the former and it's not confusing...
 // No, don't. If we only have VN unops at high prec, we can build separate columns of them for incompatible primary
-// elements without ambiguity. I.e. if P and Q are need to be kept separate, we can build P_prom, P_post, P_ptr, Q_prim, Q_post, Q_pre
+// elements without ambiguity. I.e. if P and Q are need to be kept separate, we can build P_prim, P_post, P_ptr, Q_prim, Q_post, Q_pre
 // and all cases are covered. But if we want ∧ we need all 4 forms of P/Q_pre ∧ P/Q_pre and some of these it's unclear
 // whether the expression is a P or a Q. It's better to put these at low prec even if we need more than one set.
 
@@ -834,10 +835,10 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // Keep the () on types for disambiguation unless you can prove away or just rely on designations TODO.
 
 // Semantics of optional keywords: if absent, this is taken to be the default (eg, private for a base of a class, non-const for 
-// a declaration etc). ‽ should be accepted to mean "Syntax::Location". Thus a fully wild base is ‽ ‽.
+// a declaration etc). ‽ should be accepted to mean "any". Thus a fully wild base is ‽ ‽.
 
 // Note: there are no explicit forms for agents. Thus, no ⯁Star⦅⦆ for example. This could have been handy for a greedy
-// alternative to ★. But see zipping syntax #883 for an alternative that uses a post-pass to move ★ toward root.
+// alternative to ★. 
 
 // Note: 🞊  《》 ⸨⸩ are free now
 
@@ -856,16 +857,16 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // - Overdo this. Think in terms of SDE columns (statement/declaration/expression) and anything that cannot use
 //   this due to conflicts needs its own "pocket syntax" i.e. prefix/postfix/primary VNs, disambiguated via recogniser
 //   such that its constructs are unambiguous as with the rule for types.
-// EXAMPLE: you can't use the SDE column for paraneters because it's ambiguous. You can't half use it either
+// EXAMPLE: you can't use the SDE column for parameters because it's ambiguous. You can't half use it either
 // so you need a pocket for parameters. Is this to be shared with class members? Find out...
 
 // Do something about destructors, try them out in pattern and x
  
-// According to https://alx71hub.github.io/hcb/#assignment-expression, the RHS of Syntax::Location assignment
-// operator including = is actual an initialiser. That might reduce pressure in the grammar
+// According to https://alx71hub.github.io/hcb/#assignment-expression, the RHS of any assignment
+// operator including = is actually an initialiser. That might reduce pressure in the grammar
 // by making = more symmetrical.
 
-// NOTE: ; is NOT required for Syntax::Location VN operators working on statements or declarations. This is
+// NOTE: ; is NOT required for any VN operators working on statements or declarations. This is
 // consistent with statements and declarations that end in {...} not requiring one either. We DO
 // provide essentially optional semicolons for various surroundings. At present these are normal and decl_open 
 // TODO name more consistently
@@ -880,7 +881,7 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // fix is to split DeclarationOf and TypeDeclarationOf, then because TypeDeclarationOf converts from type
 // to normal we have to put VN brackets around its argument making it a promary. To make life easier in the
 // future, doing this to all the VN prefix ops that can switch between type and norm. Stuff is tricky, 1.
-// we like the prefix syntax without Syntax::Location braces at all, but braces are likely needed for unified argument
+// we like the prefix syntax without any braces at all, but braces are likely needed for unified argument
 // and 2. for completeness there should be a Stuff-As-Type symbol although this isn't manifesting atm.
  
 // NOTE to get a source Syntax::Location for TRACE etc 
@@ -891,7 +892,7 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // NOTE on use of general statement syntax for initialisers (function bodies)
 // - You have to get past Nop i.e. empty statement, just ;
 // - Labels can conflict 
-// - When designated compound is used, no = but sill trailing ;
+// - When designated compound is used, no = but sill trailing ; <- not if the designation is statemental
 
 // There is a fundamental conflict between
 // int a(args...);
@@ -923,14 +924,9 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // are parameters, they follow the type or specifier in (). This is used for constructor, 
 // destructor, sc_thread etc
 
-// NOTE Constructors and destructors have identifiers because the tree is "resolved" which means
+// NOTE Constructors are Assets and therefore have identifiers because the tree is "resolved" which means
 // we already know exactly which decl a function call should reach. Mediating the relationship via
 // identifiers allows patterns to use couplings to get from usage to decl. 
-
-// NOTE terminology:
-// Resource - has an identifier so it can have usages (explicit because resolved language) and survives type lowering 
-// (i.e. not a type) and would tend to consume RAM/ROM/silicon resources.
-// Instance - an entity and an instantiation of a type. Many of the details will be found in/under the type node.
 
 // TODO
 // Also moving MacroConstructor into SC tree and renaming eg MacroSC_CTOR and building in the SC_CTOR
@@ -941,15 +937,11 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // Consider "OnTypeAndDeclarator"
 
 // C allows type-id in casts i.e. (type *)expr = 3; is a legit expr/statement, so type-id is NOT
-// a niche syntax. It will conflict with VN-usages of () so switch to ⦅⦆ for VN cases (the ones the 
-// render wants to do using {} but that would imply Compound). To resolve conflicts with
-// stuff that has optional ⦅⦆ instead use eg ⧥⯁MyRestriction⧥. Star grammar is primary so we don't
-// get the conflict, but still consider ⯁MyRestriction★ as resembles regex more.
+// a niche syntax. It will conflict with VN-usages of () so use typalizer.
 // Try to leave id_parens using () since declarators use () (except the strict ones) 
 // and object.(member) feels safe...
 // Review strict declarators/ids
 // Review statement expressions, maybe can use the gcc syntax ({...}) now?
-// Trouble: explicit nodes ⯁MyNode have optional ⦅...itemisation...⦆ making long-form
 
 // DESIGNATED_STMT: split out DESIGNATED_STAR and give same prec as STAR, RESTRICTED_STAR
 
