@@ -114,7 +114,8 @@
 	TYPENAME_KEYWORD						    
 	ELSE_KEYWORD					 			// eg else
 	NOP 									    _("⛒")
-		
+	CTOR_ID_IS									_("⊙")
+	
 <string>	C_PRE_OR_INFIX_OP				_("prefix/infix operator")
 <string>    C_PRE_OR_POSTFIX_OP 			_("prefix/postfix operator")
 <wstring> 	STRING_LITERAL 					_("string literal")
@@ -230,7 +231,7 @@ stmt_high
 %type <TreePtr<Node>> 				enum_node enum restricted_stuff_scope
 %type <TreePtr<Node>>				memb_init_boot memb_init_element memb_init_prefix memb_init_postfix memb_init_primary mi_id
 %type <TreePtr<Node>> 				enumerator enum_element prototype_enumerator
-%type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_st_asset_id declaring_label_id
+%type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_label_id
 %type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
 %type <TreePtr<Node>> 				map_arg_element map_arg 
 %type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
@@ -446,7 +447,8 @@ prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDec
 				| ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
-prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID xtor_params asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
+prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID xtor_params CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
+				// TODO allow no CTOR_ID_IS declaring_asset_id and take id as ANYNODE in this case
 				| '~' DESIGNATED_CURRENT_RECORD_ID xtor_params								{ $$ = vn->OnXStructorDecl(true, @$); }
 				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID xtor_params					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
@@ -545,7 +547,7 @@ st_declarator_postfix	: st_declarator_primary
 						| st_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
 						| st_declarator_postfix '[' ']'						{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
                 
-st_declarator_primary	: declaring_st_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
+st_declarator_primary	: declarator_term  								{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
 // Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
 // do nothing regardless of where the ( is placed relative to the prefix ops.                     
@@ -930,13 +932,6 @@ declaring_type_id_primary	: type_specified
                                                                                  YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
 
 declaring_asset_id	: asset_id_parens
-                    | new_vn_name			{ recogniser->AddGnomon(
-                                              make_shared<VN::DesignationGnomon>($1, 
-                                                                                 MakeTreeNode<CPPTree::AssetIdentifier>(), 
-                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
-
-declaring_st_asset_id	: asset_id_primary
-					| vn_any_node
                     | new_vn_name			{ recogniser->AddGnomon(
                                               make_shared<VN::DesignationGnomon>($1, 
                                                                                  MakeTreeNode<CPPTree::AssetIdentifier>(), 

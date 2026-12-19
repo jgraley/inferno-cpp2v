@@ -1665,7 +1665,7 @@ list<string> Constructor::RenderMiddlePart( VN::RendererInterface *renderer, Pol
 	// Required for resolved constructors - allows to tie directly to constructor usages
 	ls.push_back( s );
 	if( !policy.hide_xstructor_identifiers )
-		ls.push_back( renderer->DoRender( &identifier, Production::PRIMARY_EXPR, id_policy ) );   
+		ls.push_back( "⊙" + renderer->DoRender( &identifier, Production::PRIMARY_EXPR, id_policy ) );   
 		
 	return ls;
 }
