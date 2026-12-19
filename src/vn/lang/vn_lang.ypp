@@ -182,7 +182,7 @@
 <TreePtr<Node>> SHIFT_OP_SIGN			_("shift operator signifier")
 <TreePtr<Node>> RELATIONAL_OP_SIGN		_("relational operator signifier")
 <TreePtr<Node>> EQUALITY_OP_SIGN		_("equality operator signifier")
-<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier signifier")
+<TreePtr<Node>> AMPERSAND_SIGN    		_("ampersand signifier")
 <TreePtr<Node>> BITWISE_XOR_OP_SIGN     _("bitwise XOR operator signifier")
 <TreePtr<Node>> BITWISE_OR_OP_SIGN		_("bitwise OR operator signifier")
 <TreePtr<Node>> LOGICAL_AND_OP_SIGN		_("logical AND operator signifier")
@@ -236,6 +236,8 @@ stmt_high
 %type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
+%type <TreePtr<Node>> 				declarator_term thing_element thing_clause thing_conj thing	thing_prefix thing_primary	
+%type <list<TreePtr<Node>>>			xtor_params thingation things
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
 %type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands statement_commands
@@ -426,7 +428,7 @@ prototype_gen  	: prototype_param
 				| prototype_np_mi
 	
 // Note: C++ grammar allows to go directly into declarator, but we don't since we want to resolve "real" declarators 
-// immediately, and don't want to invoke that mechanism for things that turn out to be something other than a prototype.
+// immediately, and don't want to invoke that mechanism for thingation that turn out to be something other than a prototype.
 // Use of strict declarators with DESIGNATED_CURRENT_RECORD_ID is for constructors. See See #919.
 prototype_param	: type_for_declarator declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
 				| instance_pre type_for_declarator declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
@@ -444,9 +446,9 @@ prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDec
 				| ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
-prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID parameterisation asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
-				| '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'								{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID '(' ')'					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
+prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID xtor_params asset_id_primary		{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($3, @3); }
+				| '~' DESIGNATED_CURRENT_RECORD_ID xtor_params								{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID xtor_params					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
 init_exprs		: init_expr_element											{ $$.push_back($1); }
 				| init_exprs COMMA_OP_SIGN init_expr_element				{ $$ = $1; $$.push_back($3); }			
@@ -519,7 +521,7 @@ declarator_postfix	: declarator_primary
 					| declarator_postfix '[' expression_boot ']'	{ $$ = make_shared<Declarators::Array>($1, $3); } 
 					| declarator_postfix '[' ']'					{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
 
-declarator_primary	: declaring_asset_id									{ $$ = make_shared<Declarators::Concrete>($1); } 
+declarator_primary	: declarator_term									{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
 // Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
 // do nothing regardless of where the ( is placed relative to the prefix ops.
@@ -543,11 +545,55 @@ st_declarator_postfix	: st_declarator_primary
 						| st_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
 						| st_declarator_postfix '[' ']'						{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
                 
-st_declarator_primary	: declaring_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
+st_declarator_primary	: declaring_st_asset_id  								{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
 // Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
 // do nothing regardless of where the ( is placed relative to the prefix ops.                     
                      
+                     
+                     
+
+declarator_term		: asset_id_primary
+					| vn_any_node
+					| thingation				{ $$ = SoloElementOf($1); }
+                    | new_vn_name			{ recogniser->AddGnomon(
+                                              make_shared<VN::DesignationGnomon>($1, 
+                                                                                 MakeTreeNode<CPPTree::AssetIdentifier>(), 
+                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+
+xtor_params			: thingation                    
+                     
+thingation          : params_scope things ')'				{ $$ = $2; }
+					| params_scope ')'						{ $$.clear(); }	   
+                     
+things			: thing_element								{ $$.push_back($1); }
+				| things COMMA_OP_SIGN thing_element		{ $$ = $1; $$.push_back($3); }			
+                     
+                     
+thing_element	: thing_clause
+  				| star 										
+				| 				 RESTRICTED_STAR thing_clause { $$ = vn->OnStar($2); }
+
+thing_clause	: thing_conj
+				| thing_clause DISJUNCTION_OP thing_conj		{ $$ = vn->OnDisjunction($1, $3); }
+
+thing_conj		: thing       
+				| thing_conj CONJUNCTION_OP thing  		{ $$ = vn->OnConjunction($1, $3); }
+                     
+thing			: thing_prefix
+				| prototype_param // TODO add init, excluding low-prec VNs which conflict with the ones in this column, start with bare_decl_param
+				
+thing_prefix	: thing_primary
+				| 		        GREEN_GRASS_OP thing_prefix	{ $$ = vn->OnGrass($2); }
+				| 		         POINTER_IS_OP thing_prefix	{ $$ = vn->OnPointerIs($2); }
+				| 	         	   NEGATION_OP thing_prefix	{ $$ = vn->OnNegation($2); }
+				| stuff
+                   
+thing_primary	: vn_primary              
+				| '(' thing_clause ')' 									{ $$ = $2; }
+                | vn_any_node
+				| asset_id_extras
+                   
 //////////////////////////////// ABSTRACT DECLARATORS /////////////////////////////////////         
                           		
 ab_declarator			: ab_declarator_prefix					
