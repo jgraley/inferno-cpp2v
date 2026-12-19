@@ -223,7 +223,6 @@ stmt_high
 %type <TreePtr<Node>> 				param_element parameter param_prefix param_primary
 %type <TreePtr<Node>> 				type_for_declarator 
 %type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary 
-%type <TreePtr<Node>> 				st_declarator st_declarator_prefix st_declarator_postfix st_declarator_primary
 %type <TreePtr<Node>> 				typalised type_id_primary 
 %type <TreePtr<Node>> 				ab_type ab_declarator ab_declarator_prefix ab_declarator_postfix 
 %type <TreePtr<Node>> 				record access_extras access qualifier_node
@@ -237,7 +236,7 @@ stmt_high
 %type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
-%type <TreePtr<Node>> 				declarator_term thing_element thing_clause thing_conj thing	thing_prefix thing_primary	
+%type <TreePtr<Node>> 				declarator_term thing_element thing_clause thing_conj thing	thing_prefix thing_primary
 %type <list<TreePtr<Node>>>			xtor_params thingation things
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
@@ -440,17 +439,15 @@ prototype_np_mi : prototype_np
 				| prototype_xtor
 				| prototype_xtor ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
 				
-prototype_np	: DESIGNATED_CURRENT_RECORD_ID st_declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
-				| instance_pre DESIGNATED_CURRENT_RECORD_ID st_declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
-				| DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
-				| instance_pre DESIGNATED_CURRENT_RECORD_ID qualifiers st_declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
-				| ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
+prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
-prototype_xtor	: DESIGNATED_CURRENT_RECORD_ID xtor_params CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
+prototype_xtor	: type_for_declarator xtor_params CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
+				// TODO check that $1 is a type, and if inside a class it should be the class type identifier
 				// TODO allow no CTOR_ID_IS declaring_asset_id and take id as ANYNODE in this case
-				| '~' DESIGNATED_CURRENT_RECORD_ID xtor_params								{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' DESIGNATED_CURRENT_RECORD_ID xtor_params					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
+				// WARNING: the case without CTOR_ID_IS may be being parsed as prototype_param
+				| '~' type_for_declarator xtor_params								{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' type_for_declarator xtor_params					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
 init_exprs		: init_expr_element											{ $$.push_back($1); }
 				| init_exprs COMMA_OP_SIGN init_expr_element				{ $$ = $1; $$.push_back($3); }			
@@ -528,32 +525,6 @@ declarator_primary	: declarator_term									{ $$ = make_shared<Declarators::Con
 // Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
 // do nothing regardless of where the ( is placed relative to the prefix ops.
                      
-//////////////////////////////// STRICT CONCRETE DECLARATORS /////////////////////////////////////         
-// Strict means no parens around the central identifier
-                          		
-st_declarator			: st_declarator_prefix		
-						// No need to support bitfield of (pointer, ref, array, function or bitfield)
-						| st_declarator_postfix ':' expr_no_assign 			{ $$ = make_shared<Declarators::Bitfield>($1, $3); } 
-
-st_declarator_prefix	: st_declarator_postfix
-						|               AMPERSAND_SIGN st_declarator_prefix { $$ = make_shared<Declarators::Reference>($2); } 
-						|                ASTERISK_SIGN st_declarator_prefix { $$ = make_shared<Declarators::Pointer>(Declarators::CVQuals(), $2); } 
-						|     ASTERISK_SIGN qualifiers st_declarator_prefix { $$ = make_shared<Declarators::Pointer>(vn->ExtractCVQuals($2), $3); } 
-
-st_declarator_postfix	: st_declarator_primary
-						// postfix () rule does not recurse per #969
-						| st_declarator_primary parameterisation			{ $$ = make_shared<Declarators::Function>($1, $2, Declarators::CVQuals()); }               
-						| st_declarator_primary parameterisation qualifiers { $$ = make_shared<Declarators::Function>($1, $2, vn->ExtractCVQuals($3)); } 
-						| st_declarator_postfix '[' expression_boot ']'			{ $$ = make_shared<Declarators::Array>($1, $3); } 
-						| st_declarator_postfix '[' ']'						{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
-                
-st_declarator_primary	: declarator_term  								{ $$ = make_shared<Declarators::Concrete>($1); } 
-                     
-// Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
-// do nothing regardless of where the ( is placed relative to the prefix ops.                     
-                     
-                     
-                     
 
 declarator_term		: asset_id_primary
 					| vn_any_node
@@ -562,6 +533,8 @@ declarator_term		: asset_id_primary
                                               make_shared<VN::DesignationGnomon>($1, 
                                                                                  MakeTreeNode<CPPTree::AssetIdentifier>(), 
                                                                                  YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+
+//////////////////////////////// Parameterisation or parenthesised declaring id /////////////////////////////////////         
 
 xtor_params			: thingation                    
                      
@@ -594,7 +567,7 @@ thing_prefix	: thing_primary
 thing_primary	: vn_primary              
 				| '(' thing_clause ')' 									{ $$ = $2; }
                 | vn_any_node
-				| asset_id_extras
+				| asset_id_extras // Should be declaring id?
                    
 //////////////////////////////// ABSTRACT DECLARATORS /////////////////////////////////////         
                           		
@@ -1031,7 +1004,6 @@ type_conjunction 	: type_specified
                     										 								 			               
 
 type_specified		: type_prefix     // TODO slot ab_type in here - needs different parens for booting
-          			| DESIGNATED_CURRENT_RECORD_ID // must be distinct from type_for_declarator so we can spot valid constructors syntactically  			
 
 type_entry 	: type_prefix				
 
@@ -1047,10 +1019,11 @@ typalised	: vn_any_node
 			| '(' ab_type ')'												 { $$ = $2; }
 			| stuff
 
-type_postfix: type_for_declarator
+type_postfix: type_for_declarator // TODO can we use type_specified for declarators?
 		   
-type_for_declarator : type_primary						 			                			      
-			      			                                       
+type_for_declarator : type_primary		
+			        | DESIGNATED_CURRENT_RECORD_ID
+	                                       
 type_primary: type_vn_prim
 			| '(' type_boot ')'													{ $$ = $2; } // For disambiguation and introducing types using anonymous declarators
             | TYPE_SIGN														
