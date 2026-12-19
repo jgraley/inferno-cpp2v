@@ -562,7 +562,7 @@ thing_prefix	: thing_primary
 				| 		        GREEN_GRASS_OP thing_prefix	{ $$ = vn->OnGrass($2); }
 				| 		         POINTER_IS_OP thing_prefix	{ $$ = vn->OnPointerIs($2); }
 				| 	         	   NEGATION_OP thing_prefix	{ $$ = vn->OnNegation($2); }
-				| stuff
+				| stuff // Note: we won't be able to solve for the true production if we hit this
                    
 thing_primary	: vn_primary              
 				| '(' thing_clause ')' 									{ $$ = $2; }
@@ -1022,13 +1022,13 @@ typalised	: vn_any_node
 type_postfix: type_for_declarator // TODO can we use type_specified for declarators?
 		   
 type_for_declarator : type_primary		
-			        | DESIGNATED_CURRENT_RECORD_ID
 	                                       
 type_primary: type_vn_prim
 			| '(' type_boot ')'													{ $$ = $2; } // For disambiguation and introducing types using anonymous declarators
             | TYPE_SIGN														
             | TYPE_W_ARGS_SIGN parameterisation									{ $$ = $1->OnParams($2, @2); }		
 			| type_specifier_seq 												{ $$ = vn->OnTypeSpecifierSeq($1, @1); }				
+	        | DESIGNATED_CURRENT_RECORD_ID		// TODO not sure we need to recognise this now
 			
 type_vn_prim: type_id_primary
 			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
