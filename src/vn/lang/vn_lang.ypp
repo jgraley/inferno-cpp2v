@@ -236,8 +236,8 @@ stmt_high
 %type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
 %type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
 %type <TreePtr<Node>> 				label_id_primary
-%type <TreePtr<Node>> 				declarator_term thing_element thing_clause thing_conj thing	thing_prefix thing_primary
-%type <list<TreePtr<Node>>>			xtor_params thingation things
+%type <TreePtr<Node>> 				declarator_core pordi_element pordi_clause pordi_conj pordi	pordi_prefix pordi_primary
+%type <list<TreePtr<Node>>>			pordiation pordis
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
 %type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands statement_commands
@@ -428,7 +428,7 @@ prototype_gen  	: prototype_param
 				| prototype_np_mi
 	
 // Note: C++ grammar allows to go directly into declarator, but we don't since we want to resolve "real" declarators 
-// immediately, and don't want to invoke that mechanism for thingation that turn out to be something other than a prototype.
+// immediately, and don't want to invoke that mechanism for pordiation that turn out to be something other than a prototype.
 // Use of strict declarators with DESIGNATED_CURRENT_RECORD_ID is for constructors. See See #919.
 prototype_param	: type_for_declarator declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
 				| instance_pre type_for_declarator declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
@@ -442,12 +442,12 @@ prototype_np_mi : prototype_np
 prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
-prototype_xtor	: type_for_declarator xtor_params CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
+prototype_xtor	: type_for_declarator pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
 				// TODO check that $1 is a type, and if inside a class it should be the class type identifier
 				// TODO allow no CTOR_ID_IS declaring_asset_id and take id as ANYNODE in this case
 				// WARNING: the case without CTOR_ID_IS may be being parsed as prototype_param
-				| '~' type_for_declarator xtor_params								{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' type_for_declarator xtor_params					{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
+				| '~' type_for_declarator pordiation						{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' type_for_declarator pordiation				{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 
 init_exprs		: init_expr_element											{ $$.push_back($1); }
 				| init_exprs COMMA_OP_SIGN init_expr_element				{ $$ = $1; $$.push_back($3); }			
@@ -457,7 +457,7 @@ init_expr_element	: init_expr
 					|          		      RESTRICTED_STAR init_expr_element { $$ = vn->OnStar($2); }			
 
 init_expr		: init_expr_primary
-				| expr_no_comma_op		
+				| expr_assignment		
 
 init_expr_prefix	: init_expr_primary            
 
@@ -520,54 +520,56 @@ declarator_postfix	: declarator_primary
 					| declarator_postfix '[' expression_boot ']'	{ $$ = make_shared<Declarators::Array>($1, $3); } 
 					| declarator_postfix '[' ']'					{ $$ = make_shared<Declarators::Array>($1, MakeTreeNode<CPPTree::Uninitialised>()); } 
 
-declarator_primary	: declarator_term									{ $$ = make_shared<Declarators::Concrete>($1); } 
+declarator_primary	: declarator_core									{ $$ = make_shared<Declarators::Concrete>($1); } 
                      
 // Booting parens, per #969: must be followed by a post-fix operator eg (), [], or : because if not, the parens would 
 // do nothing regardless of where the ( is placed relative to the prefix ops.
                      
 
-declarator_term		: asset_id_primary
+declarator_core		: asset_id_primary
 					| vn_any_node
-					| thingation				{ $$ = SoloElementOf($1); }
-                    | new_vn_name			{ recogniser->AddGnomon(
-                                              make_shared<VN::DesignationGnomon>($1, 
-                                                                                 MakeTreeNode<CPPTree::AssetIdentifier>(), 
-                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+					| pordiation				{ $$ = SoloElementOf($1); }
+                    | new_vn_name				{ recogniser->AddGnomon(
+												  make_shared<VN::DesignationGnomon>($1, 
+																					 MakeTreeNode<CPPTree::AssetIdentifier>(), 
+																					 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
 
-//////////////////////////////// Parameterisation or parenthesised declaring id /////////////////////////////////////         
-
-xtor_params			: thingation                    
+//////////////////////////////// PARAMETERISATION OR DECLARING ID /////////////////////////////////////         
                      
-thingation          : params_scope things ')'				{ $$ = $2; }
-					| params_scope ')'						{ $$.clear(); }	   
+pordiation      : params_scope pordis ')'						{ $$ = $2; }
+				| params_scope ')'								{ $$.clear(); }	   
                      
-things			: thing_element								{ $$.push_back($1); }
-				| things COMMA_OP_SIGN thing_element		{ $$ = $1; $$.push_back($3); }			
-                     
-                     
-thing_element	: thing_clause
+pordis			: pordi_element									{ $$.push_back($1); }
+				| pordis COMMA_OP_SIGN pordi_element			{ $$ = $1; $$.push_back($3); }			
+                                          
+pordi_element	: pordi_clause
   				| star 										
-				| 				 RESTRICTED_STAR thing_clause { $$ = vn->OnStar($2); }
+				| 				   RESTRICTED_STAR pordi_clause { $$ = vn->OnStar($2); }
 
-thing_clause	: thing_conj
-				| thing_clause DISJUNCTION_OP thing_conj		{ $$ = vn->OnDisjunction($1, $3); }
+pordi_clause	: pordi_conj
+				| pordi_clause DISJUNCTION_OP pordi_conj		{ $$ = vn->OnDisjunction($1, $3); }
 
-thing_conj		: thing       
-				| thing_conj CONJUNCTION_OP thing  		{ $$ = vn->OnConjunction($1, $3); }
+pordi_conj		: pordi       
+				| pordi_conj CONJUNCTION_OP pordi  				{ $$ = vn->OnConjunction($1, $3); }
                      
-thing			: thing_prefix
-				| prototype_param // TODO add init, excluding low-prec VNs which conflict with the ones in this column, start with bare_decl_param
+pordi			: pordi_prefix
+				| prototype_param 
+				| prototype_param assign_init					{ $$ = $1->OnInitialiser($2, @2); } // init is a default on a parameter
 				
-thing_prefix	: thing_primary
-				| 		        GREEN_GRASS_OP thing_prefix	{ $$ = vn->OnGrass($2); }
-				| 		         POINTER_IS_OP thing_prefix	{ $$ = vn->OnPointerIs($2); }
-				| 	         	   NEGATION_OP thing_prefix	{ $$ = vn->OnNegation($2); }
+pordi_prefix	: pordi_primary
+				| 		        GREEN_GRASS_OP pordi_prefix		{ $$ = vn->OnGrass($2); }
+				| 		         POINTER_IS_OP pordi_prefix		{ $$ = vn->OnPointerIs($2); }
+				| 	         	   NEGATION_OP pordi_prefix		{ $$ = vn->OnNegation($2); }
 				| stuff // Note: we won't be able to solve for the true production if we hit this
                    
-thing_primary	: vn_primary              
-				| '(' thing_clause ')' 									{ $$ = $2; }
+pordi_primary	: vn_primary              
+				| '(' pordi_clause ')' 							{ $$ = $2; }
                 | vn_any_node
-				| asset_id_extras // Should be declaring id?
+				| asset_id_extras 
+                | new_vn_name									{ recogniser->AddGnomon(
+																  make_shared<VN::DesignationGnomon>($1, 
+																									 MakeTreeNode<CPPTree::AssetIdentifier>(), 
+																									 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
                    
 //////////////////////////////// ABSTRACT DECLARATORS /////////////////////////////////////         
                           		
