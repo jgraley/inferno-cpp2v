@@ -2,6 +2,7 @@
 #define TRANSFORMATION_HPP
 
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "node/graphable.hpp"
 #include "common/lambda_loops.hpp"
 #include <functional>

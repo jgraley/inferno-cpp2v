@@ -132,4 +132,8 @@ namespace VN
 
 extern void GenericsTest();
 
+// Implementation file provides definitions of template functions and anything they depend on.  
+#include "node_utils_impl.hpp"
+
+
 #endif

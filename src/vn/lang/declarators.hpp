@@ -2,6 +2,7 @@
 #define DECLARATORS_HPP
 
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "tree/type_data.hpp"
 #include <string>
 

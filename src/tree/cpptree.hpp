@@ -3,6 +3,7 @@
 
 #include "include_clang_llvm.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "tree/type_data.hpp"
 
 #include <string>

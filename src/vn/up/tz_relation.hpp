@@ -5,6 +5,7 @@
 #include "../link.hpp"
 #include "common/standard.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "../db/mutator.hpp"
 
 namespace VN 

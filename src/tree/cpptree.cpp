@@ -1679,14 +1679,14 @@ bool Constructor::ShouldSplitInstance( Policy ) const
 }
 
 
-TreePtr<Node> Constructor::OnParams( list<TreePtr<Node>> params_, Location )
+TreePtr<Node> Constructor::OnParams( list<TreePtr<Node>> params_, Location loc)
 {
 	ASSERT( params.empty() );
 	for( auto param : params_ )
 		params.push_back(param);		
 	
 	// Parser generates pordis which are incomplete so we need to check
-	//CheckChildContainer( &params );
+	CheckChildContainer( &params, loc );
 	
 	return (TreePtr<Node>)shared_from_this();	
 }
@@ -1953,14 +1953,14 @@ Syntax::Token CallableParams::GetSignifierToken() const
 }
 
 
-TreePtr<Node> CallableParams::OnParams( list<TreePtr<Node>> params_, Location  )
+TreePtr<Node> CallableParams::OnParams( list<TreePtr<Node>> params_, Location loc )
 {
 	ASSERT( params.empty() );
     for( TreePtr<Node> param : params_ )	
 		params.push_back(param);
 		
 	// Parser generates pordis which are incomplete so we need to check
-	//CheckChildContainer( &params );
+	CheckChildContainer( &params, loc );
 
 	return (TreePtr<Node>)shared_from_this();	
 }

@@ -1,4 +1,5 @@
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "common/common.hpp"
 #include "common/trace.hpp"
 

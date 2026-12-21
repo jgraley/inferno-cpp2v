@@ -3,6 +3,7 @@
 
 #include "common/common.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "helpers/walk.hpp"
 
 //#define KEEP_WHODAT_INFO

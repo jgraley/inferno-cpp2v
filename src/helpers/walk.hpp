@@ -2,6 +2,7 @@
 #define WALK_HPP
 
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "transformation.hpp"
 #include <deque>
 #include <list>

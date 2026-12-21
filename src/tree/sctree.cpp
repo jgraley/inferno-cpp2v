@@ -1,6 +1,7 @@
 #include "sctree.hpp"
 #include "node/syntax.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "tree/type_data.hpp"
 #include "tree/type_data.hpp"
 #include "vn/lang/vn_lang.ypp.hpp"

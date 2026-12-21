@@ -1,6 +1,7 @@
 
 #include "simple_duplicate.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "common/trace.hpp"
 
 TreePtr<Node> SimpleDuplicate::DuplicateNode( TreePtr<Node> source ) 

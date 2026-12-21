@@ -2,6 +2,7 @@
 #include "vn/lang/vn_lang.ypp.hpp"
 #include "vn/lang/vn_lang.location.hpp"
 #include "node/specialise_oostd.hpp"
+#include "node/node.hpp"
 #include "common/common.hpp"
 
 
@@ -165,22 +166,20 @@ void Syntax::CheckChildPointer( const TreePtrInterface *tpi, Syntax::Location lo
 }
 
 
-/*void Syntax::CheckChildContainer( const ContainerInterface *ci, Syntax::Location loc )
+void Syntax::CheckChildContainer( ContainerInterface *ci, Syntax::Location loc )
 {
     for( ContainerInterface::iterator it = ci->begin();
 		 it != ci->end();
 		 ++it )	
-		CheckChildPointer( *it, loc );
-}*/
+		CheckChildPointer( &*it, loc );
+}
 
 
 void Syntax::ThrowValidityError( TreePtr<Node> archetype, Syntax::Location loc ) const
 {
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
-										  MyBestErrName() + 
-										  " is not valid here because a kind of " +
 										  archetype->MyBestErrName() + 
-										  " is required." );
+										  " is required here." );
 }
 
 

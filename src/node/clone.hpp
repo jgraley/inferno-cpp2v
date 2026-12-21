@@ -3,7 +3,7 @@
 
 #include "common/common.hpp"
 
-class TreeUtilsInterface;
+class NodeUtilsInterface;
 template< class TYPE >
 class Scaffold;
 
@@ -30,9 +30,9 @@ public:
 // by absorbing the Scaffold and returting utils for the templated type.
 // TODO into own source file etc
 template< class TYPE >
-static const TreeUtilsInterface *MakeTreeUtilsStatic( const TYPE * );
+static const NodeUtilsInterface *MakeNodeUtilsStatic( const TYPE * );
 template< class TYPE >
-static const TreeUtilsInterface *MakeTreeUtilsStatic( const Scaffold<TYPE> * );
+static const NodeUtilsInterface *MakeNodeUtilsStatic( const Scaffold<TYPE> * );
 
 
 #define CLONE_FUNCTION \
@@ -40,8 +40,8 @@ static const TreeUtilsInterface *MakeTreeUtilsStatic( const Scaffold<TYPE> * );
     { \
         return Cloner::CloneStatic(this); \
     } \
-    virtual const TreeUtilsInterface *MakeTreeUtils() const  \
+    virtual const NodeUtilsInterface *MakeTreeUtils() const  \
     { \
-        return ::MakeTreeUtilsStatic(this); \
+        return ::MakeNodeUtilsStatic(this); \
     }
 #endif

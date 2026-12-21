@@ -4,7 +4,7 @@
 #include "common/common.hpp"
 #include "common/mismatch.hpp"
 #include "node/tree_ptr.hpp"
-//#include "node/containers.hpp"
+#include "node/containers.hpp"
 
 #include <typeinfo>
 #include <typeindex>
@@ -218,7 +218,7 @@ public:
 		
     virtual Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const = 0;
     static void CheckChildPointer( const TreePtrInterface *tpi, Location loc );
-//    static void CheckChildContainer( const ContainerInterface *ci, Location loc );
+    static void CheckChildContainer( ContainerInterface *ci, Location loc );
     void ThrowValidityError( TreePtr<Node> archetype, Location loc ) const;
 
 	virtual Token GetSignifierToken() const;
