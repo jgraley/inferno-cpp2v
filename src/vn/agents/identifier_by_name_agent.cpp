@@ -198,10 +198,18 @@ pair<TreePtr<Node>, TreePtr<Node>> SpecificAssetIdentifierByNameAgent::GetBounds
     return make_pair( minimus, maximus );
 }
 
+
 string SpecificAssetIdentifierByNameAgent::GetIdentifierSubTypeName() const
 {
 	return "Asset";
 }  
+
+
+Syntax::Validity SpecificAssetIdentifierByNameAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<AssetIdentifier>();
+	return example->GetValidityWhenPointerIs( archetype );
+}
 
 //---------------------------------- SpecificTypeIdentifierByNameAgent ------------------------------------    
 
@@ -218,6 +226,13 @@ string SpecificTypeIdentifierByNameAgent::GetIdentifierSubTypeName() const
 	return "Type";
 }  
 
+
+Syntax::Validity SpecificTypeIdentifierByNameAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<TypeIdentifier>();
+	return example->GetValidityWhenPointerIs( archetype );
+}
+
 //---------------------------------- SpecificLabelIdentifierByNameAgent ------------------------------------    
 
 pair<TreePtr<Node>, TreePtr<Node>> SpecificLabelIdentifierByNameAgent::GetBounds( string name ) const
@@ -232,6 +247,13 @@ string SpecificLabelIdentifierByNameAgent::GetIdentifierSubTypeName() const
 {
 	return "Label";
 }  
+
+
+Syntax::Validity SpecificLabelIdentifierByNameAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<LabelIdentifier>();
+	return example->GetValidityWhenPointerIs( archetype );
+}
 
 //---------------------------------- SpecificPreprocessorIdentifierByNameAgent ------------------------------------    
 
@@ -249,3 +271,8 @@ string SpecificPreprocessorIdentifierByNameAgent::GetIdentifierSubTypeName() con
 }  
 
 
+Syntax::Validity SpecificPreprocessorIdentifierByNameAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<PreprocessorIdentifier>();
+	return example->GetValidityWhenPointerIs( archetype );
+}

@@ -27,6 +27,13 @@ void GenericsTest()
 }
 
 
+
+Syntax::Validity Node::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	return archetype->IsSubcategory( *this ) ? Validity::yes : Validity::no;
+}
+
+
 Graphable::NodeBlock Node::GetGraphBlockInfo() const
 {    
     Graphable::NodeBlock block;

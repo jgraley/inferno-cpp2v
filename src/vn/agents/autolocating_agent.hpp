@@ -26,7 +26,8 @@ public:
     
     virtual list<PatternLink> GetAutolocatedChildren() const override;                        
     bool IsStatemental() const override;
-                                                 
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
+
     SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQuery(PatternLink keyer_plink) const override; 
     
     virtual void RunAutolocatingQuery(XLink common_xlink) const;

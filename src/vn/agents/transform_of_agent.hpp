@@ -160,6 +160,7 @@ public:
     string GetTrace() const override;
 	Syntax::Token GetSignifierToken() const override;
 	bool IsStatemental() const override;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 
     TreePtr<Node> pattern; 
     Transformation *transformation;

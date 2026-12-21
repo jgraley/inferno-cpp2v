@@ -4,6 +4,8 @@
 #include "common/common.hpp"
 #include "tree_ptr.hpp"
 #include "containers.hpp"
+#include "scaffold.hpp"
+
 #include <list>
 #include <set>
 #include <iterator>

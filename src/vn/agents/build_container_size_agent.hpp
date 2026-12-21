@@ -37,6 +37,7 @@ private:
     bool IsFixedType() const final;           
     NodeBlock GetGraphBlockInfo() const final;
     bool IsStatemental() const override;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 }; 
 
 #endif

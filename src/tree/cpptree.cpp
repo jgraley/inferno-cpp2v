@@ -1434,12 +1434,8 @@ TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
 			if( dynamic_cast<const VN::StarAgent *>(agent) )
 				return id;	
 				
-	if( id && !VN::Agent::TryAsAgentConst(id) && !TreePtr<AssetIdentifier>::DynamicCast(id) )
-		throw YY::VNLangParser::syntax_error(
-				any_cast<YY::VNLangParser::location_type>(loc),
-				"Asset declaration expected asset identifier but got " +
-				DiagQuote(Traceable::TypeIdName( *id )) );
 	identifier = id;
+	CheckChildPointer(&identifier, loc);
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1688,6 +1684,10 @@ TreePtr<Node> Constructor::OnParams( list<TreePtr<Node>> params_, Location )
 	ASSERT( params.empty() );
 	for( auto param : params_ )
 		params.push_back(param);		
+	
+	// Parser generates pordis which are incomplete so we need to check
+	//CheckChildContainer( &params );
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1953,11 +1953,15 @@ Syntax::Token CallableParams::GetSignifierToken() const
 }
 
 
-TreePtr<Node> CallableParams::OnParams( list<TreePtr<Node>> params_, Location )
+TreePtr<Node> CallableParams::OnParams( list<TreePtr<Node>> params_, Location  )
 {
 	ASSERT( params.empty() );
-    for( TreePtr<Node> p : params_ )	
-		params.push_back(p);
+    for( TreePtr<Node> param : params_ )	
+		params.push_back(param);
+		
+	// Parser generates pordis which are incomplete so we need to check
+	//CheckChildContainer( &params );
+
 	return (TreePtr<Node>)shared_from_this();	
 }
 

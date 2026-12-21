@@ -357,7 +357,7 @@ NodeAndGnomon VNLangActions::MakeScopeGnomonForNode( TreePtr<Node> node ) const
 {	
 	shared_ptr<Gnomon> gnomon;
 	if( dynamic_pointer_cast<CPPTree::CallableParams>(node) )
-		gnomon = make_shared<ParameterisationScopeGnomon>();
+		gnomon = make_shared<ParamsOrDIScopeGnomon>();
 	else
 		gnomon = make_shared<RegularScopeGnomon>(node);
 		

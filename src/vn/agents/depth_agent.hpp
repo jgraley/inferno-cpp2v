@@ -36,6 +36,7 @@ public:
         return &terminus;
     }
     bool IsStatemental() const override;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 //---------------------------------- ChildAgent ------------------------------------    

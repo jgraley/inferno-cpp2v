@@ -178,7 +178,7 @@ YY::VNLangParser::symbol_type VNLangRecogniser::OnAnyNodeLexeme(Syntax::Location
 		else 
 			return YY::VNLangParser::make_ANY_NODE_IN_OTHER(any_cast<YY::VNLangParser::location_type>(loc));
 	}
-	else if( auto rspg = dynamic_pointer_cast<const ParameterisationScopeGnomon>(spg) )
+	else if( auto rspg = dynamic_pointer_cast<const ParamsOrDIScopeGnomon>(spg) )
 	{
 		return YY::VNLangParser::make_ANY_NODE_IN_PARAMS(any_cast<YY::VNLangParser::location_type>(loc));		
 	}
@@ -270,15 +270,6 @@ YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseDesignation(wstring tex
 	
 	TreePtr<Node> node = designation_gnomon->node;
 	
-	// Spot the case where the desingation happens to be the current record identifier and we're in a record
-	shared_ptr<const ScopeGnomon> spg = actions->TryGetTopScopeGnomon();
-	if( auto rspg = dynamic_pointer_cast<const RegularScopeGnomon>(spg) )
-		if( auto record = TreePtr<Record>::DynamicCast( rspg->GetNode() ) )
-			if( record->identifier == node )
-				return YY::VNLangParser::symbol_type( YY::VNLangParser::token::TOK_DESIGNATED_CURRENT_RECORD_ID, 
-	                                      std::move(node), 
-	                                      any_cast<YY::VNLangParser::location_type>(loc) );
-
 	// The designation_gnomon->token is based on syntax in particular and there's no expectation
 	// that the node should know what it should be. It's a parser -> parser message in effect.
 	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(designation_gnomon->token), 

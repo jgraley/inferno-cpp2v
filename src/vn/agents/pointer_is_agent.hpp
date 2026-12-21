@@ -42,6 +42,7 @@ public:
 		return "ptr_is_" + pointer->GetDesignationNameHint(); 
 	}   
     bool IsStatemental() const override;	
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
     
     

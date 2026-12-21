@@ -149,6 +149,41 @@ bool Syntax::IsStatemental() const
 }
 
 
+void Syntax::CheckChildPointer( const TreePtrInterface *tpi, Syntax::Location loc )
+{
+	auto actual = (TreePtr<Node>)(*tpi);
+	if( !actual )
+		return; // NULL means any-node wildcard which is uincertain, and we pass the check
+		
+	Node *p_actual = actual.get(); // work around check in GetValueTypePointer() which wrongly fails on agents TODO drop it
+	TreePtr<Node> archetype = tpi->MakeValueArchetype();	
+	Validity v = p_actual->GetValidityWhenPointerIs(archetype);
+	
+	// We will accept uncertain when checking (but it's an error when solving)
+	if( v == Validity::no )
+		actual->ThrowValidityError(archetype, loc);
+}
+
+
+/*void Syntax::CheckChildContainer( const ContainerInterface *ci, Syntax::Location loc )
+{
+    for( ContainerInterface::iterator it = ci->begin();
+		 it != ci->end();
+		 ++it )	
+		CheckChildPointer( *it, loc );
+}*/
+
+
+void Syntax::ThrowValidityError( TreePtr<Node> archetype, Syntax::Location loc ) const
+{
+	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
+										  MyBestErrName() + 
+										  " is not valid here because a kind of " +
+										  archetype->MyBestErrName() + 
+										  " is required." );
+}
+
+
 Syntax::Token Syntax::GetSignifierToken() const
 {
 	throw UnimplementedToken();

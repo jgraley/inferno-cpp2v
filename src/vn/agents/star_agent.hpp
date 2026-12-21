@@ -39,6 +39,7 @@ public:
     class NotASubcontainerMismatch : public Mismatch {};
 
     bool IsStatemental() const override;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
     virtual shared_ptr<PatternQuery> GetPatternQuery() const;                
     SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQuery(PatternLink keyer_plink) const override;                                       
     virtual void RunRegenerationQueryImpl( DecidedQueryAgentInterface &query,

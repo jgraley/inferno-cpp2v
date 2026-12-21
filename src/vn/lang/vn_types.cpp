@@ -88,31 +88,31 @@ TreePtr<Node> RegularScopeGnomon::GetNode() const
 }
 
 
-string ParameterisationScopeGnomon::GetMessageText() const 
+string ParamsOrDIScopeGnomon::GetMessageText() const 
 {
 	return "parameters scope";
 }
 
 
-TreePtr<Node> ParameterisationScopeGnomon::GetDeclarationNode(Syntax::Location loc) 
+TreePtr<Node> ParamsOrDIScopeGnomon::GetDeclarationNode(Syntax::Location loc) 
 {
 	return MakeTreeNode<CPPTree::Parameter>();
 }
 
 
-UnknownScopeGnomon::UnknownScopeGnomon(string reason_) :
+DislocatedScopeGnomon::DislocatedScopeGnomon(string reason_) :
 	reason( reason_ )
 {
 }
 
 
-string UnknownScopeGnomon::GetMessageText() const 
+string DislocatedScopeGnomon::GetMessageText() const 
 {
 	return "unknown scope";
 }
 
 
-TreePtr<Node> UnknownScopeGnomon::GetDeclarationNode(Syntax::Location loc) 
+TreePtr<Node> DislocatedScopeGnomon::GetDeclarationNode(Syntax::Location loc) 
 {
 	string note = 
 		"\nNote: scope may be a surrounding code unit, compound, struct/class body,"

@@ -69,10 +69,12 @@ struct Node : NodeBases,
     // C++11 fix
     Node& operator=(Node&)
     {
-        // Must do nothing - will get invoked mutliple times due
+        // Must do nothing - will get invoked multiple times due
         // virtual MI diamonds
         return *this;
     }
+
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 
     virtual string GetGraphName() const
     {

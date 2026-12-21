@@ -97,6 +97,7 @@ struct SpecificAssetIdentifierByNameAgent : Special<CPPTree::AssetIdentifier>,
     SpecificAssetIdentifierByNameAgent( string n ) : IdentifierByNameAgent(n) {}
     pair<TreePtr<Node>, TreePtr<Node>> GetBounds( string name ) const override;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 //---------------------------------- SpecificTypeIdentifierByNameAgent ------------------------------------    
@@ -115,6 +116,7 @@ struct SpecificTypeIdentifierByNameAgent : Special<CPPTree::TypeIdentifier>,
     SpecificTypeIdentifierByNameAgent( string n ) : IdentifierByNameAgent(n) {}                         
     pair<TreePtr<Node>, TreePtr<Node>> GetBounds( string name ) const override;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 //---------------------------------- SpecificLabelIdentifierByNameAgent ------------------------------------    
@@ -134,6 +136,7 @@ struct SpecificLabelIdentifierByNameAgent : Special<CPPTree::LabelIdentifier>,
     SpecificLabelIdentifierByNameAgent( string n ) : IdentifierByNameAgent(n) {}                    
     pair<TreePtr<Node>, TreePtr<Node>> GetBounds( string name ) const override;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 //---------------------------------- SpecificPreprocessorIdentifierByNameAgent ------------------------------------    
@@ -152,6 +155,7 @@ struct SpecificPreprocessorIdentifierByNameAgent : Special<CPPTree::Preprocessor
     SpecificPreprocessorIdentifierByNameAgent( string n ) : IdentifierByNameAgent(n) {}                    
     pair<TreePtr<Node>, TreePtr<Node>> GetBounds( string name ) const override;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 #endif

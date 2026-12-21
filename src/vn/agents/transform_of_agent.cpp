@@ -6,6 +6,7 @@
 #include "lang/render.hpp"
 #include "vn/lang/vn_lang.ypp.hpp"
 #include "vn/lang/vn_lang.location.hpp"
+#include "../../tree/cpptree.hpp"
 
 #define THROW_ON_NULL
 
@@ -417,3 +418,15 @@ bool TransformOfAgent::IsStatemental() const
     // TODO happens to be true for the current set of xformations, but add eg ActsOnStatemental() to them and use that.
 }
 
+
+Syntax::Validity TransformOfAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	TreePtr<Node> example;
+	if( transformation->ActsOnType() )
+		example = MakeTreeNode<CPPTree::Type>();
+	else // Otherwise it acts on an expression
+		example = MakeTreeNode<CPPTree::Expression>();
+    // TODO happens to be true for the current set of xformations, but add eg GetActsOnExample() to them and use that.
+
+	return example->GetValidityWhenPointerIs( archetype );
+}

@@ -64,3 +64,10 @@ bool StringizeAgent::IsStatemental() const
 {
 	return false; // Stringize returns a string, which is expressional
 }
+
+
+Syntax::Validity StringizeAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<CPPTree::String>();
+	return example->GetValidityWhenPointerIs( archetype );
+}

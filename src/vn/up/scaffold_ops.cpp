@@ -5,6 +5,7 @@
 #include "tree/validate.hpp"
 #include "common/lambda_loops.hpp"
 #include "up_common.hpp"
+#include "node/scaffold.hpp"
 
 using namespace VN;
 
@@ -81,7 +82,7 @@ FreeZone ScaffoldOps::CreateScaffoldToSpec(TreePtr<Node> base, int num_terminii)
 	ASSERTS(base);
 	const TreeUtilsInterface *upi = base->MakeTreeUtils();
 	ASSERTS(upi);
-	TreePtr<Node> scaffold = upi->MakeScaffold();
+	TreePtr<Node> scaffold = TreePtr<Node>( upi->MakeScaffold() );
 	delete upi; // TODO try unique_ptr<>
 
 	ScaffoldBase *sbp = dynamic_cast<ScaffoldBase *>(scaffold.get());

@@ -72,7 +72,7 @@ public:
 };
 
 
-class ParameterisationScopeGnomon : public ScopeGnomon
+class ParamsOrDIScopeGnomon : public ScopeGnomon
 {
 public:	
 	string GetMessageText() const override;
@@ -80,10 +80,10 @@ public:
 };
 
 
-class UnknownScopeGnomon : public ScopeGnomon
+class DislocatedScopeGnomon : public ScopeGnomon
 {
 public:	
-	UnknownScopeGnomon(string reason_);
+	DislocatedScopeGnomon(string reason_);
 	string GetMessageText() const override;
 	TreePtr<Node> GetDeclarationNode(Syntax::Location loc) override;
 

@@ -11,7 +11,6 @@
 #include "common/common.hpp"
 #include "itemise.hpp"
 #include "tree_ptr.hpp"
-#include "node.hpp"
 
 #include <list>
 #include <set>
@@ -661,62 +660,4 @@ struct Collection : virtual COLLECTION_BASE< VALUE_TYPE >,
         COLLECTION_BASE< VALUE_TYPE >( v ) {}
 };
 
-
-struct ScaffoldBase
-{
-    Sequence<Node> child_ptrs;    
-};
-
-
-// Scaffold nodes for temporary insertion into the tree.
-// Scaffold nodes need to match the type of an existing TreePtr, so we have
-// to template them and create them from TreePtrs.
-template<typename VALUE_TYPE>
-struct Scaffold : VALUE_TYPE, ScaffoldBase
-{
-    NODE_FUNCTIONS_FINAL
-    Scaffold() {};
-};
-
-
-class TreeUtilsInterface
-{
-public:
-    virtual ~TreeUtilsInterface() {};
-    virtual TreePtr<Node> MakeScaffold() const = 0;	
-};
-
-
-template<typename VALUE_TYPE>
-class TreeUtils : public TreeUtilsInterface
-{
-    TreePtr<Node> MakeScaffold() const final
-	{
-		// Don't instance TreePtr<Scaffold<X>> because very bad things happen
-		// including gcc 10.5 spinning forever chewing up memory (presumably
-		// it's contemplating TreePtr<Scaffold<Scaffold<X>>> etc). 
-		auto scaffold_sp = shared_ptr<Scaffold<VALUE_TYPE>>( new Scaffold<VALUE_TYPE>() ); 
-		TreePtr<Node> scaffold( scaffold_sp );
-		return scaffold;
-	}
-};
-
-
-template< class TYPE >
-const TreeUtilsInterface *MakeTreeUtilsStatic( const TYPE * )  
-{ 
-	return new TreeUtils<TYPE>();
-}
-
-
-template< class TYPE >
-const TreeUtilsInterface *MakeTreeUtilsStatic( const Scaffold<TYPE> * )  
-{ 
-	return new TreeUtils<TYPE>();
-}
-
-
-
-
-
-#endif /* GENERICS_HPP */
+#endif /* CONTAINERS_HPP */

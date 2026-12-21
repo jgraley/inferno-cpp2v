@@ -100,3 +100,12 @@ bool PointerIsAgent::IsStatemental() const
 	// is a kind of honourary AutolocatingAgent. The parser certainly treats it like one.
 	return AsAgentConst(pointer)->IsStatemental(); 
 }
+
+
+Syntax::Validity PointerIsAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	// PointerIs is only useful at the terminus of a stuff node, where we won't know
+	// what the pointer is by just inspecting the pattern. But play along with the idea
+	// that it's an honourary AutolocatingAgent (see IsStatemental())
+	return pointer->GetValidityWhenPointerIs( archetype );
+}

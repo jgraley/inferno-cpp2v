@@ -25,8 +25,24 @@ bool AutolocatingAgent::IsStatemental() const
 		sml.push_back( plink.GetChildAgent()->IsStatemental() );	
 	bool statemental = false;
 	for( bool sm : sml )
-		statemental |= sm;
+		statemental = statemental || sm;
 	return statemental;
+}
+
+
+Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	list<PatternLink> plinks = GetAutolocatedChildren();
+	list<Validity> vl;
+	for( PatternLink plink : plinks )
+		vl.push_back( plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype ) );			
+	
+	// Start uncertain for the case of no children. Then: yes beats uncertain, no beats both yes and uncertain.
+	// Enums are ordered st we can do a min() for this.
+	Validity valid = Validity::uncertain;
+	for( Validity v : vl )
+		valid = (Validity)std::min((unsigned)valid, (unsigned)v);
+	return valid;
 }
 
 

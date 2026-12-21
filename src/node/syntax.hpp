@@ -4,6 +4,7 @@
 #include "common/common.hpp"
 #include "common/mismatch.hpp"
 #include "node/tree_ptr.hpp"
+//#include "node/containers.hpp"
 
 #include <typeinfo>
 #include <typeindex>
@@ -19,6 +20,10 @@ namespace VN
 class Syntax : public virtual Traceable
 {
 public:
+	// Use std::any for dep breaking at the include level
+	typedef any Token;
+	typedef any Location;
+
 	enum class Production // "Syntax::Production" is a generalisation of precedence
 	{		
 		PROGRAM = 0,
@@ -204,10 +209,17 @@ public:
 	virtual	bool IsXstructorIdentifier(const VN::RendererInterface *renderer); 
     virtual bool IsDeclaredAsXstructor(TreePtr<Node>) const;
     virtual bool IsStatemental() const;
-
-	// Use std::any for dep breaking at the include level
-	typedef any Token;
-	typedef any Location;
+    enum class Validity
+    { 
+		no = 0,
+		yes = 1,
+		uncertain = 2
+	};
+		
+    virtual Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const = 0;
+    static void CheckChildPointer( const TreePtrInterface *tpi, Location loc );
+//    static void CheckChildContainer( const ContainerInterface *ci, Location loc );
+    void ThrowValidityError( TreePtr<Node> archetype, Location loc ) const;
 
 	virtual Token GetSignifierToken() const;
 	virtual Token GetExplicitToken() const;

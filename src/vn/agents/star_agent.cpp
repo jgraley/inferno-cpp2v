@@ -22,6 +22,14 @@ bool StarAgent::IsStatemental() const
 }
 
 
+Syntax::Validity StarAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	if( !restriction )
+		return Validity::uncertain;
+	return restriction->GetValidityWhenPointerIs( archetype );
+}
+
+
 shared_ptr<PatternQuery> StarAgent::GetPatternQuery() const
 {
     auto pq = make_shared<PatternQuery>();

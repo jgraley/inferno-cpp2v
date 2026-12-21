@@ -72,6 +72,7 @@ struct BuildSpecificAssetIdentifierAgent : Special<CPPTree::AssetIdentifier>,
 private:    
     TreePtr<CPPTree::SpecificIdentifier> BuildSpecificIdentifier( string name ) const final;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 
@@ -90,6 +91,7 @@ struct BuildSpecificTypeIdentifierAgent : Special<CPPTree::TypeIdentifier>,
 private:
     TreePtr<CPPTree::SpecificIdentifier> BuildSpecificIdentifier( string name ) const final;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;    
 };
 
 
@@ -108,6 +110,7 @@ struct BuildSpecificLabelIdentifierAgent : Special<CPPTree::LabelIdentifier>,
 private:
     TreePtr<CPPTree::SpecificIdentifier> BuildSpecificIdentifier( string name ) const final;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 
@@ -126,6 +129,7 @@ struct BuildSpecificPreprocessorIdentifierAgent : Special<CPPTree::PreprocessorI
 private:
     TreePtr<CPPTree::SpecificIdentifier> BuildSpecificIdentifier( string name ) const final;
     string GetIdentifierSubTypeName() const final;
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
 };
 
 #endif

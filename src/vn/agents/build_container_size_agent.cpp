@@ -83,3 +83,10 @@ bool BuildContainerSizeAgent::IsStatemental() const
 {
 	return false; // Size is an integer, which is expressional
 }
+
+
+Syntax::Validity BuildContainerSizeAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	auto example = MakeTreeNode<Integer>();
+	return example->GetValidityWhenPointerIs( archetype );
+}
