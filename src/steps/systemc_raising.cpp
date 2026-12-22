@@ -205,7 +205,6 @@ RaiseSCProcess::RaiseSCProcess( TreePtr< Process > lr_scprocess )
     l_overcons->through = ls_cons;   
     ls_cons->record_id = l_module_id;
     ls_cons->dispatch = MakePatternNode<NonVirtual>();
-    ls_cons->permission = MakePatternNode<NonConst>();
     ls_cons->identifier = l_ident;
     ls_cons->initialiser = ls_comp;
 
@@ -223,7 +222,6 @@ RaiseSCProcess::RaiseSCProcess( TreePtr< Process > lr_scprocess )
     l_overcons->overlay = lr_cons;
     lr_cons->record_id = l_module_id;
     lr_cons->dispatch = MakePatternNode<NonVirtual>();
-    lr_cons->permission = MakePatternNode<NonConst>();    
     lr_cons->identifier = l_ident;
     lr_cons->initialiser = lr_comp;
 
@@ -364,7 +362,6 @@ RemoveEmptyModuleConstructors::RemoveEmptyModuleConstructors()
     s_module->members = (s_cons, decls);
     s_cons->record_id = module_typeid;
     s_cons->dispatch = MakePatternNode<NonVirtual>();
-    s_cons->permission = MakePatternNode<NonConst>();
     s_cons->initialiser = s_comp;
     s_cons->identifier = s_constructor_id;
     s_cons->params = (s_params); // any parameters
@@ -380,7 +377,6 @@ RemoveEmptyModuleConstructors::RemoveEmptyModuleConstructors()
     ls_member->record_id = l_record_typeid;
 	ls_member->identifier = l_constructor_id;
     ls_member->dispatch = MakePatternNode<NonVirtual>();
-    ls_member->permission = MakePatternNode<NonConst>();
     ls_member->params = (l_params); // any parameters
     ls_member->memb_inits = (l_pre, l1s_memb_init, l_post);
 	l1s_memb_init->initialiser = l1s_cons_init;
@@ -391,7 +387,6 @@ RemoveEmptyModuleConstructors::RemoveEmptyModuleConstructors()
     lr_member->record_id = l_record_typeid;
 	lr_member->identifier = l_constructor_id;
     lr_member->dispatch = MakePatternNode<NonVirtual>();
-    lr_member->permission = MakePatternNode<NonConst>();
     lr_member->params = (l_params); // any parameters
     lr_member->memb_inits = (l_pre, l_post);
 

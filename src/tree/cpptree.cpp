@@ -1429,8 +1429,7 @@ Syntax::Token Resource::GetSignifierToken() const
 
 //////////////////////////// Asset //////////////////////////////
 
-Asset::Asset() :
-   	permission( MakeTreeNode<CPPTree::NonConst>() )
+Asset::Asset()
 {
 }
 
@@ -1456,21 +1455,18 @@ TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
 }
 
 
-TreePtr<Node> Asset::OnPermission( TreePtr<Node> c, Location loc )
-{
-	permission = c;
-   	CheckChild(&permission, loc);		
-	
-	return (TreePtr<Node>)shared_from_this();	
-}
-
-
 Syntax::Token Asset::GetSignifierToken() const
 {
 	return YY::VNLangParser::token::TOK_ASSET_SIGN; 
 }
 
 //////////////////////////// Instance //////////////////////////////
+
+Instance::Instance() :
+   	permission( MakeTreeNode<CPPTree::NonConst>() )
+{
+}
+
 
 // Decide what gets split into a part that goes into the record (main line of rendering) and
 // a part that goes separately (definitions get appended at end of code unit).
@@ -1512,6 +1508,15 @@ TreePtr<Node> Instance::OnType( TreePtr<Node> type_, Location loc )
 {
 	type = type_;
    	CheckChild(&type, loc);		
+	
+	return (TreePtr<Node>)shared_from_this();	
+}
+
+
+TreePtr<Node> Instance::OnPermission( TreePtr<Node> c, Location loc )
+{
+	permission = c;
+   	CheckChild(&permission, loc);		
 	
 	return (TreePtr<Node>)shared_from_this();	
 }

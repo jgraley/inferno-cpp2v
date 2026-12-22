@@ -155,7 +155,7 @@ struct Declaration : virtual Statement
 };
 
 
-// A declaration that maust appear before usages - i.e. not a label
+// A declaration that must appear before usages - i.e. not a label
 struct AdvanceDecl : virtual Declaration 
 {
 	NODE_FUNCTIONS
@@ -685,7 +685,6 @@ struct Asset : Resource
 	NODE_FUNCTIONS
 
     TreePtr<AssetIdentifier> identifier; ///< acts as a handle for the instance, and holds its name only as a hint
-    TreePtr<Permission> permission; ///< is the instance constant (ie compile time value)? TODO move into Asset
 
 	Asset();
 
@@ -693,7 +692,6 @@ struct Asset : Resource
 	virtual list<string> RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const;
 
 	TreePtr<Node> OnIdentifier( TreePtr<Node> id, Location loc ) override;
-	TreePtr<Node> OnPermission( TreePtr<Node> c, Location loc ) override;
 
 	Token GetSignifierToken() const override;
 };
@@ -715,14 +713,18 @@ struct Asset : Resource
 struct Instance : Asset
 {
     NODE_FUNCTIONS
+    
+    Instance();
  
     // Note: the order here determines the ordering of declarations in rendered code
     TreePtr<Type> type; ///< the Type of the instance, can be data or Callable type
+    TreePtr<Permission> permission; ///< is the instance constant (ie compile time value)? TODO move into Asset
 
 	bool ShouldSplitInstance( Policy policy ) const override;	
 	list<string> RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const override;
 	list<string> RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const override;
 	TreePtr<Node> OnType( TreePtr<Node> type, Location loc ) override;
+	TreePtr<Node> OnPermission( TreePtr<Node> c, Location loc ) override;
 	Token GetSignifierToken() const override;
 };
 
