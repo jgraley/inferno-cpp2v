@@ -150,7 +150,7 @@ bool Syntax::IsStatemental() const
 }
 
 
-void Syntax::CheckChildPointer( const TreePtrInterface *tpi, Syntax::Location loc )
+void Syntax::CheckChild( const TreePtrInterface *tpi, Syntax::Location loc )
 {
 	auto actual = (TreePtr<Node>)(*tpi);
 	if( !actual )
@@ -162,24 +162,34 @@ void Syntax::CheckChildPointer( const TreePtrInterface *tpi, Syntax::Location lo
 	
 	// We will accept uncertain when checking (but it's an error when solving)
 	if( v == Validity::no )
-		actual->ThrowValidityError(archetype, loc);
+		ThrowValidityError(archetype, actual, loc);
 }
 
 
-void Syntax::CheckChildContainer( ContainerInterface *ci, Syntax::Location loc )
+void Syntax::CheckChild( ContainerInterface *ci, Syntax::Location loc )
 {
     for( ContainerInterface::iterator it = ci->begin();
 		 it != ci->end();
 		 ++it )	
-		CheckChildPointer( &*it, loc );
+		CheckChild( &*it, loc );
 }
 
-
-void Syntax::ThrowValidityError( TreePtr<Node> archetype, Syntax::Location loc ) const
+#define EXTRA_INFO
+void Syntax::ThrowValidityError( TreePtr<Node> archetype, TreePtr<Node> actual, Syntax::Location loc ) const
 {
+#ifdef EXTRA_INFO
+	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
+										  archetype->MyBestErrName() + 
+										  " is required by " +
+										  MyBestErrName() +
+										  ".\nBase is " +
+										  actual->MyBestErrName() );
+#else		
+	(void) actual;
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
 										  archetype->MyBestErrName() + 
 										  " is required here." );
+#endif										  
 }
 
 
@@ -209,7 +219,10 @@ Syntax::Token Syntax::GetIdBuilderToken() const
 
 string Syntax::MyBestErrName() const try
 {
-	return DiagQuote( GetKeyword(Policy()) );
+	string kw = GetKeyword(Policy());
+	if( kw.empty() )
+		throw Unimplemented(); // TODO don't like GetKeyword producing empty strings
+	return DiagQuote( kw );
 }		
 catch( Unimplemented & )
 {
@@ -309,6 +322,7 @@ TreePtr<Node> Syntax::OnInitialiser( TreePtr<Node>, Location loc )
 
 TreePtr<Node> Syntax::OnArgsList( list<TreePtr<Node>> args, Location loc )
 {
+	// TODO untangle these and call OnSoloArg(), OnTwoArgs() directly, so the location information can be improved
 	switch( args.size() )
 	{
 		case 0: // Ignore by default - there's no loss of information if no args were supplied 
@@ -353,6 +367,7 @@ TreePtr<Node> Syntax::OnObject( TreePtr<Node>, Location loc )
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
 		MyBestErrName() + " does not expect to be used on an object (implement OnObject()).");	
 }
+
 
 TreePtr<Node> Syntax::OnBody( TreePtr<Node>, Location loc )
 {

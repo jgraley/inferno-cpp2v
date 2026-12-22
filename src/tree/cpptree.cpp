@@ -239,6 +239,7 @@ bool Declaration::ShouldSplitInstance( Policy ) const
 	return false; 
 }	
 
+
 //#define EXPLAIN_ACCESS_SPEC
 list<string> Declaration::ApplyAndRenderAccessSpec( TreePtr<Node> new_access, bool force, VN::RendererInterface *renderer, Policy policy ) const
 {
@@ -345,10 +346,13 @@ list<string> AdvanceDecl::RenderDispatch( VN::RendererInterface *, Policy ) cons
 
 //////////////////////////// DeclScope ///////////////////////////////
 
-TreePtr<Node> DeclScope::OnMembers( list<TreePtr<Node>> members_, Location ) 
+TreePtr<Node> DeclScope::OnMembers( list<TreePtr<Node>> members_, Location loc ) 
 {
 	for( TreePtr<Node> member : members_ )
 		members.insert( member );				
+
+	CheckChild(&members, loc);
+
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -538,8 +542,6 @@ TreePtr<Node> SpecificIdentifier::TryGetDeclarer(const VN::RendererInterface *re
 	ASSERT(declarer);
 	return declarer;
 }
-
-
 catch( BaseDeclarationOf::DeclarationNotFound &dnf )
 {			
 	return nullptr; // TODO #929 cannot tell if not declared
@@ -746,10 +748,14 @@ Sequence<Expression> IdValuePair::SortMapById( Collection<IdValuePair> &id_value
 }
 
 
-TreePtr<Node> IdValuePair::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
+TreePtr<Node> IdValuePair::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc )
 {
 	key = arg_l;
+	CheckChild(&key, loc);
+
 	value = arg_r; 
+	CheckChild(&value, loc);
+
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -832,10 +838,13 @@ TreePtr<Argumentation> MapArgumentation::ConvertToSeqIfPolicyAllows(TreePtr<Expr
 }
 
 
-TreePtr<Node> MapArgumentation::OnArgsList( list<TreePtr<Node>> args, Location )
+TreePtr<Node> MapArgumentation::OnArgsList( list<TreePtr<Node>> args, Location loc )
 {
 	for( auto arg : args )
 		arguments.insert( arg );
+		
+   	CheckChild(&arguments, loc);		
+		
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -869,10 +878,13 @@ TreePtr<Argumentation> SeqArgumentation::ConvertToSeqIfPolicyAllows(TreePtr<Expr
 }
 
 
-TreePtr<Node> SeqArgumentation::OnArgsList( list<TreePtr<Node>> args, Location )
+TreePtr<Node> SeqArgumentation::OnArgsList( list<TreePtr<Node>> args, Location loc )
 {
 	for( auto arg : args )
 		arguments.insert( arg );
+		
+   	CheckChild(&arguments, loc);		
+		
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -1189,10 +1201,12 @@ list<string> MembInitSeq::RenderMemberInits( VN::RendererInterface *renderer, Po
 }
 
 
-TreePtr<Node> MembInitSeq::OnMemberInits( list<TreePtr<Node>> memb_inits_, Location )
+TreePtr<Node> MembInitSeq::OnMemberInits( list<TreePtr<Node>> memb_inits_, Location loc )
 {
 	for( TreePtr<Node> memb_init : memb_inits_ )
 		memb_inits.push_back( memb_init );
+
+   	CheckChild(&memb_inits, loc);		
 
 	return (TreePtr<Node>)shared_from_this();	
 }
@@ -1275,9 +1289,11 @@ string NonConst::GetRender( VN::RendererInterface *, Production, Policy  )
 
 //////////////////////////// View //////////////////////////////
 
-TreePtr<Node> View::OnPermission( TreePtr<Node> c, Location )
+TreePtr<Node> View::OnPermission( TreePtr<Node> c, Location loc )
 {
 	permission = c;
+	CheckChild( &permission, loc );
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1398,16 +1414,20 @@ list<string> Resource::RenderMiddlePart( VN::RendererInterface *, Policy, Policy
 }
 
 
-TreePtr<Node> Resource::OnPermission( TreePtr<Node> c, Location )
+TreePtr<Node> Resource::OnPermission( TreePtr<Node> c, Location loc )
 {
 	permission = c;
+   	CheckChild(&permission, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
 
-TreePtr<Node> Resource::OnInitialiser( TreePtr<Node> init, Location )
+TreePtr<Node> Resource::OnInitialiser( TreePtr<Node> init, Location loc )
 {
 	initialiser = init;
+   	CheckChild(&initialiser, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1435,7 +1455,7 @@ TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
 				return id;	
 				
 	identifier = id;
-	CheckChildPointer(&identifier, loc);
+	CheckChild(&identifier, loc);
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1483,9 +1503,11 @@ list<string> Instance::RenderMiddlePart( VN::RendererInterface *renderer, Policy
 }
 
 
-TreePtr<Node> Instance::OnType( TreePtr<Node> type_, Location )
+TreePtr<Node> Instance::OnType( TreePtr<Node> type_, Location loc )
 {
 	type = type_;
+   	CheckChild(&type, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1541,9 +1563,11 @@ void AccessDecl::OnInScope( shared_ptr<VN::ScopeGnomon> spg, Location loc )
 }
 
 
-TreePtr<Node> AccessDecl::OnAccess( TreePtr<Node> as, Location )
+TreePtr<Node> AccessDecl::OnAccess( TreePtr<Node> as, Location loc )
 {
 	access = as;
+   	CheckChild(&access, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1570,9 +1594,10 @@ list<string> DispatchDecl::RenderDispatch( VN::RendererInterface *renderer, Poli
 }
 
 
-TreePtr<Node> DispatchDecl::OnDispatch( TreePtr<Node> d, Location ) 
+TreePtr<Node> DispatchDecl::OnDispatch( TreePtr<Node> d, Location loc ) 
 {
 	dispatch = d;
+	CheckChild( &dispatch, loc );
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -1588,7 +1613,7 @@ TreePtr<Node> Member::OnStatic( Location )
 {
 	// "Evolve" into a Global node
 	auto g = MakeTreeNode<Global>();
-	g->initialiser = initialiser;
+	g->initialiser = initialiser; 
 	g->permission = permission;
 	g->identifier = identifier;
 	g->type = type;
@@ -1686,7 +1711,7 @@ TreePtr<Node> Constructor::OnParams( list<TreePtr<Node>> params_, Location loc)
 		params.push_back(param);		
 	
 	// Parser generates pordis which are incomplete so we need to check
-	CheckChildContainer( &params, loc );
+	CheckChild( &params, loc );
 	
 	return (TreePtr<Node>)shared_from_this();	
 }
@@ -1960,7 +1985,7 @@ TreePtr<Node> CallableParams::OnParams( list<TreePtr<Node>> params_, Location lo
 		params.push_back(param);
 		
 	// Parser generates pordis which are incomplete so we need to check
-	CheckChildContainer( &params, loc );
+	CheckChild( &params, loc );
 
 	return (TreePtr<Node>)shared_from_this();	
 }
@@ -2054,9 +2079,11 @@ Syntax::Production Indirection::GetOperandInDeclaratorProduction() const
 }
 
 
-TreePtr<Node> Indirection::OnPermission( TreePtr<Node> c, Location )
+TreePtr<Node> Indirection::OnPermission( TreePtr<Node> c, Location loc )
 {
 	permission = c;
+	CheckChild( &permission, loc );
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -2145,9 +2172,11 @@ Syntax::Production Numeric::GetMyProductionTerminal() const
 
 //////////////////////////// Integral ///////////////////////////////
 
-TreePtr<Node> Integral::OnSoloArg(TreePtr<Node> arg, Syntax::Location ) 
+TreePtr<Node> Integral::OnSoloArg(TreePtr<Node> arg, Syntax::Location loc ) 
 {
 	width = arg;
+	CheckChild( &width, loc );
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -2407,9 +2436,11 @@ Syntax::Token Typedef::GetSignifierToken() const
 }
 
 
-TreePtr<Node> Typedef::OnType( TreePtr<Node> type_, Location )
+TreePtr<Node> Typedef::OnType( TreePtr<Node> type_, Location loc )
 {
 	type = type_;
+	CheckChild( &type, loc );
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -2569,10 +2600,13 @@ string InheritanceRecord::RenderExtras(VN::RendererInterface *renderer, Producti
 }
 
 
-TreePtr<Node> InheritanceRecord::OnBases( list<TreePtr<Node>> bases_, Location ) 
+TreePtr<Node> InheritanceRecord::OnBases( list<TreePtr<Node>> bases_, Location loc ) 
 {
 	for( TreePtr<Node> base : bases_ )
 		bases.insert( base );				
+		
+	CheckChild( &bases, loc );	
+		
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -2604,18 +2638,22 @@ string Class::GetKeyword( Policy ) const
 
 //////////////////////////// Unop ///////////////////////////////
 
-TreePtr<Node> Unop::OnSoloArg( TreePtr<Node> arg, Location )
+TreePtr<Node> Unop::OnSoloArg( TreePtr<Node> arg, Location loc )
 {
 	ASSERT( operands.empty() );
 	operands.push_back(arg); 
+	CheckChild( &operands, loc );
+	
 	return TreePtr<Node>( shared_from_this() );	
 }
 
 
-TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location )
+TreePtr<Node> Unop::OnObject( TreePtr<Node> object, Location loc )
 {
 	ASSERT( operands.empty() );
 	operands.push_back(object); 
+	CheckChild( &operands, loc );
+
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -2731,11 +2769,13 @@ Syntax::Token Binop::GetSignifierToken() const
 
 //////////////////////////// CommutativeBinop ///////////////////////////////
 
-TreePtr<Node> CommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
+TreePtr<Node> CommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc )
 {
 	ASSERT( operands.empty() );
 	operands.insert(arg_l); 
 	operands.insert(arg_r); 
+   	CheckChild(&operands, loc);		
+	
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -2750,11 +2790,13 @@ list<TreePtrInterface *> CommutativeBinop::GetOperandsList()
 
 //////////////////////////// NonCommutativeBinop ///////////////////////////////
 
-TreePtr<Node> NonCommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location )
+TreePtr<Node> NonCommutativeBinop::OnTwoArgs( TreePtr<Node> arg_l, TreePtr<Node> arg_r, Location loc )
 {
 	ASSERT( operands.empty() );
 	operands.push_back(arg_l); 
 	operands.push_back(arg_r); 
+   	CheckChild(&operands, loc);		
+
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -2769,16 +2811,18 @@ list<TreePtrInterface *> NonCommutativeBinop::GetOperandsList()
 
 //////////////////////////// AssignmentOperator ///////////////////////////////
 
-TreePtr<Node> AssignmentOperator::OnObject( TreePtr<Node> object, Location )
+TreePtr<Node> AssignmentOperator::OnObject( TreePtr<Node> object, Location loc )
 {
 	operands.push_front(object); 
+   	CheckChild(&operands, loc);		
 	return TreePtr<Node>( shared_from_this() );	
 }
 
 
-TreePtr<Node> AssignmentOperator::OnSoloArg( TreePtr<Node> arg, Location )
+TreePtr<Node> AssignmentOperator::OnSoloArg( TreePtr<Node> arg, Location loc )
 {
 	operands.push_back(arg); 
+   	CheckChild(&operands, loc);		
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -2888,14 +2932,20 @@ string ConditionalOperator::GetKeyword( Policy ) const
 } 
 
 
-TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Location )
+TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Location loc ) // TODO be mre precise with the loc info
 {
 	condition = args.front();
 	args.pop_front();
+   	CheckChild(&condition, loc);		
+
 	expr_then = args.front();
 	args.pop_front();
+   	CheckChild(&expr_then, loc);		
+
 	expr_else = args.front();
 	args.pop_front();
+   	CheckChild(&expr_else, loc);		
+	
 	return TreePtr<Node>( shared_from_this() );	
 }
 
@@ -2921,16 +2971,20 @@ string Subscript::GetRender( VN::RendererInterface *renderer, Production, Policy
 }
 
 
-TreePtr<Node> Subscript::OnObject( TreePtr<Node> object, Location )
+TreePtr<Node> Subscript::OnObject( TreePtr<Node> object, Location loc )
 {
 	destination = object;
+   	CheckChild(&destination, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
 
-TreePtr<Node> Subscript::OnSoloArg( TreePtr<Node> arg, Location )
+TreePtr<Node> Subscript::OnSoloArg( TreePtr<Node> arg, Location loc )
 {
 	index = arg;
+   	CheckChild(&index, loc);		
+
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -2958,10 +3012,13 @@ string ArrayInitialiser::GetRender( VN::RendererInterface *renderer, Production,
 }
 
 
-TreePtr<Node> ArrayInitialiser::OnArgsList( list<TreePtr<Node>> args, Location )
+TreePtr<Node> ArrayInitialiser::OnArgsList( list<TreePtr<Node>> args, Location loc )
 {
 	for( TreePtr<Node> value : args )
 		elements.insert( value );
+		
+   	CheckChild(&elements, loc);		
+		
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3045,16 +3102,20 @@ string Lookup::GetRender( VN::RendererInterface *renderer, Production, Policy po
 }
 
 
-TreePtr<Node> Lookup::OnObject( TreePtr<Node> object_, Location )
+TreePtr<Node> Lookup::OnObject( TreePtr<Node> object_, Location loc )
 {
 	object = object_;
+   	CheckChild(&object, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
 
-TreePtr<Node> Lookup::OnSoloArg( TreePtr<Node> arg, Location )
+TreePtr<Node> Lookup::OnSoloArg( TreePtr<Node> arg, Location loc )
 {
 	member = arg;
+   	CheckChild(&member, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3076,9 +3137,11 @@ string Cast::GetRender( VN::RendererInterface *renderer, Production, Policy poli
 
 //////////////////////////// GoSub ///////////////////////////////
 
-TreePtr<Node> GoSub::OnObject( TreePtr<Node> object_, Location )
+TreePtr<Node> GoSub::OnObject( TreePtr<Node> object_, Location loc )
 {
 	callee = object_;
+   	CheckChild(&callee, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -3110,9 +3173,11 @@ string Call::GetRender( VN::RendererInterface *renderer, Production, Policy poli
 }
 
 
-TreePtr<Node> Call::OnArgumentation( TreePtr<Node> argumentation_, Location )
+TreePtr<Node> Call::OnArgumentation( TreePtr<Node> argumentation_, Location loc )
 {
 	argumentation = argumentation_;
+   	CheckChild(&argumentation, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3136,9 +3201,11 @@ Syntax::Token FuncOnType::GetSignifierToken() const
 }
 
 
-TreePtr<Node> FuncOnType::OnType( TreePtr<Node> type_, Location ) 
+TreePtr<Node> FuncOnType::OnType( TreePtr<Node> type_, Location loc ) 
 {
 	argument = type_;
+   	CheckChild(&argument, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3187,10 +3254,13 @@ Syntax::Token SequentialScope::GetSignifierToken() const
 }
 
 
-TreePtr<Node> SequentialScope::OnStatements( list<TreePtr<Node>> statements_, Location )
+TreePtr<Node> SequentialScope::OnStatements( list<TreePtr<Node>> statements_, Location loc )
 {
 	for( TreePtr<Node> statement : statements_ )
-		statements.insert( statement );				
+		statements.insert( statement );		
+				
+   	CheckChild(&statements, loc);		
+				
 	return (TreePtr<Node>)shared_from_this();	
 }
 
@@ -3204,7 +3274,7 @@ TreePtr<Node> SequentialScope::CreateDeclNode(Location) const
 
 string Compound::GetKeyword( Policy ) const 
 {
-	return ""; // empty keyword means parser must match us using another rule aside from signifier
+	return ""; // empty keyword means parser must match us using another rule aside from signifier // TODO don't like the empty string
 }
 
 //////////////////////////// StatementExpression ///////////////////////////////
@@ -3282,8 +3352,11 @@ TreePtr<Node> Return::OnArgsList( list<TreePtr<Node>> args, Location loc )
 	if( args.size() != 1 )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
-			MyBestErrName() + " requires zero or one argument.");
+			MyBestErrName() + " requires zero or one argument.");			
+	
 	return_value = SoloElementOf(args);
+   	CheckChild(&return_value, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3342,7 +3415,10 @@ TreePtr<Node> Goto::OnArgsList( list<TreePtr<Node>> args, Location loc )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires one argument.");
+
 	destination = SoloElementOf(args);
+   	CheckChild(&destination, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3391,22 +3467,30 @@ TreePtr<Node> If::OnArgsList( list<TreePtr<Node>> args, Location loc )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires one argument.");
+			
 	condition = SoloElementOf(args);
+   	CheckChild(&condition, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
 
-TreePtr<Node> If::OnBody( TreePtr<Node> body_, Location )
+TreePtr<Node> If::OnBody( TreePtr<Node> body_, Location loc )
 {
 	body = body_;	
+   	CheckChild(&body, loc);		
+
 	body_else = MakeTreeNode<CPPTree::Nop>();
+	
 	return (TreePtr<Node>)shared_from_this();
 } 
 
 
-TreePtr<Node> If::OnElseBody( TreePtr<Node> body, Location )
+TreePtr<Node> If::OnElseBody( TreePtr<Node> body, Location loc )
 {
 	body_else = body;	
+   	CheckChild(&body_else, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 } 
 
@@ -3426,9 +3510,11 @@ string Breakable::GetRender( VN::RendererInterface *renderer, Production, Policy
 }
 
 
-TreePtr<Node> Breakable::OnBody( TreePtr<Node> body_, Location ) 
+TreePtr<Node> Breakable::OnBody( TreePtr<Node> body_, Location loc ) 
 {
 	body = body_;	
+   	CheckChild(&body, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 } 
 
@@ -3474,7 +3560,10 @@ TreePtr<Node> While::OnArgsList( list<TreePtr<Node>> args, Location loc )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires one argument.");
+			
 	condition = SoloElementOf(args);
+   	CheckChild(&condition, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3516,7 +3605,10 @@ TreePtr<Node> Do::OnArgsList( list<TreePtr<Node>> args, Location loc )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires one argument.");
+			
 	condition = SoloElementOf(args);
+   	CheckChild(&condition, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3559,9 +3651,16 @@ TreePtr<Node> For::OnArgsList( list<TreePtr<Node>> args, Location loc )
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires 3 arguments inside ().");
 	auto it = args.begin();
+
 	initialisation = *it++;
+   	CheckChild(&initialisation, loc);		
+	
 	condition = *it++;
+   	CheckChild(&condition, loc);		
+
 	increment = *it++;
+   	CheckChild(&increment, loc);		
+
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3601,7 +3700,10 @@ TreePtr<Node> Switch::OnArgsList( list<TreePtr<Node>> args, Location loc )
 		throw YY::VNLangParser::syntax_error(
 			any_cast<YY::VNLangParser::location_type>(loc),
 			MyBestErrName() + " requires one argument.");
+			
 	condition = SoloElementOf(args);
+   	CheckChild(&condition, loc);		
+
 	return (TreePtr<Node>)shared_from_this();
 }
 
@@ -3677,13 +3779,17 @@ TreePtr<Node> Case::OnArgsList( list<TreePtr<Node>> args, Location loc )
 	{
 		case 1:
 			value = SoloElementOf(args);
+		   	CheckChild(&value, loc);		
 			return (TreePtr<Node>)shared_from_this();
 			
 		case 2:
 		{
-			auto rc = MakeTreeNode<CPPTree::RangeCase>();
-			rc->value_lo = args.front();
+			// Evolve into a RangeCase
+			auto rc = MakeTreeNode<CPPTree::RangeCase>(); 
+			rc->value_lo = args.front(); // TODO Move into RangeCase::OnArgsPair()
+		   	CheckChild(&rc->value_lo, loc);		
 			rc->value_hi = args.back();
+		   	CheckChild(&rc->value_hi, loc);		
 			return rc;
 		}
 		
@@ -3904,6 +4010,7 @@ Syntax::Token MacroStatement::GetSignifierToken() const
 	throw UnimplementedToken();
 }
 
+
 Syntax::Token MacroStatement::GetExplicitToken() const
 {
 	return YY::VNLangParser::token::TOK_EXPLICIT_STMT;
@@ -3915,6 +4022,7 @@ Syntax::Production PreProcDecl::GetMyProductionTerminal() const
 { 
 	return Production::PRE_PROC_DIRECTIVE; 
 }
+
 
 string PreProcDecl::RenderPreProcDirective(string s, Policy policy) const
 {

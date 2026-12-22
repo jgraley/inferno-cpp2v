@@ -42,6 +42,18 @@ void NegationAgent::RunRegenerationQueryImpl( DecidedQueryAgentInterface &query,
 }
 
 
+Syntax::Validity NegationAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	Validity v = negand->GetValidityWhenPointerIs( archetype );
+	
+	// Weaken "no" because it could be a cross-cutting category such as Uncombable
+	if( v == Validity::no )
+		v = Validity::uncertain;  
+		
+	return v;
+}
+
+
 Syntax::Production NegationAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
 	return Syntax::Production::PREFIX;

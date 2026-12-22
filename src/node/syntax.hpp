@@ -217,9 +217,9 @@ public:
 	};
 		
     virtual Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const = 0;
-    static void CheckChildPointer( const TreePtrInterface *tpi, Location loc );
-    static void CheckChildContainer( ContainerInterface *ci, Location loc );
-    void ThrowValidityError( TreePtr<Node> archetype, Location loc ) const;
+    void CheckChild( const TreePtrInterface *tpi, Location loc );
+    void CheckChild( ContainerInterface *ci, Location loc );
+    void ThrowValidityError( TreePtr<Node> archetype, TreePtr<Node> actual, Location loc ) const;
 
 	virtual Token GetSignifierToken() const;
 	virtual Token GetExplicitToken() const;

@@ -34,8 +34,12 @@ Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> arch
 {
 	list<PatternLink> plinks = GetAutolocatedChildren();
 	list<Validity> vl;
+	FTRACE("AL\n");
 	for( PatternLink plink : plinks )
+	{
 		vl.push_back( plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype ) );			
+		FTRACE("AL child ")(plink)(" validity #")((int)vl.back())("\n");
+	}
 	
 	// Start uncertain for the case of no children. Then: yes beats uncertain, no beats both yes and uncertain.
 	// Enums are ordered st we can do a min() for this.

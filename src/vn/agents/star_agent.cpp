@@ -24,6 +24,7 @@ bool StarAgent::IsStatemental() const
 
 Syntax::Validity StarAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
 {
+	FTRACE("Star restriction is ")(restriction)("\n");
 	if( !restriction )
 		return Validity::uncertain;
 	return restriction->GetValidityWhenPointerIs( archetype );

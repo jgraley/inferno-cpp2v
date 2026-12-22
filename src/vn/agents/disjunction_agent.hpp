@@ -27,6 +27,8 @@ public:
     virtual shared_ptr<PatternQuery> GetPatternQuery() const;                                                                                               
     SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQuery(PatternLink keyer_plink) const override;                                       
 
+    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
+
 	Syntax::Production GetAgentProduction( const VN::RendererInterface *renderer, Syntax::Policy policy ) const override;
 	string GetAgentRender( VN::RendererInterface *renderer, Syntax::Production surround_prod, Syntax::Policy policy ) const final;
     NodeBlock GetGraphBlockInfo() const final;

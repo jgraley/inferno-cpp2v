@@ -68,6 +68,31 @@ SYM::Lazy<SYM::BooleanExpression> DisjunctionAgent::SymbolicNormalLinkedQuery(Pa
 }
 
 
+Syntax::Validity DisjunctionAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+{
+	list<PatternLink> plinks = GetAutolocatedChildren();
+	list<Validity> vl;
+	FTRACE("AL\n");
+	for( PatternLink plink : plinks )
+	{
+		vl.push_back( plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype ) );			
+		FTRACE("AL child ")(plink)(" validity #")((int)vl.back())("\n");
+	}
+	
+	// Start uncertain for the case of no children. Then: yes beats uncertain, no beats both yes and uncertain.
+	// Enums are ordered st we can do a min() for this.
+	Validity valid = Validity::uncertain;
+	for( Validity v : vl )
+	{
+		// Weaken "no" because it could be a cross-cutting category such as Uncombable
+		if( v==Validity::no )
+			v = Validity::uncertain; // weaken n"no
+		valid = (Validity)std::min((unsigned)valid, (unsigned)v);
+	}
+	return valid;
+}
+
+
 Syntax::Production DisjunctionAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
 	return Syntax::Production::VN_DISJUNCTION;
