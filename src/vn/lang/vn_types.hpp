@@ -91,65 +91,6 @@ public:
 };
 
 
-enum class QualCat
-{
-	UNDEFINED, 
-	QUALIFIER_NODE, // See the node itself
-	DOMINANT_NODE,
-	STATIC,
-	TYPEDEF
-};
-
-struct QualifierData : Traceable
-{
-	QualifierData(  ) : cat(QualCat::UNDEFINED), node(nullptr) {}
-
-	QualifierData( Syntax::Location loc_, QualCat cat_, TreePtr<Node> node_=nullptr ) :
-		loc(loc_),
-		cat(cat_),
-		node(node_)
-	{
-	}
-	
-	string GetTrace() const final
-	{
-		switch( cat )
-		{
-			case QualCat::STATIC:
-				return "STATIC";
-			case QualCat::TYPEDEF:
-				return "TYPEDEF";
-			case QualCat::QUALIFIER_NODE:
-				return Trace(node);
-			case QualCat::DOMINANT_NODE:
-				return Trace(node)+"! ";
-			case QualCat::UNDEFINED:
-				ASSERTFAIL();
-		}
-		ASSERTFAIL();
-	}
-	string GetDiagnostic() const
-	{
-		switch( cat )
-		{
-			case QualCat::STATIC:
-				return "static";
-			case QualCat::TYPEDEF:
-				return "typedef";
-			case QualCat::QUALIFIER_NODE:
-			case QualCat::DOMINANT_NODE:
-				return Traceable::TypeIdName( *node );
-			case QualCat::UNDEFINED:
-				ASSERTFAIL();
-		}
-		ASSERTFAIL();
-	}
-	
-	Syntax::Location loc;	
-	QualCat cat;
-	TreePtr<Node> node;
-};
-
 struct BlockAndGnomon
 {
 	const ANDBlock *block;

@@ -147,6 +147,7 @@ struct Declaration : virtual Statement
         
    	struct NoAccessInstanceInAccessRecord : Unimplemented {};
 
+	TreePtr<Node> OnQualifiers( const list<QualBlock> &quals ) override;
     virtual string GetColour() const { return "/set28/1"; }
 	virtual bool ShouldSplitInstance( Policy policy ) const;
 	// TODO move into AccessDecl

@@ -187,6 +187,65 @@ public:
 	struct TemporarilyDisabled : Refusal {};
 	struct TypeOfFailSyntax : Refusal {}; 
 	struct NotAnIdentifier : Refusal {}; 
+							
+	enum class QualCat
+	{
+		UNDEFINED, 
+		QUALIFIER_NODE, // See the node itself
+		DOMINANT_NODE,
+		STATIC,
+		TYPEDEF
+	};
+
+	struct QualBlock : Traceable
+	{
+		QualBlock() : cat(QualCat::UNDEFINED), node(nullptr) {}
+
+		QualBlock( Syntax::Location loc_, QualCat cat_, TreePtr<Node> node_=nullptr ) :
+			loc(loc_),
+			cat(cat_),
+			node(node_)
+		{
+		}
+		
+		string GetTrace() const final
+		{
+			switch( cat )
+			{
+				case QualCat::STATIC:
+					return "STATIC";
+				case QualCat::TYPEDEF:
+					return "TYPEDEF";
+				case QualCat::QUALIFIER_NODE:
+					return Trace(node);
+				case QualCat::DOMINANT_NODE:
+					return Trace(node)+"! ";
+				case QualCat::UNDEFINED:
+					ASSERTFAIL();
+			}
+			ASSERTFAIL();
+		}
+		string GetErrName() const
+		{
+			switch( cat )
+			{
+				case QualCat::STATIC:
+					return DiagQuote("static");
+				case QualCat::TYPEDEF:
+					return DiagQuote("typedef");
+				case QualCat::QUALIFIER_NODE:
+				case QualCat::DOMINANT_NODE:
+					return DiagQuote(Traceable::TypeIdName( *node ));
+				case QualCat::UNDEFINED:
+					ASSERTFAIL();
+			}
+			ASSERTFAIL();
+		}
+		
+		Syntax::Location loc;	
+		QualCat cat;
+		TreePtr<Node> node;
+	};
 				
 	/// Produce the source-code-name of the corresponding SystemC construct
     virtual string GetLoweredIdOrMacroName() const;
@@ -231,6 +290,7 @@ public:
 	virtual void OnInScope( shared_ptr<VN::ScopeGnomon> spg, Location loc );
 	virtual TreePtr<Node> OnAccess( TreePtr<Node> as, Location loc );
 	virtual TreePtr<Node> OnIdentifier( TreePtr<Node> id, Location loc );
+	virtual TreePtr<Node> OnQualifiers( const list<QualBlock> &quals ); // QualBlock has a location
 	virtual TreePtr<Node> OnPermission( TreePtr<Node> c, Location loc );
 	virtual TreePtr<Node> OnDispatch( TreePtr<Node> d, Location loc );
 	virtual TreePtr<Node> OnStatic( Location loc );

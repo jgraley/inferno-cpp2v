@@ -49,6 +49,7 @@
 	#include "declarators.hpp" 
 	#include "tree/node_names.hpp"  
 	#include "tree/cpptree.hpp" 
+	#include "node/syntax.hpp" 
 	#include "vn/agents/standard_agent.hpp"  
 	#include "vn_recogniser.hpp"
 	#include <iostream>
@@ -61,7 +62,7 @@
 	// See https://www.gnu.org/software/gettext/manual/gettext.html
 	#define _(String) (String)
 	#define N_(String) String 	
-	
+		
 	string ToString(YY::VNLangParser::location_type loc)
 	{
 		stringstream ss;
@@ -253,8 +254,8 @@ stmt_high
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args map_args arguments init_exprs
 %type <list<TreePtr<Node>>>			bases memb_inits
-%type <VN::QualifierData> 			qualifier qualifier_nw
-%type <list<VN::QualifierData>>		qualifiers instance_pre 
+%type <Syntax::QualBlock> 			qualifier qualifier_nw
+%type <list<Syntax::QualBlock>>		qualifiers instance_pre 
 %type <multiset<string>>			type_specifier_seq
 
 // Solve the dangling-else amiguity by giving the "else" token a higher priority than the "if" token
@@ -442,7 +443,7 @@ prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTo
 
 prototype_xtor	: type_for_decl pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
 				| '~' type_for_decl '(' ')'							{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' type_for_decl '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
+				| qualifiers '~' type_for_decl '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$)->OnQualifiers($1); }
 				// We've not given destructors an id, so should not give them params either (resolved syntax)
 				
 init_exprs		: init_expr_element											{ $$.push_back($1); }
@@ -464,8 +465,8 @@ array_init		: '{' init_exprs '}'    								{ $$ = vn->OnArrayInitialiser()->OnA
 				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
 					
 instance_pre	: qualifiers		
-				| qualifiers INSTANCE_SIGN									{ $$ = $1; $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $2) ); }
-				| INSTANCE_SIGN 											{ $$.push_back( VN::QualifierData(@$, VN::QualCat::DOMINANT_NODE, $1) ); }
+				| qualifiers INSTANCE_SIGN									{ $$ = $1; $$.push_back( Syntax::QualBlock(@$, Syntax::QualCat::DOMINANT_NODE, $2) ); }
+				| INSTANCE_SIGN 											{ $$.push_back( Syntax::QualBlock(@$, Syntax::QualCat::DOMINANT_NODE, $1) ); }
 
 memb_inits		: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
 				| memb_init_element											{ $$ = {$1}; }
@@ -1050,9 +1051,9 @@ qualifiers		: qualifier													{ $$.push_back($1); }
 qualifier		: qualifier_nw
 				
 // No wildcards version
-qualifier_nw	: qualifier_node											{ $$ = VN::QualifierData(@$, VN::QualCat::QUALIFIER_NODE, $1); }
-				| STATIC_KEYWORD											{ $$ = VN::QualifierData(@$, VN::QualCat::STATIC); }
-				| TYPEDEF_KEYWORD											{ $$ = VN::QualifierData(@$, VN::QualCat::TYPEDEF, $1); }
+qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::QUALIFIER_NODE, $1); }
+				| STATIC_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::STATIC); }
+				| TYPEDEF_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::TYPEDEF, $1); }
 
 qualifier_node	: qual_full_explicit_start itemisation						{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| QUAL_NODE_KEYWORD								

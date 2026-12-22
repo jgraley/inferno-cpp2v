@@ -367,7 +367,7 @@ NodeAndGnomon VNLangActions::MakeScopeGnomonForNode( TreePtr<Node> node ) const
 }
 
 
-TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<QualifierData> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc )
+TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc )
 {
 	Syntax::Location middle_loc = any_cast<YY::VNLangParser::location_type>(type_loc) +
 												 any_cast<YY::VNLangParser::location_type>(decl_loc);
@@ -389,16 +389,20 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<QualifierData> quals, TreePt
 				"Expected concrete declarator but got abstract.");
 	}
 			
-	const QualifierData *q_typedef = nullptr;
-	for( const QualifierData &q : quals )
+			
+	const Syntax::QualBlock *q_typedef = nullptr;
+	for( auto it = quals.begin(); it != quals.end(); )
 	{
+		const Syntax::QualBlock &q = *it;
 		switch( q.cat )
 		{
-			case QualCat::TYPEDEF:
+			case Syntax::QualCat::TYPEDEF:
 				q_typedef = &q;
+				it = quals.erase(it);
 				break;
 				
 			default:
+				it++;
 				break;
 		}
 	}
@@ -414,53 +418,50 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<QualifierData> quals, TreePt
 	node = node->OnIdentifier(declarator_result.leaf, any_cast<YY::VNLangParser::location_type>(decl_loc));
 	node = node->OnType(declarator_result.type_view, any_cast<YY::VNLangParser::location_type>(middle_loc));
 	node = node->OnPermission(declarator_result.cv_quals_view.permission, any_cast<YY::VNLangParser::location_type>(middle_loc)); 
-	node = ApplyQualifiers(node, quals, middle_loc); // must do this here since declarator reduce ate up some quals
+	node = node->OnQualifiers(quals); // must do this here since declarator reduce ate up some quals
 	
 	return node;
 }
 
 
-TreePtr<Node> VNLangActions::ApplyQualifiers( TreePtr<Node> node, const list<QualifierData> &quals, Syntax::Location loc )
-{
-	for( const QualifierData &q : quals )
-	{
-		switch( q.cat )
-		{
-			case QualCat::QUALIFIER_NODE:		
-			if( auto vq = TreePtr<CPPTree::Dispatch>::DynamicCast(q.node) ) // eg virtual
-				node = node->OnDispatch(vq, any_cast<YY::VNLangParser::location_type>(q.loc));
-			break;
-			
-			case QualCat::STATIC:
-				node = node->OnStatic(q.loc);
-			break;
-			
-			default:
-			break;
-		}	
-	}
-	return node;
-}
-
-
-TreePtr<Node> VNLangActions::OnInstance( const list<QualifierData> &quals, Syntax::Location middle_loc )
+TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax::Location middle_loc )
 {		
 	string note = 
 		"\nNote: scope may be a surrounding code unit, compound, struct/class body,"
-		"\nparams list, explicit scope node or pre-restriction to a declaration node type";			
-	for( const QualifierData &q : quals )
+		"\nparams list, explicit scope node or pre-restriction to a declaration node type";		
+	list<Syntax::QualBlock> doms;	
+	for( auto it = quals.begin(); it != quals.end(); )
 	{
-		switch(q.cat)
+		const Syntax::QualBlock &q = *it;
+		switch( q.cat )
 		{
-			case QualCat::DOMINANT_NODE:
-			return q.node; // TODO not dealing with possible static
+			case Syntax::QualCat::DOMINANT_NODE:
+				doms.push_back(q);
+				it = quals.erase(it);
+				break;
+				
+			default:
+				it++;
+				break;
+		}
+	}
+
+	switch( doms.size() )
+	{
+		case 0:
+			// Handle below
 			break;
 			
-			default:
-			break;
-		}
-	}	
-
+		case 1:
+			return SoloElementOf(doms).node;
+			
+		default:
+			throw YY::VNLangParser::syntax_error(
+					any_cast<YY::VNLangParser::location_type>(doms.back().loc),
+					"Extra dominant qualifier after " +
+					doms.front().node->MyBestErrName() );
+	}
+	
 	// If we get here there was no dominator.
 	// We'll create one of a range of final nodes, all subclassing Instance, based on the current scope for declarations
 	shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon();	
@@ -536,7 +537,7 @@ TreePtr<Node> VNLangActions::OnMemberInitialiser( TreePtr<Node> member_id, Synta
 }
 
 
-TreePtr<Node> VNLangActions::OnAbDeclType( Syntax::Location loc, list<QualifierData> quals, TreePtr<Node> type, TreePtr<Node> declarator )
+TreePtr<Node> VNLangActions::OnAbDeclType( Syntax::Location loc, list<Syntax::QualBlock> quals, TreePtr<Node> type, TreePtr<Node> declarator )
 {
 	Declarators::CVQuals cv_quals = ExtractCVQuals(quals, true); 
 	Declarators::Result result = Declarators::Declarator::DoReduce(declarator, type, cv_quals);
@@ -591,24 +592,24 @@ TreePtr<Node> VNLangActions::OnBase( TreePtr<Node> type )
 }
 
 
-Declarators::CVQuals VNLangActions::ExtractCVQuals( list<QualifierData> &quals, bool nice )
+Declarators::CVQuals VNLangActions::ExtractCVQuals( list<Syntax::QualBlock> &quals, bool nice )
 {
 	Declarators::CVQuals cv_quals;
 		
 	bool got_const = false;
-	list<QualifierData>::iterator it = quals.begin();
+	list<Syntax::QualBlock>::iterator it = quals.begin();
 	while( it != quals.end() )
 	{
-		const QualifierData &q = *it;
+		const Syntax::QualBlock &q = *it;
 		switch( q.cat )
 		{
-		case QualCat::QUALIFIER_NODE:
+		case Syntax::QualCat::QUALIFIER_NODE:
 			if( TreePtr<CPPTree::Permission>::DynamicCast(q.node) )	// Add dispatch here
 			{
 				if( got_const )
 					throw YY::VNLangParser::syntax_error(
 						any_cast<YY::VNLangParser::location_type>(q.loc),
-						"Excess " + DiagQuote(q.GetDiagnostic()) );
+						"Excess " + q.GetErrName() );
 				cv_quals.permission = q.node;
 				got_const = true;
 				it = quals.erase(it);
@@ -621,7 +622,7 @@ Declarators::CVQuals VNLangActions::ExtractCVQuals( list<QualifierData> &quals, 
 		if( !nice )
 			throw YY::VNLangParser::syntax_error(
 				any_cast<YY::VNLangParser::location_type>(q.loc),
-				"Expected CV qualifier, got: " + DiagQuote(q.GetDiagnostic()) );
+				"Expected CV qualifier but got " + q.GetErrName() );
 		it++;
 	}
 	return cv_quals;

@@ -233,6 +233,34 @@ Syntax::Token Type::GetSignifierToken() const
 
 //////////////////////////// Declaration ///////////////////////////////
 
+TreePtr<Node> Declaration::OnQualifiers( const list<QualBlock> &quals )
+{
+	for( const QualBlock &q : quals )
+	{
+		switch( q.cat )
+		{
+			case QualCat::QUALIFIER_NODE:		
+			if( auto vq = TreePtr<CPPTree::Dispatch>::DynamicCast(q.node) ) // eg virtual
+				return OnDispatch(vq, any_cast<YY::VNLangParser::location_type>(q.loc));
+			else
+				throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
+					  MyBestErrName() + " does not expect qualifier node " + q.GetErrName() + ".");		
+			break;
+			
+			case QualCat::STATIC:
+				return OnStatic(q.loc);
+			break;
+			
+			default:
+				throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
+					  MyBestErrName() + " does not expect qualifier category " + q.GetErrName() + ".");		
+			break;
+		}	
+	}
+	return (TreePtr<Node>)shared_from_this();	
+}
+
+
 bool Declaration::ShouldSplitInstance( Policy ) const 
 { 
 	// Splitting instances is generally unsafe, unless we know how to do it for a given kind of Declaration.

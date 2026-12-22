@@ -257,6 +257,15 @@ TreePtr<Node> Syntax::OnIdentifier( TreePtr<Node>, Location loc )
 }
 
 
+TreePtr<Node> Syntax::OnQualifiers( const list<QualBlock> &quals )
+{
+	ASSERT( !quals.empty() );
+	
+	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
+		MyBestErrName() + " does not expect qualifiers (implement OnQualifiers()).");		
+}
+
+
 TreePtr<Node> Syntax::OnPermission( TreePtr<Node>, Location loc )
 {
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
