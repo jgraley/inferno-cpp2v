@@ -371,9 +371,15 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, Tr
 {
 	Syntax::Location middle_loc = any_cast<YY::VNLangParser::location_type>(type_loc) +
 												 any_cast<YY::VNLangParser::location_type>(decl_loc);
-				
+
 	// Get the CV-qualifiers for declarator reduction
 	Declarators::CVQuals cv_quals = ExtractCVQuals(quals, true);
+
+	TreePtr<Node> node = OnInstance(quals, middle_loc);
+	if( shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon() )
+		node->OnInScope(spg, middle_loc);
+				
+	node = node->OnQualifiers(quals); // ExtractCVQuals() reduce ate up some quals
 	
 	// Now fill in fields derived from the declarator
 	Declarators::Result declarator_result = Declarators::Declarator::DoReduce(declarator, type, cv_quals);
@@ -389,36 +395,9 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, Tr
 				"Expected concrete declarator but got abstract.");
 	}
 			
-			
-	const Syntax::QualBlock *q_typedef = nullptr;
-	for( auto it = quals.begin(); it != quals.end(); )
-	{
-		const Syntax::QualBlock &q = *it;
-		switch( q.cat )
-		{
-			case Syntax::QualCat::TYPEDEF:
-				q_typedef = &q;
-				it = quals.erase(it);
-				break;
-				
-			default:
-				it++;
-				break;
-		}
-	}
-
-	TreePtr<Node> node;
-	if( q_typedef )
-		node = q_typedef->node;
-	else	
-		node = OnInstance(quals, middle_loc);
-
-	if( shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon() )
-		node->OnInScope(spg, middle_loc);
 	node = node->OnIdentifier(declarator_result.leaf, any_cast<YY::VNLangParser::location_type>(decl_loc));
 	node = node->OnType(declarator_result.type_view, any_cast<YY::VNLangParser::location_type>(middle_loc));
 	node = node->OnPermission(declarator_result.cv_quals_view.permission, any_cast<YY::VNLangParser::location_type>(middle_loc)); 
-	node = node->OnQualifiers(quals); // must do this here since declarator reduce ate up some quals
 	
 	return node;
 }
@@ -429,14 +408,15 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 	string note = 
 		"\nNote: scope may be a surrounding code unit, compound, struct/class body,"
 		"\nparams list, explicit scope node or pre-restriction to a declaration node type";		
-	list<Syntax::QualBlock> doms;	
+	list<Syntax::QualBlock> dominant_quals;	
 	for( auto it = quals.begin(); it != quals.end(); )
 	{
 		const Syntax::QualBlock &q = *it;
 		switch( q.cat )
 		{
 			case Syntax::QualCat::DOMINANT_NODE:
-				doms.push_back(q);
+			case Syntax::QualCat::TYPEDEF:	// typedef is dominant
+				dominant_quals.push_back(q);
 				it = quals.erase(it);
 				break;
 				
@@ -446,20 +426,21 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 		}
 	}
 
-	switch( doms.size() )
+	switch( dominant_quals.size() )
 	{
 		case 0:
-			// Handle below
+			// Handle below, using current scope
 			break;
 			
 		case 1:
-			return SoloElementOf(doms).node;
+			// The dominant qual is the new node
+			return SoloElementOf(dominant_quals).node;
 			
 		default:
 			throw YY::VNLangParser::syntax_error(
-					any_cast<YY::VNLangParser::location_type>(doms.back().loc),
+					any_cast<YY::VNLangParser::location_type>(dominant_quals.back().loc),
 					"Extra dominant qualifier after " +
-					doms.front().node->MyBestErrName() );
+					dominant_quals.front().node->MyBestErrName() );
 	}
 	
 	// If we get here there was no dominator.
