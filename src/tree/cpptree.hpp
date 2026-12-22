@@ -685,6 +685,8 @@ struct Asset : Resource
 	NODE_FUNCTIONS
 
     TreePtr<AssetIdentifier> identifier; ///< acts as a handle for the instance, and holds its name only as a hint
+	// Why no permission when we have an identifier? Because at this level we have no meaning 
+	// for const/mutable usage. Subclasses can provide if required. 
 
 	Asset();
 
