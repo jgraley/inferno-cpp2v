@@ -232,7 +232,7 @@ stmt_high
 %type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
 %type <TreePtr<Node>> 				map_arg_element map_arg 
 %type <TreePtr<Node>> 				argument_element argument init_expr_element init_expr
-%type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj expr_generalised
+%type <TreePtr<Node>> 				expression_boot expression_element expression_clause expression_conj
 %type <TreePtr<Node>> 				label_id_primary
 %type <TreePtr<Node>> 				declarator_core pordi_element pordi_clause pordi_conj pordi	pordi_prefix pordi_primary
 %type <list<TreePtr<Node>>>			pordiation pordis
@@ -716,7 +716,7 @@ stmt_prefix		: stmt_parens
 				| 					         	NEGATION_OP	stmt_prefix	{ $$ = vn->OnNegation($2); }
 // No stuff syntax here per rule #964
 						
-stmt_parens		: '(' sing_stmt_boot ')'					{ $$ = $2; }
+stmt_parens		: '(' sing_stmt_boot ')'				{ $$ = $2; }   
 				| '(' compound_boot ')'					{ $$ = $2; }
 				| stmt_primary
 
@@ -764,14 +764,11 @@ semicolon_args	: expression												{ $$.push_back($1); }
 expression_element: expression_clause // Not sure expressionals want an _element
 				 | 					RESTRICTED_STAR expression_clause { $$ = vn->OnStar($2); }
 
-expression_boot	: expr_generalised 
+expression_boot	: expr_comma_op 
 				| expression_commands								{ $$ = vn->OnEmbeddedCommands($1); }
 
-expression_commands: expr_generalised commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
+expression_commands: expr_comma_op commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 		
-expr_generalised    : expr_comma_op						// Allow an expression without ;
-					| bare_decl_param					// Allow a parameter-stlye decl without ;				// TODO own column?		
-
 expr_comma_op       : expr_no_comma_op
                     | expr_comma_op COMMA_OP_SIGN expr_no_comma_op			{ $$ = $2->OnArgsList({$1, $3}, @$); }  
                     
@@ -785,11 +782,12 @@ expression_conj 	: expression
 						
 expression			: expr_assignment
                                    					
+// expr_assignment and expr_conditional per https://alx71hub.github.io/hcb/#assignment-expression. They look like 2 different
+// precedences but are really just one because both use expr_logical_or when operator is present.
 expr_assignment 	: expr_conditional 
 					| 	   expr_logical_or PURE_ASSIGN_OP_SIGN init_expr	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
 					|       expr_logical_or ASSIGNMENT_OP_SIGN init_expr	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
 					
-// higher prec than assign per https://alx71hub.github.io/hcb/#assignment-expression					
 expr_conditional	: expr_logical_or				
 					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_assignment { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
 
@@ -835,6 +833,7 @@ expr_prefix : expr_postfix
 			| 						     GREEN_GRASS_OP expr_prefix	{ $$ = vn->OnGrass($2); }
 			| 						      POINTER_IS_OP expr_prefix	{ $$ = vn->OnPointerIs($2); }
 			| 					         	NEGATION_OP	expr_prefix	{ $$ = vn->OnNegation($2); }
+//			| 					       	'(' ab_type ')'	expr_prefix	{ $$ = nullptr; } // C-style cast: need to drop parens on type in decls
 			|                	      BUILD_SIZE_OP DESIGNATED_STAR { $$ = vn->OnBuildSize($2); } 
 			|                            STRINGIZE_OP any_id_prefix { $$ = vn->OnStringize($2); } 
 			| 						TRANSFORM_NORMAL unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
@@ -987,7 +986,7 @@ type_prefix : type_postfix
 			| 							      POINTER_IS_OP type_prefix	{ $$ = vn->OnPointerIs($2); }
 			| 							        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
 			|                          		   TYPE_INDICATOR typalised { $$ = $2; }
-			| 							  TRANSFORM_TYPE unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
+			| 						   	     TRANSFORM_TYPE stmt_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
 
 // Things that are not obviously types, and have to be indicated as such using ⍑
 typalised	: vn_any_node

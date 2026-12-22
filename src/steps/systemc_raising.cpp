@@ -414,6 +414,10 @@ RemoveEmptyModuleConstructors::RemoveEmptyModuleConstructors()
 
 RemoveVoidInstances::RemoveVoidInstances()
 {
+	// Removes two different cases of void being used as a type (with no declarator).
+	// One as an instance type, and another as a parameter type. Both would be illegal in
+	// C and I suppose previous steps were generating these. HOWEVER tests still pass
+	// without this step. Not too keen on the CallableParams which requires a short-form explicit.
     auto s_program = MakePatternNode<CodeUnit>();
     auto r_program = MakePatternNode<CodeUnit>();
     auto decls = MakePatternNode<StarAgent, Declaration>();
