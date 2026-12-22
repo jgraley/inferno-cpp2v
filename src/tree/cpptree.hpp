@@ -674,6 +674,7 @@ struct Resource : virtual AdvanceDecl
 	TreePtr<Node> OnInitialiser( TreePtr<Node> init, Location loc ) override;
 
 	Token GetSignifierToken() const override;
+    bool IsDominantQualifier() const override;	
 };
 
 /** These have an identifier so that the asset can be used more generally (i.e. usages refer to the asset by identifier).

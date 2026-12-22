@@ -412,9 +412,21 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 	for( auto it = quals.begin(); it != quals.end(); )
 	{
 		const Syntax::QualBlock &q = *it;
+		FTRACE(q.GetTrace())("\n");
 		switch( q.cat )
 		{
-			case Syntax::QualCat::DOMINANT_NODE:
+			case Syntax::QualCat::QUALIFIER_NODE:
+				if( q.node->IsDominantQualifier() )
+				{
+					dominant_quals.push_back(q);
+					it = quals.erase(it);
+				}
+				else
+				{
+					it++;
+				}
+				break;
+				
 			case Syntax::QualCat::TYPEDEF:	// typedef is dominant
 				dominant_quals.push_back(q);
 				it = quals.erase(it);

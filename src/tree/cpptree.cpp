@@ -1455,6 +1455,12 @@ Syntax::Token Resource::GetSignifierToken() const
 	return YY::VNLangParser::token::TOK_RESOURCE_SIGN;
 }
 
+
+bool Resource::IsDominantQualifier() const 
+{
+	return true;
+}
+
 //////////////////////////// Asset //////////////////////////////
 
 Asset::Asset()

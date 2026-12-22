@@ -150,6 +150,12 @@ bool Syntax::IsStatemental() const
 }
 
 
+bool Syntax::IsDominantQualifier() const
+{
+	return false;
+}
+
+
 void Syntax::CheckChild( const TreePtrInterface *tpi, Syntax::Location loc )
 {
 	auto actual = (TreePtr<Node>)(*tpi);

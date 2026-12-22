@@ -268,6 +268,7 @@ public:
 	virtual	bool IsXstructorIdentifier(const VN::RendererInterface *renderer); 
     virtual bool IsDeclaredAsXstructor(TreePtr<Node>) const;
     virtual bool IsStatemental() const;
+    virtual bool IsDominantQualifier() const;
     enum class Validity
     { 
 		no = 0,

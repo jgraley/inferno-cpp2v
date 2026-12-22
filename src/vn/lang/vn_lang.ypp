@@ -465,8 +465,6 @@ array_init		: '{' init_exprs '}'    								{ $$ = vn->OnArrayInitialiser()->OnA
 				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
 					
 instance_pre	: qualifiers		
-				| qualifiers INSTANCE_SIGN									{ $$ = $1; $$.push_back( Syntax::QualBlock(@$, Syntax::QualCat::DOMINANT_NODE, $2) ); }
-				| INSTANCE_SIGN 											{ $$.push_back( Syntax::QualBlock(@$, Syntax::QualCat::DOMINANT_NODE, $1) ); }
 
 memb_inits		: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
 				| memb_init_element											{ $$ = {$1}; }
@@ -1057,7 +1055,8 @@ qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::Qua
 
 qualifier_node	: qual_full_explicit_start itemisation						{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| QUAL_NODE_KEYWORD								
-				| DESIGNATED_QUAL       				  			
+				| DESIGNATED_QUAL  
+				| INSTANCE_SIGN     				  			
 
 qual_full_explicit_start : EXPLICIT_QUAL									{ $$ = vn->MakeScopeGnomonForNode($1); 
                                                                               vn->AddGnomon($$.gnomon); }
