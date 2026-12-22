@@ -866,14 +866,8 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // operator including = is actually an initialiser. That might reduce pressure in the grammar
 // by making = more symmetrical.
 
-// NOTE: ; is NOT required for any VN operators working on statements or declarations. This is
-// consistent with statements and declarations that end in {...} not requiring one either. We DO
-// provide essentially optional semicolons for various surroundings. At present these are normal and decl_open 
-// TODO name more consistently
-// This is less conflicty that one might expect, and some languages, like golang, do this as 
-// a matter of course.
-
-// TODO Try to apply scope gnomons correctly, i.e. at the { or whatever. Fill in record identifier using an Apply...() method. 
+// NOTE: one-semicolon rule. Semicolon (or trailing {...}) makes something "statemental" and 
+// further semicolons are not required (or allowed)
 
 // NOTE
 // Lots of conflicts incl around declarators resolved by making pre-restriction refuse to switch between
@@ -893,15 +887,6 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // - You have to get past Nop i.e. empty statement, just ;
 // - Labels can conflict 
 // - When designated compound is used, no = but sill trailing ; <- not if the designation is statemental
-
-// There is a fundamental conflict between
-// int a(args...);
-// and 
-// int a (compound initialiser➜ other commands...);
-// It can be resolved with 
-// int a = (compound initialiser➜ other commands...);
-// But the user can also use a designation to capture the (compound initialiser➜ other commands...) and then apply the designation without =
-// This is now rule #896 (sort of)
 
 // NOTE A "signifier" can be a keyword or an operator name or a short-form explicit. It generalises keywords to things we shouldn't call
 // keywords, but which are grammatically equivalent.

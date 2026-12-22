@@ -786,14 +786,14 @@ expression_conj 	: expression
 expression			: expr_assignment
                                    					
 expr_assignment 	: expr_conditional 
-					| 	   expr_conditional PURE_ASSIGN_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
-					|       expr_conditional ASSIGNMENT_OP_SIGN expr_assignment	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
+					| 	   expr_logical_or PURE_ASSIGN_OP_SIGN init_expr	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
+					|       expr_logical_or ASSIGNMENT_OP_SIGN init_expr	{ $$ = $2->OnObject($1, @1)->OnArgsList({$3}, @3); }
 					
 // higher prec than assign per https://alx71hub.github.io/hcb/#assignment-expression					
 expr_conditional	: expr_logical_or				
-					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_conditional { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
+					| expr_logical_or CONDITIONAL_OP_SIGN expression ':' expr_assignment { $$ = $2->OnArgsList({$1, $3, $5}, @$); }
 
-expr_no_assign		: expr_conditional    // For width of bitfields in declarator, assign would conflict with the = before initaliser
+expr_no_assign		: expr_logical_or    // For width of bitfields in declarator, assign would conflict with the = before initaliser
 
 expr_logical_or 	: expr_logical_and
 					| expr_logical_or LOGICAL_OR_OP_SIGN expr_logical_and		{ $$ = $2->OnArgsList({$1, $3}, @$); }
