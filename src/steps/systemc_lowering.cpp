@@ -298,7 +298,6 @@ LowerSCProcess::LowerSCProcess( TreePtr< SCTree::Process > s_scprocess )
     overres->through = s_scprocess;
     overres->overlay = r_func;
     s_scprocess->access = MakePatternNode<Private>();
-    s_scprocess->permission = MakePatternNode<NonConst>();    
     s_scprocess->initialiser = body;
     r_func->dispatch = MakePatternNode<NonVirtual>();
     r_func->access = MakePatternNode<Private>();

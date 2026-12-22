@@ -586,7 +586,6 @@ MergeFunctions::MergeFunctions()
     
     s_module->members = (members, thread, s_func);
     r_module->members = (members, thread);
-    thread->permission = MakePatternNode<NonConst>();    
     thread->access = MakePatternNode<Private>();    
     thread->initialiser = thread_over;
     thread_over->through = s_all;

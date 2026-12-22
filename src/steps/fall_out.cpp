@@ -150,7 +150,6 @@ PlaceLabelsInArray::PlaceLabelsInArray()
     //s_module->bases = (bases);
     //s_module->identifier = module_id;
     gg->through = thread;
-    thread->permission = MakePatternNode<NonConst>();
     thread->access = MakePatternNode<Private>();
     thread->initialiser = l_delta_comp;
     l_delta_comp->through = s_comp;
@@ -641,7 +640,6 @@ InsertInferredYield::InsertInferredYield()
     auto sx_not = MakePatternNode< LogicalNot >();
     auto assign = MakePatternNode< Assign >();
           
-    thread->permission = MakePatternNode<NonConst>();
     thread->access = MakePatternNode<Private>();
     thread->initialiser = func_comp;
     func_comp->statements = (func_decls, loop);

@@ -601,12 +601,11 @@ private:
             
             TreePtr<Permission> permission;
             if( auto inst = TreePtr<Instance>::DynamicCast(r) )            
+            {
 				inst->type = CreateTypeNode(D, 0, &permission);	
-			else
-				(void)CreateTypeNode(D, 0, &permission);
-            ASSERT( permission );
-            r->permission = permission;
-
+				ASSERT( permission );
+				inst->permission = permission;
+			}
             r->initialiser = MakeTreeNode<Uninitialised> ();
 
             return r;

@@ -131,7 +131,6 @@ MainToThread::MainToThread()
 	auto r_embedded = MakePatternNode<EmbeddedCompareReplaceAgent, Declaration>( r_member, e_stuff );
 	delta->overlay = r_embedded;
 	r_member->access = MakePatternNode<Private>();
-	r_member->permission = MakePatternNode<NonConst>();
 	r_member->initialiser = r_body;
 	r_body->statements = ( statements );
 

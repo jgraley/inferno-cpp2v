@@ -223,7 +223,6 @@ EnsureBootstrap::EnsureBootstrap()
     auto stop = MakePatternNode<NegationAgent, Statement>();
     auto sx_goto = MakePatternNode<Goto>();
         
-    fn->permission = MakePatternNode<NonConst>();    
     fn->access = MakePatternNode<Private>();
     fn->initialiser = delta;
     delta->through = s_all;
@@ -309,7 +308,6 @@ EnsureSuperLoop::EnsureSuperLoop()
     auto decls = MakePatternNode<StarAgent, Declaration>();
     auto r_loop = MakePatternNode<Do>();
         
-    fn->permission = MakePatternNode<NonConst>();    
     fn->access = MakePatternNode<Private>();
     fn->initialiser = delta;
     delta->through = s_all;
@@ -572,7 +570,6 @@ AddInferredYield::AddInferredYield()
     auto sx_not = MakePatternNode< LogicalNot >();
     auto assign = MakePatternNode< Assign >();
           
-    fn->permission = MakePatternNode<NonConst>();    
     fn->access = MakePatternNode<Private>();
     fn->initialiser = func_comp;
 
@@ -621,7 +618,6 @@ MoveInitIntoSuperLoop::MoveInitIntoSuperLoop()
     auto delta = MakePatternNode<DeltaAgent, Compound>();
     auto first_init = MakePatternNode<Statement>();
                     
-    fn->permission = MakePatternNode<NonConst>();    
     fn->access = MakePatternNode<Private>();
     fn->initialiser = func_over;
     func_over->through = s_func_comp;
@@ -711,7 +707,6 @@ LoopRotation::LoopRotation()
     auto s_notmatch = MakePatternNode<NegationAgent, Compound>();
     auto inner_state = MakePatternNode<DisjunctionAgent, If>();
     
-    thread->permission = MakePatternNode<NonConst>();    
     thread->access = MakePatternNode<Private>();
     thread->initialiser = func_comp;
 

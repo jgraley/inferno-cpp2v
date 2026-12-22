@@ -652,7 +652,6 @@ struct Resource : virtual AdvanceDecl
 	NODE_FUNCTIONS
 	
     TreePtr<Initialiser> initialiser; ///< init value for data, body for Callable type
-    TreePtr<Permission> permission; ///< is the instance constant (ie compile time value)? TODO move into Asset
     
 	Resource();
 	Production GetMyProduction(const VN::RendererInterface *, Policy policy) const override;    
@@ -672,7 +671,6 @@ struct Resource : virtual AdvanceDecl
 	virtual list<string> RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const;
 
 	TreePtr<Node> OnInitialiser( TreePtr<Node> init, Location loc ) override;
-	TreePtr<Node> OnPermission( TreePtr<Node> c, Location loc ) override;
 
 	Token GetSignifierToken() const override;
 };
@@ -687,11 +685,15 @@ struct Asset : Resource
 	NODE_FUNCTIONS
 
     TreePtr<AssetIdentifier> identifier; ///< acts as a handle for the instance, and holds its name only as a hint
+    TreePtr<Permission> permission; ///< is the instance constant (ie compile time value)? TODO move into Asset
+
+	Asset();
 
     set<const TreePtrInterface *> GetDeclared() override { return { &identifier }; };
 	virtual list<string> RenderMiddlePart( VN::RendererInterface *renderer, Policy policy, Policy id_policy ) const;
 
 	TreePtr<Node> OnIdentifier( TreePtr<Node> id, Location loc ) override;
+	TreePtr<Node> OnPermission( TreePtr<Node> c, Location loc ) override;
 
 	Token GetSignifierToken() const override;
 };

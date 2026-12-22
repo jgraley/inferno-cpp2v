@@ -1300,8 +1300,7 @@ TreePtr<Node> View::OnPermission( TreePtr<Node> c, Location loc )
 //////////////////////////// Resource //////////////////////////////
 
 Resource::Resource() :   	
-   	initialiser( MakeTreeNode<CPPTree::Uninitialised>() ),
-   	permission( MakeTreeNode<CPPTree::NonConst>() )
+   	initialiser( MakeTreeNode<CPPTree::Uninitialised>() )
 {
 }   	
 
@@ -1414,15 +1413,6 @@ list<string> Resource::RenderMiddlePart( VN::RendererInterface *, Policy, Policy
 }
 
 
-TreePtr<Node> Resource::OnPermission( TreePtr<Node> c, Location loc )
-{
-	permission = c;
-   	CheckChild(&permission, loc);		
-	
-	return (TreePtr<Node>)shared_from_this();	
-}
-
-
 TreePtr<Node> Resource::OnInitialiser( TreePtr<Node> init, Location loc )
 {
 	initialiser = init;
@@ -1439,6 +1429,12 @@ Syntax::Token Resource::GetSignifierToken() const
 
 //////////////////////////// Asset //////////////////////////////
 
+Asset::Asset() :
+   	permission( MakeTreeNode<CPPTree::NonConst>() )
+{
+}
+
+   	
 list<string> Asset::RenderMiddlePart( VN::RendererInterface *renderer, Policy, Policy id_policy ) const
 {
 	return { renderer->DoRender( &identifier, Production::PRIMARY_EXPR, id_policy ) };
@@ -1456,6 +1452,15 @@ TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
 				
 	identifier = id;
 	CheckChild(&identifier, loc);
+	return (TreePtr<Node>)shared_from_this();	
+}
+
+
+TreePtr<Node> Asset::OnPermission( TreePtr<Node> c, Location loc )
+{
+	permission = c;
+   	CheckChild(&permission, loc);		
+	
 	return (TreePtr<Node>)shared_from_this();	
 }
 

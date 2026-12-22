@@ -226,7 +226,7 @@ stmt_high
 %type <TreePtr<Node>> 				record access_extras access qualifier_node
 %type <TreePtr<Node>> 				base_element base
 %type <TreePtr<Node>> 				enum_node enum restricted_stuff_scope
-%type <TreePtr<Node>>				memb_init_boot memb_init_element memb_init_prefix memb_init_postfix memb_init_primary mi_id
+%type <TreePtr<Node>>				memb_init_boot memb_init_element memb_init_prefix memb_init_postfix memb_init_primary memb_init_id
 %type <TreePtr<Node>> 				enumerator enum_element prototype_enumerator
 %type <TreePtr<Node>> 				declaring_type_id_primary declaring_asset_id declaring_label_id
 %type <TreePtr<Node>> 				statement_boot statement_element statement_clause statement_conj
@@ -436,13 +436,11 @@ prototype_np_mi : prototype_np
 				| prototype_xtor
 				| prototype_xtor ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
 				
-prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
+prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } 
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
+				// TODO quals on RESOURCE/ASSET
 
 prototype_xtor	: type_for_decl pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
-				// TODO check that $1 is a type, and if inside a class it should be the class type identifier #970
-				// TODO allow no CTOR_ID_IS declaring_asset_id and take id as ANYNODE in this case #970
-				// WARNING: the case without CTOR_ID_IS may be parsed as prototype_param #970
 				| '~' type_for_decl '(' ')'							{ $$ = vn->OnXStructorDecl(true, @$); }
 				| qualifiers '~' type_for_decl '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 				// We've not given destructors an id, so should not give them params either (resolved syntax)
@@ -484,18 +482,17 @@ memb_init_prefix: memb_init_postfix
 				| stuff
 			
 memb_init_postfix	: memb_init_primary
-					| mi_id '(' expression_boot ')'							{ $$ = vn->OnMemberInitialiser($1, @2, $3, @3); } 
-					// TODO shouldn't need sing_stmt in C syntax, try expr_element
+					| memb_init_id '(' expression_boot ')'					{ $$ = vn->OnMemberInitialiser($1, @2, $3, @3); } 
 					
 memb_init_primary	: '(' memb_init_boot ')'                       			{ $$ = $2; }
 					| DELTA_COMPARE_OP memb_init_boot DELTA_REPLACE_OP memb_init_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
 					| mi_full_explicit_start itemisation					{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 					| vn_any_node
 
-// TODO try and use asset_id_primary for this. But asset_id_primary goes to vn_primary and thence to an expressional DELTA
-mi_id				: DESIGNATED_EXPR
+// Note: keep this syntax far away from expressions because memb inits look like funciton calls - so no vn_primary
+memb_init_id		: DESIGNATED_EXPR
 					| vn_any_node
-//					| asset_id_primary
+					| asset_id_extras
                      
 mi_full_explicit_start 	: EXPLICIT_MEMB_INIT								{ $$ = vn->MakeScopeGnomonForNode($1); 
 																			  vn->AddGnomon($$.gnomon); }
@@ -748,14 +745,14 @@ statement_nca	: bare_statement ';'
 bare_statement	: expression 	
 				| SIMPLE_STMT_SIGN										
 				| SIMPLE_STMT_SIGN expression							{ $$ = $1->OnArgsList({$2}, @2); }
-				| DO_KEYWORD statement_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } // TODO a While node is gobbled up here
+				| DO_KEYWORD statement_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } 
 				| NOP													{ $$ = vn->OnNop(@1); }
 
 control_stmt_sign 	: CONTROL_STMT_SIGN
 					| WHILE_KEYWORD
 						
 // Generalised to: 0 or more statements followed by an expression. TODO tighten up eg disallow compound? 	
-// TODO designates statements will have to appear without trailing ; which is slightly distressing. Maybe allow deignation of bare_statement/bare_declaration?					
+// TODO designates statements will have to appear without trailing ; which is slightly distressing. Maybe allow designation of bare_statement/bare_declaration?					
 semicolon_args	: expression												{ $$.push_back($1); }
 				| statement semicolon_args									{ $$ = $2; $$.push_front($1); }
 

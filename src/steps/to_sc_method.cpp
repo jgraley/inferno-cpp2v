@@ -94,7 +94,6 @@ TempsAndStaticsToModule::TempsAndStaticsToModule()
     // Only act on a thread: normal member funcs are fine if combable, and anything already an sc_method is also fine
     s_rec->members = (decls, thread);
     r_rec->members = (decls, thread, r_var);
-    thread->permission = MakePatternNode<NonConst>();    
     // Rule #910: SC processes to be Private
     thread->access = MakePatternNode<Private>();
     thread->initialiser = stuff;
@@ -146,7 +145,6 @@ DeclsToModule::DeclsToModule()
     
     s_rec->members = (decls, ft);
     r_rec->members = (decls, ft, ut);
-    ft->permission = MakePatternNode<NonConst>();    
     ft->initialiser = stuff;
     ft->access = MakePatternNode<Private>();
     // TODO recurse restriction for locally declared classes
@@ -192,7 +190,6 @@ ThreadToMethod::ThreadToMethod()
     auto embedded_m = MakePatternNode<EmbeddedSearchReplaceAgent, Compound>( embedded_n, ms_wait_static, mr_nt_static);
     auto embedded_l = MakePatternNode<EmbeddedSearchReplaceAgent, Compound>( embedded_m, ls_wait_dynamic, lr_nt_dynamic);
 
-    s_thread->permission = MakePatternNode<NonConst>();    
     s_thread->access = MakePatternNode<Private>();
     s_thread->initialiser = s_comp;
 
@@ -202,7 +199,6 @@ ThreadToMethod::ThreadToMethod()
     s_loop_comp->statements = (loop_stmts);
     // Don't add a NextTriggerDelta - InsertInferredYield does this
     r_loop_comp->statements = (loop_stmts); 
-    r_method->permission = MakePatternNode<NonConst>();        
     r_method->access = MakePatternNode<Private>();
     r_method->initialiser = embedded_l;
     
