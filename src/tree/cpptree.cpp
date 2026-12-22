@@ -239,7 +239,7 @@ TreePtr<Node> Declaration::OnQualifiers( const list<QualBlock> &quals )
 	{
 		switch( q.cat )
 		{
-			case QualCat::QUALIFIER_NODE:		
+			case QualCat::NODE:		
 			if( auto vq = TreePtr<CPPTree::Dispatch>::DynamicCast(q.node) ) // eg virtual
 				return OnDispatch(vq, any_cast<YY::VNLangParser::location_type>(q.loc));
 			else

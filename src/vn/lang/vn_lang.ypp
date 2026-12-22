@@ -255,7 +255,7 @@ stmt_high
 %type <list<TreePtr<Node>>>			semicolon_args map_args arguments init_exprs
 %type <list<TreePtr<Node>>>			bases memb_inits
 %type <Syntax::QualBlock> 			qualifier qualifier_nw
-%type <list<Syntax::QualBlock>>		qualifiers instance_pre 
+%type <list<Syntax::QualBlock>>		qualifiers 
 %type <multiset<string>>			type_specifier_seq
 
 // Solve the dangling-else amiguity by giving the "else" token a higher priority than the "if" token
@@ -429,9 +429,9 @@ prototype_gen  	: prototype_param
 // Note: C++ grammar allows to go directly into declarator, but we don't since this is an abuse 
 // of declarator grammar and makes them brittle and harder to extend eg with bitfields.
 prototype_param	: type_for_decl declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
-				| instance_pre type_for_decl declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
-				| type_for_decl qualifiers declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
-				| instance_pre type_for_decl qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
+				| qualifiers type_for_decl declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
+				| type_for_decl qualifiers declarator				{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
+				| qualifiers type_for_decl qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
 
 prototype_np_mi : prototype_np
 				| prototype_xtor
@@ -464,8 +464,6 @@ init_expr_primary	: array_init
 array_init		: '{' init_exprs '}'    								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
 				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
 					
-instance_pre	: qualifiers		
-
 memb_inits		: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
 				| memb_init_element											{ $$ = {$1}; }
 
@@ -1049,7 +1047,7 @@ qualifiers		: qualifier													{ $$.push_back($1); }
 qualifier		: qualifier_nw
 				
 // No wildcards version
-qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::QUALIFIER_NODE, $1); }
+qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::NODE, $1); }
 				| STATIC_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::STATIC); }
 				| TYPEDEF_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::TYPEDEF, $1); }
 

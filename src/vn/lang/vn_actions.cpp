@@ -415,7 +415,7 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 		FTRACE(q.GetTrace())("\n");
 		switch( q.cat )
 		{
-			case Syntax::QualCat::QUALIFIER_NODE:
+			case Syntax::QualCat::NODE:
 				if( q.node->IsDominantQualifier() )
 				{
 					dominant_quals.push_back(q);
@@ -596,7 +596,7 @@ Declarators::CVQuals VNLangActions::ExtractCVQuals( list<Syntax::QualBlock> &qua
 		const Syntax::QualBlock &q = *it;
 		switch( q.cat )
 		{
-		case Syntax::QualCat::QUALIFIER_NODE:
+		case Syntax::QualCat::NODE:
 			if( TreePtr<CPPTree::Permission>::DynamicCast(q.node) )	// Add dispatch here
 			{
 				if( got_const )

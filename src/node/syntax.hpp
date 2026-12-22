@@ -191,8 +191,7 @@ public:
 	enum class QualCat
 	{
 		UNDEFINED, 
-		QUALIFIER_NODE, // See the node itself
-		DOMINANT_NODE,
+		NODE, // See the node itself
 		STATIC,
 		TYPEDEF
 	};
@@ -216,10 +215,8 @@ public:
 					return "STATIC";
 				case QualCat::TYPEDEF:
 					return "TYPEDEF";
-				case QualCat::QUALIFIER_NODE:
+				case QualCat::NODE:
 					return Trace(node);
-				case QualCat::DOMINANT_NODE:
-					return Trace(node)+"! ";
 				case QualCat::UNDEFINED:
 					ASSERTFAIL();
 			}
@@ -233,8 +230,7 @@ public:
 					return DiagQuote("static");
 				case QualCat::TYPEDEF:
 					return DiagQuote("typedef");
-				case QualCat::QUALIFIER_NODE:
-				case QualCat::DOMINANT_NODE:
+				case QualCat::NODE:
 					return DiagQuote(Traceable::TypeIdName( *node ));
 				case QualCat::UNDEFINED:
 					ASSERTFAIL();
