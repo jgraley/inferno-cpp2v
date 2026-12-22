@@ -38,7 +38,6 @@ Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> arch
 	for( PatternLink plink : plinks )
 	{
 		vl.push_back( plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype ) );			
-		FTRACE("AL child ")(plink)(" validity #")((int)vl.back())("\n");
 	}
 	
 	// Start uncertain for the case of no children. Then: yes beats uncertain, no beats both yes and uncertain.

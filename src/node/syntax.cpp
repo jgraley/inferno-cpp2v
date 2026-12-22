@@ -174,10 +174,10 @@ void Syntax::CheckChild( ContainerInterface *ci, Syntax::Location loc )
 		CheckChild( &*it, loc );
 }
 
-#define EXTRA_INFO
+#define VERBOSE_VALIDITY_ERROR
 void Syntax::ThrowValidityError( TreePtr<Node> archetype, TreePtr<Node> actual, Syntax::Location loc ) const
 {
-#ifdef EXTRA_INFO
+#ifdef VERBOSE_VALIDITY_ERROR
 	throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(loc),
 										  archetype->MyBestErrName() + 
 										  " is required by " +
