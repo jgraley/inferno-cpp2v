@@ -199,7 +199,7 @@ stmt_high
 	
 %type <TreePtr<Node>> 				sing_stmt_boot sing_stmt_element sing_stmt_clause sing_stmt_conj sing_stmt 
 %type <TreePtr<Node>> 				stuff vn_primary vn_any_node
-%type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_relational expr_conditional expr_no_assign
+%type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_cast expr_relational expr_conditional expr_no_assign
 %type <TreePtr<Node>> 				expr_assignment expr_equality expr_add_etc expr_logical_or expr_logical_and 
 %type <TreePtr<Node>> 				expr_mul_etc expr_shift expr_bitwise_and expr_bitwise_or expr_bitwise_xor  
 %type <TreePtr<Node>> 				expr_comma_op expr_no_comma_op expression 
@@ -219,7 +219,7 @@ stmt_high
 %type <TreePtr<Node>> 				init_expr_primary init_expr_prefix array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
-%type <TreePtr<Node>> 				type_for_declarator 
+%type <TreePtr<Node>> 				type_for_decl 
 %type <TreePtr<Node>> 				declarator declarator_prefix declarator_postfix declarator_primary 
 %type <TreePtr<Node>> 				typalised type_id_primary 
 %type <TreePtr<Node>> 				ab_type ab_declarator ab_declarator_prefix ab_declarator_postfix 
@@ -427,10 +427,10 @@ prototype_gen  	: prototype_param
 	
 // Note: C++ grammar allows to go directly into declarator, but we don't since this is an abuse 
 // of declarator grammar and makes them brittle and harder to extend eg with bitfields.
-prototype_param	: type_for_declarator declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
-				| instance_pre type_for_declarator declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
-				| type_for_declarator qualifiers declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
-				| instance_pre type_for_declarator qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
+prototype_param	: type_for_decl declarator							{ $$ = vn->OnDeclaratorDecl({}, $1, @1, $2, @2); }	
+				| instance_pre type_for_decl declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
+				| type_for_decl qualifiers declarator					{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
+				| instance_pre type_for_decl qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
 
 prototype_np_mi : prototype_np
 				| prototype_xtor
@@ -439,12 +439,12 @@ prototype_np_mi : prototype_np
 prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } // TODO quals on RESOURCE/ASSET
 				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
 
-prototype_xtor	: type_for_declarator pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
+prototype_xtor	: type_for_decl pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
 				// TODO check that $1 is a type, and if inside a class it should be the class type identifier #970
 				// TODO allow no CTOR_ID_IS declaring_asset_id and take id as ANYNODE in this case #970
 				// WARNING: the case without CTOR_ID_IS may be parsed as prototype_param #970
-				| '~' type_for_declarator '(' ')'							{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' type_for_declarator '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
+				| '~' type_for_decl '(' ')'							{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' type_for_decl '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$); $$ = vn->ApplyQualifiers($$, $1, @1); }
 				// We've not given destructors an id, so should not give them params either (resolved syntax)
 				
 init_exprs		: init_expr_element											{ $$.push_back($1); }
@@ -820,9 +820,13 @@ expr_shift			: expr_add_etc
 expr_add_etc 		: expr_mul_etc
 					| expr_add_etc ADD_SUB_OP_SIGN expr_mul_etc					{ $$ = $2->OnArgsList({$1, $3}, @$); }
 		
-expr_mul_etc 		: expr_prefix
-					| expr_mul_etc DIV_MOD_OP_SIGN expr_prefix					{ $$ = $2->OnArgsList({$1, $3}, @$); }
-					| expr_mul_etc ASTERISK_SIGN expr_prefix					{ $$ = $2->OnArgsList({$1, $3}, @$); }
+expr_mul_etc 		: expr_cast
+					| expr_mul_etc DIV_MOD_OP_SIGN expr_cast					{ $$ = $2->OnArgsList({$1, $3}, @$); }
+					| expr_mul_etc ASTERISK_SIGN expr_cast					{ $$ = $2->OnArgsList({$1, $3}, @$); }
+
+// separate from prefix per https://alx71hub.github.io/hcb/#cast-expression
+expr_cast			: expr_prefix
+//					| 			       	  '(' ab_type ')' expr_cast	{ $$ = nullptr; } // C-style cast: see #973
 		
 expr_prefix : expr_postfix
 			|                            PREFIX_OP_SIGN expr_prefix { $$ = $1->OnArgsList({$2}, @2); }
@@ -833,11 +837,10 @@ expr_prefix : expr_postfix
 			| 						     GREEN_GRASS_OP expr_prefix	{ $$ = vn->OnGrass($2); }
 			| 						      POINTER_IS_OP expr_prefix	{ $$ = vn->OnPointerIs($2); }
 			| 					         	NEGATION_OP	expr_prefix	{ $$ = vn->OnNegation($2); }
-//			| 					       	'(' ab_type ')'	expr_prefix	{ $$ = nullptr; } // C-style cast: need to drop parens on type in decls
 			|                	      BUILD_SIZE_OP DESIGNATED_STAR { $$ = vn->OnBuildSize($2); } 
 			|                            STRINGIZE_OP any_id_prefix { $$ = vn->OnStringize($2); } 
 			| 						TRANSFORM_NORMAL unified_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
-			| 					   ARRAY_INIT_SIGN array_init	{ $$ = $2; } // TODO not prefix?
+			| 					         ARRAY_INIT_SIGN array_init	{ $$ = $2; } // TODO not prefix?
 			| stuff 
 			
 // PostfixOp operators are treated like method calls, operand is regarded as object
@@ -960,64 +963,64 @@ argument		: expr_no_comma_op
 //////////////////////////////// TYPES ////////////////////////////////////         
 // ab_type is really type-id as seen in https://alx71hub.github.io/hcb/#type-id and can be troublesome grammatically. Care advised.
 					                      
-ab_type				: type_for_declarator ab_declarator 				 		{ $$ = vn->OnAbDeclType(@$, {}, $1, $2); }
-					| qualifiers type_for_declarator ab_declarator 		 		{ $$ = vn->OnAbDeclType(@$, $1, $2, $3); }  
-					| type_for_declarator qualifiers ab_declarator 		 		{ $$ = vn->OnAbDeclType(@$, $2, $1, $3); } 
-					| qualifiers type_for_declarator qualifiers ab_declarator	{ $$ = vn->OnAbDeclType(@$, $1+$3, $2, $4); } 
-					| type_for_declarator 	// abstract declarators can be "invisible" TODO but quals? 
+ab_type				: type_for_decl ab_declarator 				 					{ $$ = vn->OnAbDeclType(@$, {}, $1, $2); }
+					| qualifiers type_for_decl ab_declarator 		 				{ $$ = vn->OnAbDeclType(@$, $1, $2, $3); }  
+					| type_for_decl qualifiers ab_declarator 		 				{ $$ = vn->OnAbDeclType(@$, $2, $1, $3); } 
+					| qualifiers type_for_decl qualifiers ab_declarator				{ $$ = vn->OnAbDeclType(@$, $1+$3, $2, $4); } 
+					| type_for_decl 	// abstract declarators can be "invisible" TODO but quals? 
        
 type_boot 			: type_clause
 
 // TODO commands here?
 
-type_clause			: type_conjunction
-					| type_clause DISJUNCTION_OP type_conjunction		{ $$ = vn->OnDisjunction($1, $3); }
+type_clause		: type_conjunction
+				| type_clause DISJUNCTION_OP type_conjunction						{ $$ = vn->OnDisjunction($1, $3); }
 
-type_conjunction 	: type_specified
-					| type_conjunction CONJUNCTION_OP type_specified		{ $$ = vn->OnConjunction($1, $3); }
+type_conjunction: type_specified
+				| type_conjunction CONJUNCTION_OP type_specified					{ $$ = vn->OnConjunction($1, $3); }
                     										 								 			               
 
-type_specified		: type_prefix     // TODO slot ab_type in here - needs different parens for booting
+type_specified	: type_prefix     // TODO slot ab_type in here - needs different parens for booting
 
-type_entry 	: type_prefix				
+type_entry 		: type_prefix				
 
-type_prefix : type_postfix
-			| 						         GREEN_GRASS_OP type_prefix	{ $$ = vn->OnGrass($2); }
-			| 							      POINTER_IS_OP type_prefix	{ $$ = vn->OnPointerIs($2); }
-			| 							        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
-			|                          		   TYPE_INDICATOR typalised { $$ = $2; }
-			| 						   	     TRANSFORM_TYPE stmt_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
+type_prefix 	: type_postfix
+				| 								         GREEN_GRASS_OP type_prefix	{ $$ = vn->OnGrass($2); }
+				| 									      POINTER_IS_OP type_prefix	{ $$ = vn->OnPointerIs($2); }
+				| 									        NEGATION_OP type_prefix	{ $$ = vn->OnNegation($2); }
+				|    		                      		   TYPE_INDICATOR typalised { $$ = $2; }
+				| 								   	     TRANSFORM_TYPE stmt_prefix	{ $$ = $1->OnArgsList( { $2 }, @2 ); }
 
 // Things that are not obviously types, and have to be indicated as such using ⍑
-typalised	: vn_any_node
-			| '(' ab_type ')'												 { $$ = $2; }
-			| stuff
+typalised		: vn_any_node
+				| '(' ab_type ')'													{ $$ = $2; }
+				| stuff
 
-type_postfix: type_for_declarator // TODO can we use type_specified for declarators?
+type_postfix	: type_primary 
 		   
-type_for_declarator : type_primary		
+type_for_decl	: type_primary		
 	                                       
-type_primary: type_vn_prim
-			| '(' type_boot ')'													{ $$ = $2; } // For disambiguation and introducing types using anonymous declarators
-            | TYPE_SIGN														
-            | TYPE_W_ARGS_SIGN pordiation										{ $$ = $1->OnParams($2, @2); }		
-			| type_specifier_seq 												{ $$ = vn->OnTypeSpecifierSeq($1, @1); }				
+type_primary	: type_vn_prim
+				| '(' type_boot ')'													{ $$ = $2; } // For disambiguation and introducing types using anonymous declarators
+				| TYPE_SIGN														
+				| TYPE_W_ARGS_SIGN pordiation										{ $$ = $1->OnParams($2, @2); }		
+				| type_specifier_seq 												{ $$ = vn->OnTypeSpecifierSeq($1, @1); }				
 			
-type_vn_prim: type_id_primary
-			| type_full_explicit_start itemisation								 { $$ = vn->FinishExplicitNode($1.node, @1, $2); }
-			| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP { $$ = vn->OnDelta($2, $4); }
+type_vn_prim	: type_id_primary
+				| type_full_explicit_start itemisation								{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
+				| DELTA_COMPARE_OP type_boot DELTA_REPLACE_OP type_boot DELTA_END_OP{ $$ = vn->OnDelta($2, $4); }
 
-type_id_primary 	: DESIGNATED_TYPE     						
-			| ID_BY_NAME_TYPE '(' arguments ')'									 { $$ = $1->OnArgsList($3, @3); } 
-			| ID_BUILDER_TYPE '(' arguments ')'  						 		 { $$ = $1->OnArgsList($3, @3); }
+type_id_primary : DESIGNATED_TYPE     						
+				| ID_BY_NAME_TYPE '(' arguments ')'									{ $$ = $1->OnArgsList($3, @3); } 
+				| ID_BUILDER_TYPE '(' arguments ')'  						 		{ $$ = $1->OnArgsList($3, @3); }
 		 	
-type_full_explicit_start 	: EXPLICIT_TYPE										{ $$ = vn->MakeScopeGnomonForNode($1); 
-                                                                                  vn->AddGnomon($$.gnomon); }
+type_full_explicit_start 	: EXPLICIT_TYPE											{ $$ = vn->MakeScopeGnomonForNode($1); 
+																					  vn->AddGnomon($$.gnomon); }
                                                                                   
 // eg "long unsigned int". VN represents this as a single node. We don't want nodes for its constituent parts.
 // So, this is the level at which we mix in the VN syntax.
-type_specifier_seq	: TYPE_SPECIFIER											{ $$.insert($1); }
-					| TYPE_SPECIFIER type_specifier_seq							{ $$ = $2; $$.insert($1); }
+type_specifier_seq	: TYPE_SPECIFIER												{ $$.insert($1); }
+					| TYPE_SPECIFIER type_specifier_seq								{ $$ = $2; $$.insert($1); }
                                                                               
 //////////////////////////////// VIDA NOVA ////////////////////////////////////         
 

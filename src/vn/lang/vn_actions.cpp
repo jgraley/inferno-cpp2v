@@ -796,11 +796,6 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // Consider c-style scoping of designations (eg for macros?)
 
-// TODO Try c-style cast again, this time at a strictly lower precedence than the other prefix ops, per https://alx71hub.github.io/hcb/#statement
-// Depends on whether we allow () on types. Not C, but avoids heavy reliance on designations
-// To achieve this, we need at least:
-// - limit or remove parens on the type in declarations
-
 // NOTE ON CONSTRUCTORS
 // Since VN uses "resolved" C++, we will always need to specify which of possibly overloaded constructors we are
 // referring to when constructing. So pure C++ is basically not possible here. Constructors are therefore

@@ -34,7 +34,6 @@ Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> arch
 {
 	list<PatternLink> plinks = GetAutolocatedChildren();
 	list<Validity> vl;
-	FTRACE("AL\n");
 	for( PatternLink plink : plinks )
 	{
 		Validity v = plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype );	
