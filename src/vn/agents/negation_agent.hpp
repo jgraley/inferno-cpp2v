@@ -31,7 +31,7 @@ public:
                                            PatternLink keyer_plink,
                                            const XTreeDatabase *x_tree_db ) const;                                              
 
-    Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
+    Validity CustomiseValidity( Validity initial_validity, PatternLink plink ) const override;
 
 	Syntax::Production GetAgentProduction( const VN::RendererInterface *renderer, Syntax::Policy policy ) const override;
 	string GetAgentRender( VN::RendererInterface *renderer, Syntax::Production surround_prod, Syntax::Policy policy ) const final;

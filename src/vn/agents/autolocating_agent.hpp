@@ -27,6 +27,9 @@ public:
     virtual list<PatternLink> GetAutolocatedChildren() const override;                        
     bool IsStatemental() const override;
     Validity GetValidityWhenPointerIs( TreePtr<Node> archetype ) const override;
+    
+    // Change validity values eg for abnormal contexts. plink is just for reference.
+    virtual Validity CustomiseValidity( Validity initial_validity, PatternLink plink ) const;
 
     SYM::Lazy<SYM::BooleanExpression> SymbolicNormalLinkedQuery(PatternLink keyer_plink) const override; 
     

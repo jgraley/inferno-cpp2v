@@ -37,7 +37,10 @@ Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> arch
 	FTRACE("AL\n");
 	for( PatternLink plink : plinks )
 	{
-		vl.push_back( plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype ) );			
+		Validity v = plink.GetPatternTreePtr()->GetValidityWhenPointerIs( archetype );	
+		// Allow agent to modify validity results from children
+		v = CustomiseValidity( v, plink );
+		vl.push_back(v);
 	}
 	
 	// Start uncertain for the case of no children. Then: yes beats uncertain, no beats both yes and uncertain.
@@ -46,6 +49,12 @@ Syntax::Validity AutolocatingAgent::GetValidityWhenPointerIs( TreePtr<Node> arch
 	for( Validity v : vl )
 		valid = (Validity)std::min((unsigned)valid, (unsigned)v);
 	return valid;
+}
+
+
+Syntax::Validity AutolocatingAgent::CustomiseValidity( Validity initial_validity, PatternLink ) const
+{
+	return initial_validity; // default is no change
 }
 
 

@@ -42,15 +42,14 @@ void NegationAgent::RunRegenerationQueryImpl( DecidedQueryAgentInterface &query,
 }
 
 
-Syntax::Validity NegationAgent::GetValidityWhenPointerIs( TreePtr<Node> archetype ) const
+
+Syntax::Validity NegationAgent::CustomiseValidity( Validity initial_validity, PatternLink ) const
 {
-	Validity v = negand->GetValidityWhenPointerIs( archetype );
-	
 	// Weaken "no" because it could be a cross-cutting category such as Uncombable
-	if( v == Validity::no )
-		v = Validity::uncertain;  
+	if( initial_validity == Validity::no )
+		return Validity::uncertain;  
 		
-	return v;
+	return initial_validity;
 }
 
 
