@@ -378,9 +378,7 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, Tr
 	TreePtr<Node> node = OnInstance(quals, middle_loc);
 	if( shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon() )
 		node->OnInScope(spg, middle_loc);
-				
-	node = node->OnQualifiers(quals); // ExtractCVQuals() reduce ate up some quals
-	
+					
 	// Now fill in fields derived from the declarator
 	Declarators::Result declarator_result = Declarators::Declarator::DoReduce(declarator, type, cv_quals);
 	switch( declarator_result.outcome )
@@ -438,15 +436,27 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 		}
 	}
 
+	shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon();		
+	TreePtr<Node> node;
 	switch( dominant_quals.size() )
 	{
 		case 0:
-			// Handle below, using current scope
+			// If we get here there was no dominator.
+			// We'll create one of a range of final nodes, all subclassing Instance, based on the current scope for declarations
+			if( !spg ) 
+				throw YY::VNLangParser::syntax_error(
+					any_cast<YY::VNLangParser::location_type>(middle_loc),
+					"Cannot disambiguate declaration because no surrounding scope or dominant qualifier." + note );
+				
+			// Get whichever kind of declaration is allowed in the current scope. This can throw
+			// for a range of reasons!
+			node = spg->GetDeclarationNode(middle_loc);			
 			break;
 			
 		case 1:
 			// The dominant qual is the new node
-			return SoloElementOf(dominant_quals).node;
+			node = SoloElementOf(dominant_quals).node;
+			break;
 			
 		default:
 			throw YY::VNLangParser::syntax_error(
@@ -454,18 +464,8 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 					"Extra dominant qualifier after " +
 					dominant_quals.front().node->MyBestErrName() );
 	}
-	
-	// If we get here there was no dominator.
-	// We'll create one of a range of final nodes, all subclassing Instance, based on the current scope for declarations
-	shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon();	
-	if( !spg ) 
-		throw YY::VNLangParser::syntax_error(
-			any_cast<YY::VNLangParser::location_type>(middle_loc),
-			"Cannot disambiguate declaration because no surrounding scope." + note );
 		
-	// Get whichever kind of declaration is allowed in the current scope. This can throw
-	// for a range of reasons!
-	return spg->GetDeclarationNode(middle_loc);			
+	return node->OnQualifiers(quals); // ExtractCVQuals() reduce ate up some quals
 }
 
 
