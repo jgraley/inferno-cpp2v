@@ -107,7 +107,6 @@ node_name               ({ascii_name}|::)*
 
 [()\{\};:\[\]\.]	{ return YY::VNLangParser::symbol_type(chr(), location()); }
 
-static			{ return YY::VNLangParser::make_STATIC_KEYWORD(location()); }
 typename		{ return YY::VNLangParser::make_TYPENAME_KEYWORD(location()); }
 else            { return YY::VNLangParser::make_ELSE_KEYWORD(location()); }
 char|short|int|long|signed|unsigned|float|double { return YY::VNLangParser::make_TYPE_SPECIFIER(str(), location()); }

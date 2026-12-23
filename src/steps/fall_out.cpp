@@ -69,8 +69,8 @@ PlaceLabelsInArray::PlaceLabelsInArray()
     auto m_stuff_func = MakePatternNode<StuffAgent, Scope>();
     auto l_module = MakePatternNode<Record>();
     auto l_func = MakePatternNode<Thread>();
-    auto r_lmap = MakePatternNode<Global>();
-    auto l_lmap = MakePatternNode<Global>();
+    auto r_lmap = MakePatternNode<Static>();
+    auto l_lmap = MakePatternNode<Static>();
     auto r_lmap_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("lmap");
     auto r_array = MakePatternNode<Array>();
     auto r_make = MakePatternNode<ArrayInitialiser>();
@@ -192,7 +192,7 @@ LabelTypeToEnum::LabelTypeToEnum()
     auto stuff_labeley = MakePatternNode<StuffAgent, Scope>();
     auto stuff_lmap = MakePatternNode<StuffAgent, Scope>();
     auto labeley = MakePatternNode<Labeley>();
-    auto lmap = MakePatternNode<Global>();
+    auto lmap = MakePatternNode<Static>();
     auto lmap_const = MakePatternNode<Const>();
     auto lmap_type = MakePatternNode<Array>();
     auto lmap_id = MakePatternNode<AssetIdentifier>();

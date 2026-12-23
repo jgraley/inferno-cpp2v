@@ -111,7 +111,6 @@
 	CODE_UNIT 							        _("∞")
 	RESOLUTION_OP 						        _("::")
 	DOT_DOT 							        _("..")
-    STATIC_KEYWORD								
 	TYPENAME_KEYWORD						    
 	ELSE_KEYWORD					 			// eg else
 	NOP 									    _("⛒")
@@ -141,7 +140,7 @@
 <TreePtr<Node>>	EXPLICIT_DECL			_("explicit declaration node")
 <TreePtr<Node>>	EXPLICIT_STMT			_("explicit statement node")
 <TreePtr<Node>>	EXPLICIT_QUAL			_("explicit qualifier node")
-<TreePtr<Node>>	EXPLICIT_MEMB_INIT		_("explicit member assign_init node name")
+<TreePtr<Node>>	EXPLICIT_MEMB_INIT		_("explicit member initialsier node name")
 <TreePtr<Node>>	EXPLICIT_LABEL_ID		_("explicit label identifier")
 <TreePtr<Node>>	ID_BY_NAME_NORMAL		_("instance identifier by name")
 <TreePtr<Node>>	ID_BY_NAME_TYPE			_("type identifier by name")
@@ -167,12 +166,11 @@
 <TreePtr<Node>> STMT_EXPR_SIGN			_("statement expression") // not really C/C++
 <TreePtr<Node>> RESOURCE_SIGN			_("resource signifier") // unifies functions and cons/destructors
 <TreePtr<Node>> INSTANCE_SIGN			_("instance signifier") // appears left of an instance and disambiguates
-<TreePtr<Node>> ASSET_SIGN				_("asset signifier") // unifies functions and cons/destructors
 <TreePtr<Node>> ASSET_ID_SIGN			_("asset identifier signifier") 
 <TreePtr<Node>> LABEL_ID_SIGN			_("label identifier signifier") 
 <TreePtr<Node>> PREPROCESSOR_ID_SIGN	_("preprocessor identifier signifier") 
 <TreePtr<Node>> UNCATEGORISED_SIGN		_("uncategorised signifier") 
-<TreePtr<Node>> INIT_SIGN				_("assign_init signifier") 
+<TreePtr<Node>> INIT_SIGN				_("initialiser signifier") 
 <TreePtr<Node>> UNOP_SIGN				_("unary operator signifier")
 <TreePtr<Node>> PREFIX_OP_SIGN			_("prefix operator signifier")
 <TreePtr<Node>> POSTFIX_OP_SIGN			_("postfix operator signifier")
@@ -213,9 +211,8 @@ stmt_high
 %type <TreePtr<Node>> 				arrival star
 %type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
-%type <TreePtr<Node>> 				declaration_np
-%type <TreePtr<Node>> 				bare_decl_param assign_init
-%type <TreePtr<Node>> 				prototype_param prototype_np_mi prototype_np prototype_gen prototype_xtor
+%type <TreePtr<Node>> 				assign_init
+%type <TreePtr<Node>> 				prototype_param prototype_np prototype_gen prototype_ctor
 %type <TreePtr<Node>> 				init_expr_primary init_expr_prefix array_init
 %type <TreePtr<Node>> 				compound_boot compound_element compound_clause compound_conj compound compound_entry
 %type <TreePtr<Node>> 				compound_prefix compound_primary compound_restrict
@@ -253,8 +250,8 @@ stmt_high
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args map_args arguments init_exprs
 %type <list<TreePtr<Node>>>			bases memb_inits
-%type <Syntax::QualBlock> 			qualifier qualifier_nw
-%type <list<Syntax::QualBlock>>		qualifiers 
+%type <Syntax::NodeAndLoc> 			qualifier qualifier_nw
+%type <list<Syntax::NodeAndLoc>>		qualifiers 
 %type <multiset<string>>			type_specifier_seq
 
 // Solve the dangling-else amiguity by giving the "else" token a higher priority than the "if" token
@@ -407,23 +404,15 @@ code_unit_scope	: CODE_UNIT '{'												{ $$ = make_shared<VN::RegularScopeGn
 declaration		: declaration_na 								
 				| access declaration_na 									{ $$ = $2->OnAccess($1, @1); }
 
-declaration_na	: bare_decl_param ';'								
-				| declaration_np									
-
 // Declarations go straight to compound because statement is much too ambiguous.			
-declaration_np	: prototype_gen compound_entry								{ $$ = $1->OnInitialiser($2, @2); }			
-				| prototype_np_mi ';'									
-				| prototype_np_mi assign_init	';'							{ $$ = $1->OnInitialiser($2, @2); } 
+declaration_na	: prototype_gen compound_entry								{ $$ = $1->OnInitialiser($2, @2); }			
+				| prototype_gen ';'									
+				| prototype_gen assign_init ';'								{ $$ = $1->OnInitialiser($2, @2); } 
 				| record ';'
 				| enum ';'			
-
-bare_decl_param	: prototype_param
-				| prototype_param assign_init								{ $$ = $1->OnInitialiser($2, @2); } // init would be a default on a parameter
-									
-assign_init		: PURE_ASSIGN_OP_SIGN init_expr							{ $$ = $2; } 
-			
+								
 prototype_gen  	: prototype_param
-				| prototype_np_mi
+				| prototype_np
 	
 // Note: C++ grammar allows to go directly into declarator, but we don't since this is an abuse 
 // of declarator grammar and makes them brittle and harder to extend eg with bitfields.
@@ -431,26 +420,29 @@ prototype_param	: type_for_decl declarator							{ $$ = vn->OnDeclaratorDecl({},
 				| qualifiers type_for_decl declarator				{ $$ = vn->OnDeclaratorDecl($1, $2, @2, $3, @3); } // eg const int a	
 				| type_for_decl qualifiers declarator				{ $$ = vn->OnDeclaratorDecl($2, $1, @1, $3, @3); } // eg int const a 	
 				| qualifiers type_for_decl qualifiers declarator	{ $$ = vn->OnDeclaratorDecl($1+$3, $2, @2, $4, @4); } 
-
-prototype_np_mi : prototype_np
-				| prototype_xtor
-				| prototype_xtor ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
 				
-prototype_np	: ASSET_SIGN declaring_asset_id								{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1->OnIdentifier($2, @2); } 
-				| RESOURCE_SIGN 											{ $1->OnInScope(vn->TryGetTopScopeGnomon(), @1); $$ = $1; }
-				// TODO quals on RESOURCE/ASSET
-
-prototype_xtor	: type_for_decl pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
-				| '~' type_for_decl '(' ')'							{ $$ = vn->OnXStructorDecl(true, @$); }
-				| qualifiers '~' type_for_decl '(' ')'				{ $$ = vn->OnXStructorDecl(true, @$)->OnQualifiers($1); }
+// That which is not a param
+prototype_np	: qualifiers declaring_asset_id								{ $$ = vn->OnQualsDecl($1, @1)->OnIdentifier($2, @2); } 
+				| RESOURCE_SIGN 											{ $$ = vn->OnQualsDecl({Syntax::NodeAndLoc($1, @1)}, @1); } // just saying "qualifiers" here causes conflict between type and compound init
+				| qualifiers RESOURCE_SIGN 									{ $$ = vn->OnQualsDecl($1+list<Syntax::NodeAndLoc>{Syntax::NodeAndLoc($2, @2)}, @1); }
+				| prototype_ctor
+				| prototype_ctor ':' memb_inits								{ $$ = $1->OnMemberInits($3, @3); }
+				| '~' type_for_decl '(' ')'									{ $$ = vn->OnXStructorDecl(true, @$); }
+				| qualifiers '~' type_for_decl '(' ')'						{ $$ = vn->OnXStructorDecl(true, @$)->OnQualifiers($1); }
 				// We've not given destructors an id, so should not give them params either (resolved syntax)
+
+prototype_ctor	: type_for_decl pordiation CTOR_ID_IS declaring_asset_id 	{ $$ = vn->OnXStructorDecl(true, @$)->OnParams($2, @2)->OnIdentifier($4, @4); }
 				
+//////////////////////////////// INITIALISERS ////////////////////////////////////         
+
 init_exprs		: init_expr_element											{ $$.push_back($1); }
 				| init_exprs COMMA_OP_SIGN init_expr_element				{ $$ = $1; $$.push_back($3); }			
 
 init_expr_element	: init_expr
 					| star	
 					|          		      RESTRICTED_STAR init_expr_element { $$ = vn->OnStar($2); }			
+
+assign_init		: PURE_ASSIGN_OP_SIGN init_expr								{ $$ = $2; } 
 
 init_expr		: init_expr_primary
 				| expr_assignment		
@@ -462,6 +454,8 @@ init_expr_primary	: array_init
 
 array_init		: '{' init_exprs '}'    								{ $$ = vn->OnArrayInitialiser()->OnArgsList($2, @2); }               
 				| '{' '}'      											{ $$ = vn->OnArrayInitialiser(); }        
+					
+//////////////////////////////// MEMBER INITS ////////////////////////////////////         					
 					
 memb_inits		: memb_inits COMMA_OP_SIGN memb_init_element				{ $$ = $1; $$.push_back($3); }
 				| memb_init_element											{ $$ = {$1}; }
@@ -1046,8 +1040,7 @@ qualifiers		: qualifier													{ $$.push_back($1); }
 qualifier		: qualifier_nw
 				
 // No wildcards version
-qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::NODE, $1); }
-				| STATIC_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::STATIC); }
+qualifier_nw	: qualifier_node											{ $$ = Syntax::NodeAndLoc($1, @$); }
 
 qualifier_node	: qual_full_explicit_start itemisation						{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| QUAL_NODE_KEYWORD								

@@ -657,7 +657,7 @@ LoopRotation::LoopRotation()
     auto s_enums = MakePatternNode<StarAgent, Declaration>();
     auto x_comp_decls = MakePatternNode<StarAgent, Declaration>();
     auto s_cur_enum = MakePatternNode<Enumerator>();
-    auto s_outer_enum = MakePatternNode<Global>();
+    auto s_outer_enum = MakePatternNode<Static>();
     auto func_pre = MakePatternNode<StarAgent, Statement>();
     auto inits = MakePatternNode<StarAgent, Statement>();
     auto stmts = MakePatternNode<StarAgent, Statement>();

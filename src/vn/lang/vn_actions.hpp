@@ -33,7 +33,6 @@ public:
 	TreePtr<Node> OnDelta( TreePtr<Node> through, TreePtr<Node> overlay );
 	TreePtr<Node> FinishExplicitNode( TreePtr<Node> dest, Syntax::Location node_name_loc, Itemisation itemisation );
 	TreePtr<Node> OnEmbeddedCommands( list<shared_ptr<Command>> commands );
-	TreePtr<Node> OnRestrict( TreePtr<Node> node, Syntax::Location node_name_loc, TreePtr<Node> target, Syntax::Location target_loc );
 	
 	TreePtr<Node> OnTypeSpecifierSeq( multiset<string> specifiers, Syntax::Location loc );
 	
@@ -52,17 +51,17 @@ public:
 			
 	TreePtr<Node> OnFunction( TreePtr<Node> return_type, list<TreePtr<Node>> params );	
 	NodeAndGnomon MakeScopeGnomonForNode( TreePtr<Node> node ) const;
-	TreePtr<Node> OnDeclaratorDecl( list<Syntax::QualBlock> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc );
-	TreePtr<Node> OnInstance( list<Syntax::QualBlock> &quals, Syntax::Location middle_loc );	
+	TreePtr<Node> OnDeclaratorDecl( list<Syntax::NodeAndLoc> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc );
+	TreePtr<Node> OnQualsDecl( list<Syntax::NodeAndLoc> quals, Syntax::Location middle_loc );	
 	TreePtr<Node> OnEnumerator( Syntax::Location loc );
 	TreePtr<Node> OnXStructorDecl( bool con, Syntax::Location loc );	
 	void UpdateCurrentAccess( Syntax::Location loc, TreePtr<Node> access );	
 	TreePtr<Node> OnMemberInitialiser( TreePtr<Node> member_id, Syntax::Location member_loc, TreePtr<Node> initialiser, Syntax::Location initialiser_loc );
-	TreePtr<Node> OnAbDeclType( Syntax::Location loc, list<Syntax::QualBlock> quals, TreePtr<Node> type, TreePtr<Node> declarator );	
+	TreePtr<Node> OnAbDeclType( Syntax::Location loc, list<Syntax::NodeAndLoc> quals, TreePtr<Node> type, TreePtr<Node> declarator );	
 	shared_ptr<Gnomon> MakeRecordScopeGnomon( TreePtr<Node> record );
 	TreePtr<Node> OnBase( TreePtr<Node> access, TreePtr<Node> type, Syntax::Location loc );	
 	TreePtr<Node> OnBase( TreePtr<Node> type );	// Access not specified
-	Declarators::CVQuals ExtractCVQuals( list<Syntax::QualBlock> &quals, bool nice=false );
+	Declarators::CVQuals ExtractCVQuals( list<Syntax::NodeAndLoc> &quals, bool nice=false );
 	
 	TreePtr<Node> OnIdValuePair();
 	TreePtr<Node> OnMapArgs();

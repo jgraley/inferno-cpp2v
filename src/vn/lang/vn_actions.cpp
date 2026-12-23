@@ -209,29 +209,6 @@ TreePtr<Node> VNLangActions::FinishExplicitNode( TreePtr<Node> dest, Syntax::Loc
 }
 
 
-TreePtr<Node> VNLangActions::OnRestrict( TreePtr<Node> node, Syntax::Location node_name_loc, TreePtr<Node> target, Syntax::Location target_loc )
-{
-	if( Traceable::TypeIdName( *target ) == Traceable::TypeIdName( *node ) ) // TODO don't use strings!
-		return target; // discarding the pre-restrict 
-		
-	NodeTag tag = node_names->GetTagOfNode(node);	
-	Agent *agent = Agent::TryAsAgent(target);
-	if( !agent ) 
-		throw YY::VNLangParser::syntax_error( 
-			any_cast<YY::VNLangParser::location_type>(node_name_loc)+any_cast<YY::VNLangParser::location_type>(target_loc), 
-			"Attempt to prerestrict " + DiagQuote(Traceable::TypeIdName( *target )) + " to " + DiagQuote(Traceable::TypeIdName( *node )) + " but is regular node"); // should already be unambiguous
-		
-	auto pspecial = dynamic_cast<SpecialBase *>(agent);
-	if( pspecial )
-	{
-		pspecial->pre_restriction_archetype_node = node_names->MakeNode(tag);
-		pspecial->pre_restriction_archetype_ptr = node_names->MakeTreePtr(tag);
-	}
-
-	return target;
-}
-
-
 TreePtr<Node> VNLangActions::OnTypeSpecifierSeq( multiset<string> specifiers, Syntax::Location loc )
 {
 	ASSERT( specifiers.size() >= 1 ); // this would be a bug in the parser
@@ -367,17 +344,15 @@ NodeAndGnomon VNLangActions::MakeScopeGnomonForNode( TreePtr<Node> node ) const
 }
 
 
-TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc )
+TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::NodeAndLoc> quals, TreePtr<Node> type, Syntax::Location type_loc, TreePtr<Node> declarator, Syntax::Location decl_loc )
 {
 	Syntax::Location middle_loc = any_cast<YY::VNLangParser::location_type>(type_loc) +
 												 any_cast<YY::VNLangParser::location_type>(decl_loc);
 
 	// Get the CV-qualifiers for declarator reduction
-	Declarators::CVQuals cv_quals = ExtractCVQuals(quals, true);
+	Declarators::CVQuals cv_quals = ExtractCVQuals(quals, true); // TODO all this into Declarators::Reduce and allow it to give us new CV quals eg the const in int * const a;
 
-	TreePtr<Node> node = OnInstance(quals, middle_loc);
-	if( shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon() )
-		node->OnInScope(spg, middle_loc);
+	TreePtr<Node> node = OnQualsDecl(quals, middle_loc);
 					
 	// Now fill in fields derived from the declarator
 	Declarators::Result declarator_result = Declarators::Declarator::DoReduce(declarator, type, cv_quals);
@@ -401,34 +376,24 @@ TreePtr<Node> VNLangActions::OnDeclaratorDecl( list<Syntax::QualBlock> quals, Tr
 }
 
 
-TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax::Location middle_loc )
+TreePtr<Node> VNLangActions::OnQualsDecl( list<Syntax::NodeAndLoc> quals, Syntax::Location middle_loc )
 {		
 	string note = 
 		"\nNote: scope may be a surrounding code unit, compound, struct/class body,"
 		"\nparams list, explicit scope node or pre-restriction to a declaration node type";		
-	list<Syntax::QualBlock> dominant_quals;	
+	list<Syntax::NodeAndLoc> dominant_quals;	
 	for( auto it = quals.begin(); it != quals.end(); )
 	{
-		const Syntax::QualBlock &q = *it;
-		FTRACE(q.GetTrace())("\n");
-		switch( q.cat )
+		const Syntax::NodeAndLoc &q = *it;
+		if( q.node->IsDominantQualifier() )
 		{
-			case Syntax::QualCat::NODE:
-				if( q.node->IsDominantQualifier() )
-				{
-					dominant_quals.push_back(q);
-					it = quals.erase(it);
-				}
-				else
-				{
-					it++;
-				}
-				break;
-				
-			default:
-				it++;
-				break;
+			dominant_quals.push_back(q);
+			it = quals.erase(it);
 		}
+		else
+		{
+			it++;
+		}	
 	}
 
 	shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon();		
@@ -459,7 +424,9 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 					"Extra dominant qualifier after " +
 					dominant_quals.front().node->MyBestErrName() );
 	}
-		
+
+	if( shared_ptr<ScopeGnomon> spg = TryGetTopScopeGnomon() )
+		node->OnInScope(spg, middle_loc);		
 	return node->OnQualifiers(quals); // ExtractCVQuals() reduce ate up some quals
 }
 
@@ -496,7 +463,7 @@ TreePtr<Node> VNLangActions::OnXStructorDecl( bool con, Syntax::Location loc )
 
 void VNLangActions::UpdateCurrentAccess( Syntax::Location loc, TreePtr<Node> access )
 {
-	// OnInstance() will still try to program the current access. But this fn will try to update it.
+	// OnQualsDecl() will still try to program the current access. But this fn will try to update it.
  		stringstream ss;
 		ss << any_cast<YY::VNLangParser::location_type>(loc);
 //     ... ss.str() ...
@@ -525,7 +492,7 @@ TreePtr<Node> VNLangActions::OnMemberInitialiser( TreePtr<Node> member_id, Synta
 }
 
 
-TreePtr<Node> VNLangActions::OnAbDeclType( Syntax::Location loc, list<Syntax::QualBlock> quals, TreePtr<Node> type, TreePtr<Node> declarator )
+TreePtr<Node> VNLangActions::OnAbDeclType( Syntax::Location loc, list<Syntax::NodeAndLoc> quals, TreePtr<Node> type, TreePtr<Node> declarator )
 {
 	Declarators::CVQuals cv_quals = ExtractCVQuals(quals, true); 
 	Declarators::Result result = Declarators::Declarator::DoReduce(declarator, type, cv_quals);
@@ -580,37 +547,31 @@ TreePtr<Node> VNLangActions::OnBase( TreePtr<Node> type )
 }
 
 
-Declarators::CVQuals VNLangActions::ExtractCVQuals( list<Syntax::QualBlock> &quals, bool nice )
+Declarators::CVQuals VNLangActions::ExtractCVQuals( list<Syntax::NodeAndLoc> &quals, bool nice )
 {
 	Declarators::CVQuals cv_quals;
 		
 	bool got_const = false;
-	list<Syntax::QualBlock>::iterator it = quals.begin();
+	list<Syntax::NodeAndLoc>::iterator it = quals.begin();
 	while( it != quals.end() )
 	{
-		const Syntax::QualBlock &q = *it;
-		switch( q.cat )
+		const Syntax::NodeAndLoc &q = *it;
+		if( TreePtr<CPPTree::Permission>::DynamicCast(q.node) )	// Add dispatch here
 		{
-		case Syntax::QualCat::NODE:
-			if( TreePtr<CPPTree::Permission>::DynamicCast(q.node) )	// Add dispatch here
-			{
-				if( got_const )
-					throw YY::VNLangParser::syntax_error(
-						any_cast<YY::VNLangParser::location_type>(q.loc),
-						"Excess " + q.GetErrName() );
-				cv_quals.permission = q.node;
-				got_const = true;
-				it = quals.erase(it);
-				continue;
-			}
-			break;
-		default:
-			break;
+			if( got_const )
+				throw YY::VNLangParser::syntax_error(
+					any_cast<YY::VNLangParser::location_type>(q.loc),
+					"Excess " + q.node->MyBestErrName() );
+			cv_quals.permission = q.node;
+			got_const = true;
+			it = quals.erase(it);
+			continue;
 		}
+
 		if( !nice )
 			throw YY::VNLangParser::syntax_error(
 				any_cast<YY::VNLangParser::location_type>(q.loc),
-				"Expected CV qualifier but got " + q.GetErrName() );
+				"Expected CV qualifier but got " + q.node->MyBestErrName() );
 		it++;
 	}
 	return cv_quals;
@@ -813,11 +774,6 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // Agents inherit from nodes so Agent::GetAgentRender() can just be GetRender(). Simplify the call sites.
 
-// C fold-in: 
-
-// Types: see https://alx71hub.github.io/hcb/#decl-specifier-seq
-// Keep the () on types for disambiguation unless you can prove away or just rely on designations TODO.
-
 // Semantics of optional keywords: if absent, this is taken to be the default (eg, private for a base of a class, non-const for 
 // a declaration etc). ‽ should be accepted to mean "any". Thus a fully wild base is ‽ ‽.
 
@@ -832,7 +788,7 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 // - Fix parse of my_type ( my_instanceidentifier ∧ ⨶AssetIdentifier ¬globals ) my_initialiser;
 //   - Good example of VN stuff in a decl: ∧ has caused () but parser don't like ( when expecting identifier here
 // - Fix remaining mis-parses with Instance::GetRender() enabled
-// - Fill in OnInstance() properly and pass parser test
+// - Fill in OnQualsDecl() properly and pass parser test
 // - Re-enable render of member inits (MembInitSeq) and add parsing ability
 
 // Resolving common ambiguities

@@ -560,7 +560,7 @@ private:
 			}
 			else // top level
 			{				
-				r = MakeTreeNode<Global> ();
+				r = MakeTreeNode<Static> ();
 			}
 
             clang::DeclSpec::SCS scs = DS.getStorageClassSpec();

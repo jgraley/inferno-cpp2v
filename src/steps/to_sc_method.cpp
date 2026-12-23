@@ -77,7 +77,7 @@ TempsAndStaticsToModule::TempsAndStaticsToModule()
     auto vstmts_post = MakePatternNode<StarAgent, Statement>();
     auto var = MakePatternNode<DisjunctionAgent, Instance>();
     auto s_tempvar = MakePatternNode<Instance>();
-    auto s_staticvar = MakePatternNode<Global>();
+    auto s_staticvar = MakePatternNode<Static>();
     auto r_var = MakePatternNode<Member>();
     auto thread = MakePatternNode<Thread>();
     auto stuff = MakePatternNode<StuffAgent, Initialiser>();

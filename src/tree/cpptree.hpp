@@ -147,7 +147,7 @@ struct Declaration : virtual Statement
         
    	struct NoAccessInstanceInAccessRecord : Unimplemented {};
 
-	TreePtr<Node> OnQualifiers( const list<QualBlock> &quals ) override;
+	TreePtr<Node> OnQualifiers( const list<NodeAndLoc> &quals ) override;
     virtual string GetColour() const { return "/set28/1"; }
 	virtual bool ShouldSplitInstance( Policy policy ) const;
 	// TODO move into AccessDecl
@@ -734,14 +734,16 @@ struct Instance : Asset
 
 
 /// A variable or function with one instance across the entire program. 
-/** This includes extern and static scope for globals. If a Global variable is Const, then it may be
+/** This includes extern and static scope for globals. If a Static variable is Const, then it may be
  regarded as a compile-time constant. */
-struct Global : Instance
+struct Static : Instance
 {
     NODE_FUNCTIONS_FINAL
     
+    string GetKeyword( Policy ) const override;	
 	list<string> RenderDeclSpecPre( VN::RendererInterface *renderer, Policy policy ) const override;
 	bool ShouldSplitInstance( Policy policy ) const override;
+	Token GetSignifierToken() const override;
 };
 
 
@@ -772,13 +774,12 @@ struct DispatchDecl : virtual AdvanceDecl
 /** A variable or function with one instance for each object of the containing class, ie
  non-static members. Functions have a "this" pointer. Note that access and permission
  are intended to control the generation of read/write lines for modules. This usage of
- Permission differs from that in Global, so we do not try to introduce a common intermediate.
- Note that static members are Global, not Member */
+ Permission differs from that in Static, so we do not try to introduce a common intermediate.
+ Note that static members are Static, not Member */
 struct Member : Instance, AccessDecl, DispatchDecl
 {
     NODE_FUNCTIONS_FINAL       
    	list<string> RenderDeclSpecPre( VN::RendererInterface *renderer, Policy policy ) const override;
-	TreePtr<Node> OnStatic( Location loc ) override;
 };
 
 
@@ -825,7 +826,6 @@ struct Destructor : XStructor, Resource // TODO should be a Resource, not Asset
 struct Local : Instance
 {
     NODE_FUNCTIONS_FINAL
-	TreePtr<Node> OnStatic( Location loc ) override;
 };
 
 
@@ -1184,6 +1184,7 @@ struct Typedef : TypeDeclaration
     NODE_FUNCTIONS_FINAL
     TreePtr<Type> type; ///< emulate this type
 
+    string GetKeyword( Policy ) const override;	
 	Production GetMyProductionTerminal() const override;	    
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override;     
 	Token GetSignifierToken() const override;
@@ -1194,7 +1195,7 @@ struct Typedef : TypeDeclaration
 
 /// Intermediate for declaration of a struct, class, union or enum. 
 /** The set of member Declaration (which will be Member
- or Global) is in the Scope. They can be variables/objects in all 
+ or Static) is in the Scope. They can be variables/objects in all 
  cases and additionally Callable instances in Struct/Class. */
 struct Record : TypeDeclaration,
                 DeclScope // Member declarations go in here
@@ -1455,7 +1456,7 @@ struct This : Operator
 /// Property indicating whether a New/Delete is global 
 /** New/Delete is global if it has :: in
  front of it. This differentiates when placement args are given as follows:
- Global: must be one placement arg, it is address to construct at
+ Static: must be one placement arg, it is address to construct at
  NonGlobal: all placement args go to a corresponding operator new which returns address to construct at */
 struct Globality : Property { NODE_FUNCTIONS };
 

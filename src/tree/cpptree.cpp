@@ -233,29 +233,15 @@ Syntax::Token Type::GetSignifierToken() const
 
 //////////////////////////// Declaration ///////////////////////////////
 
-TreePtr<Node> Declaration::OnQualifiers( const list<QualBlock> &quals )
+TreePtr<Node> Declaration::OnQualifiers( const list<NodeAndLoc> &quals )
 {
-	for( const QualBlock &q : quals )
+	for( const NodeAndLoc &q : quals )
 	{
-		switch( q.cat )
-		{
-			case QualCat::NODE:		
-			if( auto vq = TreePtr<CPPTree::Dispatch>::DynamicCast(q.node) ) // eg virtual
-				return OnDispatch(vq, any_cast<YY::VNLangParser::location_type>(q.loc));
-			else
-				throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
-					  MyBestErrName() + " does not expect qualifier node " + q.GetErrName() + ".");		
-			break;
-			
-			case QualCat::STATIC:
-				return OnStatic(q.loc);
-			break;
-			
-			default:
-				throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
-					  MyBestErrName() + " does not expect qualifier category " + q.GetErrName() + ".");		
-			break;
-		}	
+		if( auto vq = TreePtr<CPPTree::Dispatch>::DynamicCast(q.node) ) // eg virtual
+			return OnDispatch(vq, any_cast<YY::VNLangParser::location_type>(q.loc));
+		else
+			throw YY::VNLangParser::syntax_error( any_cast<YY::VNLangParser::location_type>(quals.front().loc),
+				  MyBestErrName() + " does not expect qualifier " + q.node->MyBestErrName() + ".");		
 	}
 	return (TreePtr<Node>)shared_from_this();	
 }
@@ -492,7 +478,7 @@ string CodeUnit::GetRender( VN::RendererInterface *renderer, Production surround
 
 TreePtr<Node> CodeUnit::CreateDeclNode(Location) const
 {
-	return MakeTreeNode<CPPTree::Global>(); 
+	return MakeTreeNode<CPPTree::Static>(); 
 }
 
 //////////////////////////// Uncombable ///////////////////////////////
@@ -1339,9 +1325,8 @@ Syntax::Production Resource::GetMyProduction(const VN::RendererInterface *, Poli
 					  !policy.rendering_definitions && 
 					  ShouldSplitInstance(policy);
 	
-	// Hoping that the only statemental initialsiers will be compoundal, after the C rules
-	// Note using just -> triggers strict type checks that fail if it's eg an agent TODO smarter checks
-	if( initialiser && initialiser.get()->IsStatemental() && !will_split ) 
+	auto archetype = MakeTreeNode<Compound>();	
+	if( initialiser && initialiser.get()->GetValidityWhenPointerIs(archetype) == Validity::yes && !will_split ) 
 		return Production::STMT_DECL; // won't get ; added
 	else
 		return Production::BARE_STMT_DECL; // will get ; added
@@ -1474,15 +1459,8 @@ list<string> Asset::RenderMiddlePart( VN::RendererInterface *renderer, Policy, P
 }
 
 
-#include "vn/agents/star_agent.hpp"
 TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
-{
-	// Star zipping is now off the plan. TODO remove, and the #include "vn/agents/star_agent.hpp"
-	if( id )
-		if( auto agent = VN::Agent::TryAsAgentConst(id) )
-			if( dynamic_cast<const VN::StarAgent *>(agent) )
-				return id;	
-				
+{			
 	identifier = id;
 	CheckChild(&identifier, loc);
 	return (TreePtr<Node>)shared_from_this();	
@@ -1491,7 +1469,7 @@ TreePtr<Node> Asset::OnIdentifier( TreePtr<Node> id, Location loc)
 
 Syntax::Token Asset::GetSignifierToken() const
 {
-	return YY::VNLangParser::token::TOK_ASSET_SIGN; 
+	return YY::VNLangParser::token::TOK_QUAL_NODE_KEYWORD; 
 }
 
 //////////////////////////// Instance //////////////////////////////
@@ -1516,7 +1494,7 @@ list<string> Instance::RenderDominant( VN::RendererInterface *renderer, Policy p
 {
 	// Dominate the decl if the incoming pointer is not some kind of Declaration. This catches cases
 	// like Stuff terminus, where the parser won't have enough information to determine whether
-	// we have Local, Global, Member etc. TODO reduce these by keeping a scope stack just like the parser.
+	// we have Local, Static, Member etc. TODO reduce these by keeping a scope stack just like the parser.
 	if( !dynamic_pointer_cast<Statement>(policy.pointer_archetype) )
 		return { renderer->DoRenderSignifier(this, policy) };
 	else
@@ -1561,9 +1539,15 @@ Syntax::Token Instance::GetSignifierToken() const
 	return YY::VNLangParser::token::TOK_INSTANCE_SIGN; 
 }
 
-//////////////////////////// Global //////////////////////////////
+//////////////////////////// Static //////////////////////////////
 
-list<string> Global::RenderDeclSpecPre( VN::RendererInterface *, Policy policy ) const 
+string Static::GetKeyword( Policy ) const 
+{
+	return "static";
+}
+
+
+list<string> Static::RenderDeclSpecPre( VN::RendererInterface *, Policy policy ) const 
 { 
     if( policy.permit_static_keyword )
         return {"static"};
@@ -1572,7 +1556,7 @@ list<string> Global::RenderDeclSpecPre( VN::RendererInterface *, Policy policy )
 }
 
 
-bool Global::ShouldSplitInstance( Policy policy ) const
+bool Static::ShouldSplitInstance( Policy policy ) const
 {
 	if( policy.split_bulky_statics )
 	{
@@ -1582,6 +1566,12 @@ bool Global::ShouldSplitInstance( Policy policy ) const
 		return true;                
 	}
 	return false;
+}
+
+
+Syntax::Token Static::GetSignifierToken() const
+{
+	return YY::VNLangParser::token::TOK_QUAL_NODE_KEYWORD;
 }
 
 //////////////////////////// AccessDecl //////////////////////////////
@@ -1650,18 +1640,6 @@ TreePtr<Node> DispatchDecl::OnDispatch( TreePtr<Node> d, Location loc )
 list<string> Member::RenderDeclSpecPre( VN::RendererInterface *renderer, Policy policy) const 
 { 
 	return { RenderDispatch(renderer, policy) };
-}
-
-
-TreePtr<Node> Member::OnStatic( Location )
-{
-	// "Evolve" into a Global node
-	auto g = MakeTreeNode<Global>();
-	g->initialiser = initialiser; 
-	g->permission = permission;
-	g->identifier = identifier;
-	g->type = type;
-	return g;
 }
 
 //////////////////////////// XStructor //////////////////////////////
@@ -1801,17 +1779,6 @@ bool Destructor::ShouldSplitInstance( Policy ) const
 }
 
 //////////////////////////// Local //////////////////////////////
-
-TreePtr<Node> Local::OnStatic( Location )
-{
-	// "Evolve" into a Global node
-	auto g = MakeTreeNode<Global>();
-	g->initialiser = initialiser;
-	g->permission = permission;
-	g->identifier = identifier;
-	g->type = type;
-	return g;
-}
 
 //////////////////////////// Enumerator //////////////////////////////
 
@@ -2450,6 +2417,12 @@ TreePtr<Node> TypeDeclaration::OnIdentifier( TreePtr<Node> id, Location loc )
 }
 
 //////////////////////////// Typedef ///////////////////////////////
+
+string Typedef::GetKeyword( Policy ) const 
+{
+	return "typedef";
+}	
+
 
 Syntax::Production Typedef::GetMyProductionTerminal() const
 {
@@ -3112,7 +3085,7 @@ string New::GetRender( VN::RendererInterface *renderer, Production, Policy polic
 	// If a conversion occurs, the callee is needed in order to transform the arguments.
 	TreePtr<Argumentation> constructor_arg = constructor_argumentation->ConvertToSeqIfPolicyAllows(constructor_id, renderer, policy);
 
-	return string (DynamicTreePtrCast<Global>(global) ? "::" : "") +
+	return string (DynamicTreePtrCast<Static>(global) ? "::" : "") +
 		   "new" + placement_argumentation->DirectRenderArgumentation(renderer, policy) +
 		   " " +
 		   renderer->DoRender( &type, Production::TYPE_IN_NEW, policy ) +
@@ -3129,7 +3102,7 @@ Syntax::Production Delete::GetMyProductionTerminal() const
 
 string Delete::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
-	return string(DynamicTreePtrCast<Global>(global) ? "::" : "") +
+	return string(DynamicTreePtrCast<Static>(global) ? "::" : "") +
 		   "delete" +
 		   (DynamicTreePtrCast<DeleteArray>(array) ? "[]" : "") +
 		   " " + renderer->DoRender( &pointer, Production::PREFIX, policy );

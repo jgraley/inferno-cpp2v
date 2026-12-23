@@ -242,7 +242,7 @@ void OrderingPass::FindOutOfOrderTreePatches( PatchRecords &patch_records,
 		if( in_order_bases.contains(tz_base) )
 		{
 			// This TZ is known to have been accepted as in-order somewhere else in the layout
-			TRACE("Global duplicate rejected: index=%d patch=", i)(patch_records[i].patch_ptr)("\n");
+			TRACE("Static duplicate rejected: index=%d patch=", i)(patch_records[i].patch_ptr)("\n");
 			continue;
 		}
 
