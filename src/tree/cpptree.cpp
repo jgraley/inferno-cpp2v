@@ -1492,7 +1492,7 @@ bool Instance::ShouldSplitInstance( Policy ) const
 
 list<string> Instance::RenderDominant( VN::RendererInterface *renderer, Policy policy, Policy ) const
 {
-	// Dominate the decl if the incoming pointer is not some kind of Declaration. This catches cases
+	// Dominate the decl if the incoming pointer is not some kind of Statement. This catches cases
 	// like Stuff terminus, where the parser won't have enough information to determine whether
 	// we have Local, Static, Member etc. TODO reduce these by keeping a scope stack just like the parser.
 	if( !dynamic_pointer_cast<Statement>(policy.pointer_archetype) )
@@ -1588,12 +1588,7 @@ void AccessDecl::OnInScope( shared_ptr<VN::ScopeGnomon> spg, Location loc )
 {
 	auto cspg = dynamic_pointer_cast<VN::ContextScopeGnomon>(spg);
 	if( cspg && cspg->context.has_value() )
-	{
-		access = any_cast<TreePtr<CPPTree::AccessSpec>>(cspg->context); // TODO call OnAccess
-		(void)loc;
-		//OnAccess( any_cast<TreePtr<CPPTree::AccessSpec>>(cspg->context), loc );
-		//FTRACE("Picked up ")(access)("\n");
-	}
+		OnAccess( any_cast<TreePtr<CPPTree::AccessSpec>>(cspg->context), loc );
 }
 
 
@@ -2721,7 +2716,7 @@ string PrefixOp::GetRender( VN::RendererInterface *renderer, Production, Policy 
 	Sequence<Expression>::iterator operands_it = operands.begin(); 
 	bool paren = false; 
 	/* Prevent interpretation as a member function pointer literal: &scope::id becomes &(scope::id) */ 
-	if( dynamic_cast<AddressOf *>(shared_from_this().get()) ) 
+	if( dynamic_cast<AddressOf *>(this) ) 
 		if( auto scope = renderer->TryGetScope(*operands_it) ) 
 			paren = !!DynamicTreePtrCast<Record>( scope ); 
 	return renderer->DoRenderSignifier(this, policy) + 
@@ -2955,7 +2950,7 @@ string ConditionalOperator::GetKeyword( Policy ) const
 } 
 
 
-TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Location loc ) // TODO be mre precise with the loc info
+TreePtr<Node> ConditionalOperator::OnArgsList( list<TreePtr<Node>> args, Location loc ) // TODO be more precise with the loc info
 {
 	condition = args.front();
 	args.pop_front();
@@ -3297,7 +3292,7 @@ TreePtr<Node> SequentialScope::CreateDeclNode(Location) const
 
 string Compound::GetKeyword( Policy ) const 
 {
-	return ""; // empty keyword means parser must match us using another rule aside from signifier // TODO don't like the empty string
+	return ""; // empty keyword means parser must match us using another rule aside from signifier 
 }
 
 //////////////////////////// StatementExpression ///////////////////////////////
