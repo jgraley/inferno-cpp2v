@@ -2476,7 +2476,13 @@ string Typedef::GetRender( VN::RendererInterface *renderer, Production, Policy p
 
 Syntax::Token Typedef::GetSignifierToken() const
 {
-	return YY::VNLangParser::token::TOK_TYPEDEF_KEYWORD;
+	return YY::VNLangParser::token::TOK_QUAL_NODE_KEYWORD;
+}
+
+
+bool Typedef::IsDominantQualifier() const
+{
+	return true;
 }
 
 

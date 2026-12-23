@@ -425,11 +425,6 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 				}
 				break;
 				
-			case Syntax::QualCat::TYPEDEF:	// typedef is dominant
-				dominant_quals.push_back(q);
-				it = quals.erase(it);
-				break;
-				
 			default:
 				it++;
 				break;
@@ -442,7 +437,7 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 	{
 		case 0:
 			// If we get here there was no dominator.
-			// We'll create one of a range of final nodes, all subclassing Instance, based on the current scope for declarations
+			// We'll create a node based on the current scope for declarations.
 			if( !spg ) 
 				throw YY::VNLangParser::syntax_error(
 					any_cast<YY::VNLangParser::location_type>(middle_loc),
@@ -454,7 +449,7 @@ TreePtr<Node> VNLangActions::OnInstance( list<Syntax::QualBlock> &quals, Syntax:
 			break;
 			
 		case 1:
-			// The dominant qual is the new node
+			// The dominant qualifier is the new node
 			node = SoloElementOf(dominant_quals).node;
 			break;
 			

@@ -158,7 +158,6 @@
 <TreePtr<Node>> ENUM_KEYWORD			_("enum")
 <TreePtr<Node>> QUAL_NODE_KEYWORD		_("qualifier")
 <TreePtr<Node>> ACC_NODE_KEYWORD		_("access spec")
-<TreePtr<Node>> TYPEDEF_KEYWORD			_("typedef")
 <TreePtr<Node>> PRIMARY_EXPR_SIGN		_("primary expression signifier")
 <TreePtr<Node>> SIMPLE_STMT_SIGN   	    _("simple statement signifier") // eg break;
 <TreePtr<Node>> CONTROL_STMT_SIGN	 	_("control statement signifier") // eg switch(args) body
@@ -1049,7 +1048,6 @@ qualifier		: qualifier_nw
 // No wildcards version
 qualifier_nw	: qualifier_node											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::NODE, $1); }
 				| STATIC_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::STATIC); }
-				| TYPEDEF_KEYWORD											{ $$ = Syntax::QualBlock(@$, Syntax::QualCat::TYPEDEF, $1); }
 
 qualifier_node	: qual_full_explicit_start itemisation						{ $$ = vn->FinishExplicitNode($1.node, @1, $2); }
 				| QUAL_NODE_KEYWORD								

@@ -192,8 +192,7 @@ public:
 	{
 		UNDEFINED, 
 		NODE, // See the node itself
-		STATIC,
-		TYPEDEF
+		STATIC
 	};
 
 	struct QualBlock : Traceable
@@ -213,8 +212,6 @@ public:
 			{
 				case QualCat::STATIC:
 					return "STATIC";
-				case QualCat::TYPEDEF:
-					return "TYPEDEF";
 				case QualCat::NODE:
 					return Trace(node);
 				case QualCat::UNDEFINED:
@@ -228,8 +225,6 @@ public:
 			{
 				case QualCat::STATIC:
 					return DiagQuote("static");
-				case QualCat::TYPEDEF:
-					return DiagQuote("typedef");
 				case QualCat::NODE:
 					return DiagQuote(Traceable::TypeIdName( *node ));
 				case QualCat::UNDEFINED:

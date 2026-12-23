@@ -1187,6 +1187,7 @@ struct Typedef : TypeDeclaration
 	Production GetMyProductionTerminal() const override;	    
 	string GetRender( VN::RendererInterface *renderer, Production surround_prod, Policy policy ) override;     
 	Token GetSignifierToken() const override;
+    bool IsDominantQualifier() const override;	
 	TreePtr<Node> OnType( TreePtr<Node> type, Location loc ) override;
 }; 
 
