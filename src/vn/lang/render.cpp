@@ -246,12 +246,6 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 				semicolon = true;
 		}
 			
-        // Syntax::GetPrecedence(node_prod) >= Syntax::GetPrecedence(Syntax::Production::BOTTOM_EXPR) &&
-        // node_prod != Syntax::Production::COMPOUND ) 
-             
-        if( surround_prod == Syntax::Production::DIRECT_INIT && node_prod == Syntax::Production::COMPOUND ) // TODO suspect
-            semicolon = true;
-            
         if( semicolon )
 			s += ";\n";
 		if( newline )
