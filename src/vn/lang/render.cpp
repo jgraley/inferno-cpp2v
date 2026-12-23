@@ -423,20 +423,14 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
 	}
         
     // Reason 2: something statemental but too lazy to render its own ;
-    // TODO the outer if may be redundant
-    if( (Syntax::GetPrecedence(surround_prod) > Syntax::GetPrecedence(Syntax::Production::BOTTOM_VN) &&
-         Syntax::GetPrecedence(surround_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_VN)) ||
-        (Syntax::GetPrecedence(surround_prod) > Syntax::GetPrecedence(Syntax::Production::MIN_SURR_SEMICOLON) &&
-         Syntax::GetPrecedence(surround_prod) < Syntax::GetPrecedence(Syntax::Production::MAX_SURR_SEMICOLON)) ||
-        (Syntax::GetPrecedence(surround_prod) > Syntax::GetPrecedence(Syntax::Production::BOTTOM_EXPR) &&
-         Syntax::GetPrecedence(surround_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_EXPR)) )
-        if( Syntax::GetPrecedence(node_prod) > Syntax::GetPrecedence(Syntax::Production::MIN_NODE_SEMICOLON) &&
-			Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_STMT_DECL) &&
-			node_prod != Syntax::Production::COMPOUND )
-		{
-			explain += SSPrintf("\n//%s Adding semicolon, reason 2, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
-			semicolon = true;
-		}			
+	if( Syntax::GetPrecedence(node_prod) != Syntax::GetPrecedence(surround_prod) &&
+		Syntax::GetPrecedence(node_prod) > Syntax::GetPrecedence(Syntax::Production::MIN_NODE_SEMICOLON) &&
+		Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_STMT_DECL) &&
+		node_prod != Syntax::Production::COMPOUND )
+	{
+		explain += SSPrintf("\n//%s Adding semicolon, reason 2, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+		semicolon = true;
+	}			
           
     if( !semicolon )
 		explain += SSPrintf("\n//%s Not adding semicolon to %s, %d %d\n", Tracer::GetPrefix().c_str(), Trace(node).c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));	

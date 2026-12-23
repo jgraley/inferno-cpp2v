@@ -56,7 +56,7 @@ public:
 		BARE_STMT_DECL, // Statement/declaration with no semicolon
 		SPACE_SEP_STMT_DECL, // eg throw <here>;
 		TYPE_IN_DECLARATION, // the type in typedef <here>;
-		BASE_CLASS_SPEC, // A base class including public etc
+		BASE_CLASS_SPEC, // A base class including public etc 
 		SPACE_SEP_PRE_PROC,
 		TOP_STMT_DECL, // Highest statement precedence
 						
