@@ -269,18 +269,24 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 
 string Render::RenderDesignationUsage( TreePtr<Node> node, 
                                        Syntax::Production surround_prod, 
-                                       Syntax::Policy  )
+                                       Syntax::Policy policy )
 {
-	string s;
-	if( ReadArgs::use.contains("c") )
-		s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surr=%d\n", 
-					  Tracer::GetPrefix().c_str(), 
-					  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-					  (node && node->IsStatemental()) ? "" : "not ",
-					  Syntax::GetPrecedence(surround_prod) );		
+	NodeRenderLambda nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy)
+	{
+		string s;
+		if( ReadArgs::use.contains("c") )
+			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surr=%d\n", 
+						  Tracer::GetPrefix().c_str(), 
+						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
+						  (node && node->IsStatemental()) ? "" : "not ",
+						  Syntax::GetPrecedence(surround_prod) );		
 
-	s += unique_coupling_names.at(node);
+		s += unique_coupling_names.at(node);
+		return s;
+	};
 	
+	
+	string s = nrl( surround_prod, policy );
 	// These duplicate the accomodations partially: they depend on surround_prod but not the node. To 
 	// push them through the same functions, we should not provide the node as it's now irrelevent
 	// syntactially. Maybe pass node_prod in separately - this can be chosen to get the right accomodations
