@@ -335,6 +335,11 @@ string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Synta
 	// If render was unsuccessful, TRY AGAIN but this time with node_prod set to 
 	// LONG_FORM_EXPLICIT which means the render will be explicit (i.e. with ⯁) and
 	// won't throw.	
+	/*nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+	{
+		return RenderLongFormExplicit(node, surround_prod, policy);
+	};*/
+	
 	return AccomodateInit(node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy);
 }
 
