@@ -271,49 +271,12 @@ string Render::RenderDesignationUsage( TreePtr<Node> node,
                                        Syntax::Production surround_prod, 
                                        Syntax::Policy policy )
 {
-	NodeRenderLambda nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy)
+	NodeRenderLambda nrl = [this, node](Syntax::Production, Syntax::Policy)
 	{
-		string s;
-		if( ReadArgs::use.contains("c") )
-			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surr=%d\n", 
-						  Tracer::GetPrefix().c_str(), 
-						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-						  (node && node->IsStatemental()) ? "" : "not ",
-						  Syntax::GetPrecedence(surround_prod) );		
-
-		s += unique_coupling_names.at(node);
-		return s;
-	};
+		return unique_coupling_names.at(node);
+	};	
 	
-	
-	string s = nrl( surround_prod, policy );
-	// These duplicate the accomodations partially: they depend on surround_prod but not the node. To 
-	// push them through the same functions, we should not provide the node as it's now irrelevent
-	// syntactially. Maybe pass node_prod in separately - this can be chosen to get the right accomodations
-	// and differentiate from NULL node meaning Nop. 
-	if( surround_prod == Syntax::Production::DIRECT_INIT )
-	{
-		if( !node || !node->IsStatemental() )
-			s = "= " + s;
-		else
-			s = "\n" + s; // more readable with newline before initialiser when initialiser is compound
-	}
-		
-	bool semicolon=false;
-	bool newline=false;
-	// See Instance::GetMyProduction()
-	if( Syntax::IsRequireSemicolon(surround_prod) )
-	{
-		newline = true;
-		if( !node || !node->IsStatemental() )
-			semicolon = true;
-	}
-		
-	if( semicolon )
-		s += ";\n";
-	if( newline )
-		s += "\n";
-	return s;
+	return AccomodateInit( nrl, node, Syntax::Production::DESIGNATION_USAGE, surround_prod, policy );
 }
 
                                        

@@ -99,6 +99,7 @@ public:
 		LONG_FORM_EXPLICIT = 100, // Eg ⯁MyNode⦅...⦆
 		PURE_IDENTIFIER, // Now only for a label id without dereference (&&)
 		SIGNIFIER, // Lexer tokens of any kind (other than type or expression)
+		DESIGNATION_USAGE, // Node prod used for accomodfations when rendering desig. usage
 		ANONYMOUS,
 		NULLPTR // NULL in a pattern as a singluar wildcard
 	};
