@@ -142,7 +142,7 @@ Syntax::Policy Render::GetDefaultPolicy()
 	// this conflicts with c-style cast syntax.
 	policy.refuse_c_style_cast = true; 
 		
-	// No parse for this at the momnet, could be hard to parse TODO try
+	// No parse for this at the moment, could be hard to parse TODO try
 	policy.refuse_statement_expression = true;	
 	
 	// Permit map args with their non-C syntax

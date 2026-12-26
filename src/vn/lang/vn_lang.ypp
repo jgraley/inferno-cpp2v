@@ -854,6 +854,7 @@ expr_primary: asset_id_extras
 			| stmt_expr_scope statements '}'    		 			{ $$ = $1->scope_node->OnStatements($2, @2); }		
 			| vn_primary
 			| '(' expression_boot ')'                      		 	{ $$ = $2; }
+//			| '(' '{' compound_scope statements '}' ')'    		 	{  } // Conflicts with parenthesised compound, possibly could drop such parens after #967?
 			| vn_any_node
 		
 stmt_expr_scope	: STMT_EXPR_SIGN '{'								{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
