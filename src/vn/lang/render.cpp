@@ -193,18 +193,18 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
                                  Syntax::Policy policy )
 {	
     INDENT(">");
-    string s;
-
-	if( ReadArgs::use.contains("c") )
-		s += SSPrintf("\n//%s DoRenderPreserve Node %s called from %p\n", 
-				      Tracer::GetPrefix().c_str(), 
-					  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-					  RETURN_ADDR() );
 	
 	if( unique_coupling_names.contains(node) )			
-		return s + RenderDesignationUsage( node, surround_prod, policy );
-	else
-		return s + RenderNoDesignation( node, surround_prod, policy );
+	{
+		NodeRenderLambda nrl = [this, node](Syntax::Production, Syntax::Policy)
+		{
+			return unique_coupling_names.at(node);
+		};	
+		
+		return AccomodateInit( nrl, node, Syntax::Production::DESIGNATION_USAGE, surround_prod, policy );
+	}
+
+	return RenderNoDesignation( node, surround_prod, policy );
 }
 
 
@@ -266,19 +266,6 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 	}	
 }   
                             
-
-string Render::RenderDesignationUsage( TreePtr<Node> node, 
-                                       Syntax::Production surround_prod, 
-                                       Syntax::Policy policy )
-{
-	NodeRenderLambda nrl = [this, node](Syntax::Production, Syntax::Policy)
-	{
-		return unique_coupling_names.at(node);
-	};	
-	
-	return AccomodateInit( nrl, node, Syntax::Production::DESIGNATION_USAGE, surround_prod, policy );
-}
-
                                        
 string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy )
 {
