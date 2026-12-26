@@ -44,8 +44,7 @@ public:
 	string DoRenderPreserve( TreePtr<Node> node, 
 							 Syntax::Production surround_prod, 
 							 Syntax::Policy policy ) final;
-	NodeRenderLambda GetNRLNoDesignation( TreePtr<Node> node, 
-										  Syntax::Production node_prod );							 
+	NodeRenderLambda GetDefaultNRLForNode( TreePtr<Node> node );							 
     string RenderNoDesignation( TreePtr<Node> node, 
 								Syntax::Production surround_prod, 
 								Syntax::Policy policy );

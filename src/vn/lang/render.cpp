@@ -208,12 +208,8 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 }
 
 
-Render::NodeRenderLambda Render::GetNRLNoDesignation( TreePtr<Node> node, 
-													  Syntax::Production node_prod )
+Render::NodeRenderLambda Render::GetDefaultNRLForNode( TreePtr<Node> node )
 {	
-	// Not expected here: added later if rendering throws
-	ASSERT( node_prod!=Syntax::Production::LONG_FORM_EXPLICIT );									  
- 	
  	if( !node )
  	{
 		// NULL node must render as a suitable wildcard
@@ -260,11 +256,12 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 	try
 	{
 	    Syntax::Production node_prod = GetNodeProduction(node, policy);
-    	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
+    	ASSERT( node_prod!=Syntax::Production::LONG_FORM_EXPLICIT ); // Not expected here: added later if rendering throws			 						  
+    	NodeRenderLambda nrl = GetDefaultNRLForNode(node);
 		return AccomodateInit(nrl, node, node_prod, surround_prod, policy);
 	}
 	catch( Syntax::Refusal &ex ) 
-	{
+	{		
 		return OnRefusalToRender(ex, node, surround_prod, policy);
 	}	
 }   
