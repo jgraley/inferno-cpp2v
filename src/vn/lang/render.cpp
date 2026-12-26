@@ -283,7 +283,7 @@ string Render::RenderDesignationUsage( TreePtr<Node> node,
 	}
 	catch( Syntax::Refusal &ex ) 
 	{
-		node_prod = Syntax::Production::LONG_FORM_EXPLICIT; // Must have been designated as an explicit, see OnRefusalToRender()
+		return OnRefusalToRender(ex, node, surround_prod, policy);
 	}
 
 	if( ReadArgs::use.contains("c") )
