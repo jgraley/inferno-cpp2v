@@ -261,8 +261,8 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 	try
 	{
 	    Syntax::Production node_prod = GetNodeProduction(node, policy);
-	    
-		return AccomodateInit(node, node_prod, surround_prod, policy);
+    	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
+		return AccomodateInit(nrl, node, node_prod, surround_prod, policy);
 	}
 	catch( Syntax::Refusal &ex ) 
 	{
@@ -335,19 +335,17 @@ string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Synta
 	// If render was unsuccessful, TRY AGAIN but this time with node_prod set to 
 	// LONG_FORM_EXPLICIT which means the render will be explicit (i.e. with ⯁) and
 	// won't throw.	
-	/*nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+	NodeRenderLambda nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
 	{
 		return RenderLongFormExplicit(node, surround_prod, policy);
-	};*/
+	};
 	
-	return AccomodateInit(node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy);
+	return AccomodateInit(nrl, node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy);
 }
 
 
-string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
-{
-	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
-	
+string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+{	
 	string s;
 
 	if( ReadArgs::use.contains("c") )
