@@ -210,11 +210,14 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 
 Render::NodeRenderLambda Render::GetNRLNoDesignation( TreePtr<Node> node, 
 													  Syntax::Production node_prod )
-{										  
- 	NodeRenderLambda nrl;	
+{	
+	// Not expected here: added later if rendering throws
+	ASSERT( node_prod!=Syntax::Production::LONG_FORM_EXPLICIT );									  
+ 	
  	if( !node )
  	{
-		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		// NULL node must render as a suitable wildcard
+		return [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
 		{
 			if( auto arch = dynamic_pointer_cast<Qualifier>( policy.pointer_archetype ) )
 				return ((TreePtr<Node>)arch)->GetRender(this, surround_prod, policy); 
@@ -224,33 +227,29 @@ Render::NodeRenderLambda Render::GetNRLNoDesignation( TreePtr<Node> node,
 				return "‽"s;
 		};
 	}
-	else if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
-	{
-		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
-		{
-			return RenderLongFormExplicit(node, surround_prod, policy);
-		};
-	}
 	else if( const Agent *agent = Agent::TryAsAgentConst(node) )
 	{
-		nrl = [this, agent](Syntax::Production surround_prod, Syntax::Policy policy)
+		// Agent renders using GetAgentRender()
+		// TODO no need for a separate virtual method for agents
+		return [this, agent](Syntax::Production surround_prod, Syntax::Policy policy)
 		{
 			return agent->GetAgentRender( this, surround_prod, policy );
 		};
 	}
 	else
 	{
-		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		// Normal node renders using GetRender() but if that returns empty string into
+		// an itemisation, use short-form instead.
+		return [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
 		{
 			string s = node->GetRender(this, surround_prod, policy); 
 	
 			// Don't put empty renders in itemisations. Try a short-form explicit instead. See #906
-			if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS)
+			if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS )
 				s = RenderShortFormExplicit( node.get(), policy );	
 			return s;
 		};
 	}	
-	return nrl;
 }
 
 
