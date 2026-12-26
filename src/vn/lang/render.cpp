@@ -269,26 +269,15 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 
 string Render::RenderDesignationUsage( TreePtr<Node> node, 
                                        Syntax::Production surround_prod, 
-                                       Syntax::Policy policy )
+                                       Syntax::Policy  )
 {
 	string s;
-	Syntax::Production node_prod;
-	try
-	{
-		node_prod = GetNodeProduction(node, policy);
-	}
-	catch( Syntax::Refusal &ex ) 
-	{
-		return OnRefusalToRender(ex, node, surround_prod, policy);
-	}
-
 	if( ReadArgs::use.contains("c") )
-		s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
+		s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surr=%d\n", 
 					  Tracer::GetPrefix().c_str(), 
 					  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
 					  (node && node->IsStatemental()) ? "" : "not ",
-					  Syntax::GetPrecedence(surround_prod), 
-					  Syntax::GetPrecedence(node_prod) );		
+					  Syntax::GetPrecedence(surround_prod) );		
 
 	s += unique_coupling_names.at(node);
 	
@@ -298,7 +287,7 @@ string Render::RenderDesignationUsage( TreePtr<Node> node,
 	// and differentiate from NULL node meaning Nop. 
 	if( surround_prod == Syntax::Production::DIRECT_INIT )
 	{
-		if( node_prod != Syntax::Production::COMPOUND )
+		if( !node || !node->IsStatemental() )
 			s = "= " + s;
 		else
 			s = "\n" + s; // more readable with newline before initialiser when initialiser is compound
