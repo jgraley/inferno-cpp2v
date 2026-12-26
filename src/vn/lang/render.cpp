@@ -202,61 +202,9 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 					  RETURN_ADDR() );
 	
 	if( unique_coupling_names.contains(node) )			
-	{
-		// ------------- render a designation usage --------------
-		Syntax::Production node_prod;
-		try
-		{
-			node_prod = GetNodeProduction(node, policy);
-		}
-		catch( Syntax::Refusal &ex ) 
-		{
-			node_prod = Syntax::Production::LONG_FORM_EXPLICIT; // Must have been designated as an explicit, see OnRefusalToRender()
-		}
-
-		if( ReadArgs::use.contains("c") )
-			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
-						  Tracer::GetPrefix().c_str(), 
-						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-						  (node && node->IsStatemental()) ? "" : "not ",
-						  Syntax::GetPrecedence(surround_prod), 
-						  Syntax::GetPrecedence(node_prod) );		
-
-		s += unique_coupling_names.at(node);
-		
-		// These duplicate the accomodations partially: they depend on surround_prod but not the node. To 
-		// push them through the same functions, we should not provide the node as it's now irrelevent
-		// syntactially. Maybe pass node_prod in separately - this can be chosen to get the right accomodations
-		// and differentiate from NULL node meaning Nop. 
-		if( surround_prod == Syntax::Production::DIRECT_INIT )
-		{
-			if( node_prod != Syntax::Production::COMPOUND )
-				s = "= " + s;
-			else
-				s = "\n" + s; // more readable with newline before initialiser when initialiser is compound
-		}
-			
-		bool semicolon=false;
-		bool newline=false;
-		// See Instance::GetMyProduction()
-	    if( Syntax::IsRequireSemicolon(surround_prod) )
-        {
-			newline = true;
-            if( !node || !node->IsStatemental() )
-				semicolon = true;
-		}
-			
-        if( semicolon )
-			s += ";\n";
-		if( newline )
-			s += "\n";
-		return s;
-	}
+		return s + RenderDesignationUsage( node, surround_prod, policy );
 	else
-	{
 		return s + RenderNoDesignation( node, surround_prod, policy );
-	}
-	
 }
 
 
@@ -276,6 +224,61 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 }   
                             
 
+string Render::RenderDesignationUsage( TreePtr<Node> node, 
+                                       Syntax::Production surround_prod, 
+                                       Syntax::Policy policy )
+{
+	string s;
+	Syntax::Production node_prod;
+	try
+	{
+		node_prod = GetNodeProduction(node, policy);
+	}
+	catch( Syntax::Refusal &ex ) 
+	{
+		node_prod = Syntax::Production::LONG_FORM_EXPLICIT; // Must have been designated as an explicit, see OnRefusalToRender()
+	}
+
+	if( ReadArgs::use.contains("c") )
+		s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
+					  Tracer::GetPrefix().c_str(), 
+					  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
+					  (node && node->IsStatemental()) ? "" : "not ",
+					  Syntax::GetPrecedence(surround_prod), 
+					  Syntax::GetPrecedence(node_prod) );		
+
+	s += unique_coupling_names.at(node);
+	
+	// These duplicate the accomodations partially: they depend on surround_prod but not the node. To 
+	// push them through the same functions, we should not provide the node as it's now irrelevent
+	// syntactially. Maybe pass node_prod in separately - this can be chosen to get the right accomodations
+	// and differentiate from NULL node meaning Nop. 
+	if( surround_prod == Syntax::Production::DIRECT_INIT )
+	{
+		if( node_prod != Syntax::Production::COMPOUND )
+			s = "= " + s;
+		else
+			s = "\n" + s; // more readable with newline before initialiser when initialiser is compound
+	}
+		
+	bool semicolon=false;
+	bool newline=false;
+	// See Instance::GetMyProduction()
+	if( Syntax::IsRequireSemicolon(surround_prod) )
+	{
+		newline = true;
+		if( !node || !node->IsStatemental() )
+			semicolon = true;
+	}
+		
+	if( semicolon )
+		s += ";\n";
+	if( newline )
+		s += "\n";
+	return s;
+}
+
+                                       
 string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy )
 {
 	// Nodes that provide tokens have special syntax and we shouldn't render a long-form explicit for them 
