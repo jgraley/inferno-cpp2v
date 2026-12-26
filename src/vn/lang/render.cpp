@@ -394,14 +394,15 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 							
 string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {
-	string explain;
+	string explain = "\n//";
 
     // Production surround_prod relates to the surrounding grammar production and can be 
     // used to change the render of a certain subtree. It represents all the ancestor nodes of
     // the one supplied.
 		
 	bool semicolon = false;				
-	bool newline=false;
+	bool newline = false;
+	bool parens = false;
 	 		    
 	// Reason 1: something not statemental in a statemental surrounding
     if( Syntax::IsRequireSemicolon(surround_prod) )
@@ -411,8 +412,13 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
 		    node_prod != Syntax::Production::VN_CONJUNCTION && // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
 		    node_prod != Syntax::Production::VN_DISJUNCTION)   // TODO add a virtual, eg IsAdaptive()
 		{
-			explain += SSPrintf("\n//%s Adding semicolon, reason 1, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+			explain += SSPrintf("%s Adding semicolon AND PARENS (TODO), reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 			semicolon = true;		
+			if( surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON && node_prod == Syntax::Production::PREFIX )
+			{
+				parens = true; // TODO try to get back to more natural logic
+				explain += SSPrintf(" and parens (TODO)");
+			}
 		}
 	}
         
@@ -422,24 +428,26 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
 		Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_STMT_DECL) &&
 		node_prod != Syntax::Production::COMPOUND )
 	{
-		explain += SSPrintf("\n//%s Adding semicolon, reason 2, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+		explain += SSPrintf("%s Adding semicolon, reason 2, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 		semicolon = true;
 	}			
           
     if( !semicolon )
-		explain += SSPrintf("\n//%s Not adding semicolon to %s, %d %d\n", Tracer::GetPrefix().c_str(), Trace(node).c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));	
+		explain += SSPrintf("%s Not adding semicolon to %s, %d %d", Tracer::GetPrefix().c_str(), Trace(node).c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));	
 	
     if( semicolon )
 		surround_prod = Syntax::Production::BARE_STMT_DECL;
 	
 	string s = AccomodateNULL( node, node_prod, surround_prod, policy );	    
-	
-	if( ReadArgs::use.contains("c") )
-		s += explain;	    
+	    
     if( semicolon )
 		s += ";";
+	if( parens )
+		s = "(" + s + ")";
     if( newline )
 		s += "\n";
+	if( ReadArgs::use.contains("c") )
+		s += explain + "\n";	
 	return s;             
 }
 

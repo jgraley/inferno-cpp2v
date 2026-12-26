@@ -195,7 +195,7 @@
 stmt_low 
 stmt_high
 	
-%type <TreePtr<Node>> 				sing_stmt_boot sing_stmt_element sing_stmt_clause sing_stmt_conj sing_stmt 
+%type <TreePtr<Node>> 				sing_stmt_boot sing_stmt_element sing_stmt_clause sing_stmt 
 %type <TreePtr<Node>> 				stuff vn_primary vn_any_node
 %type <TreePtr<Node>> 				expr_primary expr_postfix expr_prefix expr_cast expr_relational expr_conditional expr_no_assign
 %type <TreePtr<Node>> 				expr_assignment expr_equality expr_add_etc expr_logical_or expr_logical_and 
@@ -207,7 +207,7 @@ stmt_high
 %type <TreePtr<Node>> 				argumentation
 %type <TreePtr<Node>> 				type_entry type_specified type_primary type_postfix type_prefix type_vn_prim 
 %type <TreePtr<Node>> 				type_clause type_conjunction type_boot 
-%type <TreePtr<Node>> 				unified_element unified_clause unified_conj unified_prefix unified
+%type <TreePtr<Node>> 				unified_element unified_clause unified_prefix unified // unified_conj
 %type <TreePtr<Node>> 				arrival star
 %type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
@@ -333,11 +333,8 @@ unified_element	: sing_stmt_element
 				| PREPROCESSOR_ID_SIGN	
 				| UNCATEGORISED_SIGN
 
-unified_clause	: unified_conj
-				| unified_clause DISJUNCTION_OP unified_conj	{ $$ = vn->OnDisjunction($1, $3); }
-
-unified_conj	: unified
-				| unified_conj CONJUNCTION_OP unified	{ $$ = vn->OnConjunction($1, $3); }
+unified_clause	: unified
+				| unified_clause DISJUNCTION_OP unified	{ $$ = vn->OnDisjunction($1, $3); }
 
 unified			: sing_stmt
 				| compound
@@ -345,6 +342,9 @@ unified			: sing_stmt
 				| type_entry
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	
+
+//unified_conj	: unified
+//				| unified_conj CONJUNCTION_OP unified	{ $$ = vn->OnConjunction($1, $3); }
 
 unified_prefix	: expr_prefix
 				| stmt_prefix
@@ -364,21 +364,25 @@ compound_commands : compound_clause commands								{ $$ = $2; $$.push_front( ma
 
 compound_element : compound_clause
 
-compound_clause : compound_conj
-			  | compound_clause DISJUNCTION_OP compound_conj   				{ $$ = vn->OnDisjunction($1, $3); }
-
-compound_conj : compound       
-			  | compound_conj CONJUNCTION_OP compound   					{ $$ = vn->OnConjunction($1, $3); }
-			  | compound_conj CONJUNCTION_OP compound_restrict  			{ $$ = vn->OnConjunction($1, $3); } 
+compound_clause : compound
+				| compound_clause DISJUNCTION_OP compound   				{ $$ = vn->OnDisjunction($1, $3); }
 
 compound_restrict : stuff ';' // stuff is expressional, so statementalise using ;
 
 compound_entry	: compound
 				| NEGATION_OP NEGATION_OP '(' compound_boot ')'  			{ $$ = $4; } // #967
+				| compound_restrict
 
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).
-compound	: compound_prefix
+compound	: compound_conj
+
+compound_conj : compound_prefix       
+			  | compound_conj CONJUNCTION_OP compound_prefix   					{ $$ = vn->OnConjunction($1, $3); }
+			  | compound_conj CONJUNCTION_OP stmt_prefix   					{ $$ = vn->OnConjunction($1, $3); }
+//			  | compound_conj CONJUNCTION_OP compound_restrict  			{ $$ = vn->OnConjunction($1, $3); } // from old precedence
+
+
 
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
@@ -654,13 +658,11 @@ sing_stmt_element: sing_stmt_clause
 				 | star ';'											 // statemental intention				 
 				 | 					RESTRICTED_STAR sing_stmt_clause { $$ = vn->OnStar($2); }
 
-sing_stmt_clause	: sing_stmt_conj
-				| sing_stmt_clause DISJUNCTION_OP sing_stmt_conj		{ $$ = vn->OnDisjunction($1, $3); }
+sing_stmt_clause	: sing_stmt
+				| sing_stmt_clause DISJUNCTION_OP sing_stmt		{ $$ = vn->OnDisjunction($1, $3); }
 
-sing_stmt_conj 	: sing_stmt       
-				| sing_stmt_conj CONJUNCTION_OP sing_stmt   			{ $$ = vn->OnConjunction($1, $3); }
-				| sing_stmt_conj CONJUNCTION_OP compound   			{ $$ = vn->OnConjunction($1, $3); }
-		
+// sing_stmt_conj vanishes completely under FPC because its under sing_stmt -> statement_nc -> statement_conj
+
 // Disambiguating "wildcard:" when not in a record or compound scope: if on own, assume label; if preceding decl, assume access
 sing_stmt    	: statement_nc		
 				| ANY_NODE_IN_OTHER ':'             	{ $$ = vn->OnLabel(nullptr, @1); }   // treat as label because an access spec on its own doesn't produce a node
@@ -683,11 +685,8 @@ statement_element: statement_clause
 				| star ';'										
 				| 				 RESTRICTED_STAR statement_clause { $$ = vn->OnStar($2); }
 
-statement_clause: statement_conj
-				| statement_clause DISJUNCTION_OP statement_conj	{ $$ = vn->OnDisjunction($1, $3); }
-
-statement_conj	: statement       
-				| statement_conj CONJUNCTION_OP statement  		{ $$ = vn->OnConjunction($1, $3); }
+statement_clause: statement
+				| statement_clause DISJUNCTION_OP statement	{ $$ = vn->OnDisjunction($1, $3); }
 
 statement		: statement_nc
 				| compound
@@ -695,7 +694,12 @@ statement		: statement_nc
 statement_nc	: statement_nca												
 				| arrival ':'											
 				| declaration		
-				| stmt_prefix	
+				| statement_conj	
+				
+statement_conj	: stmt_prefix       
+				| statement_conj CONJUNCTION_OP stmt_prefix  		{ $$ = vn->OnConjunction($1, $3); }
+				| statement_conj CONJUNCTION_OP compound_prefix  		{ $$ = vn->OnConjunction($1, $3); }
+				// TODO add a way into compound?
 				
 stmt_prefix		: stmt_parens
 				| 						     GREEN_GRASS_OP stmt_prefix	{ $$ = vn->OnGrass($2); }
@@ -764,11 +768,11 @@ expr_no_comma_op 	: expression_clause
 expression_clause	: expression_conj
 					| expression_clause DISJUNCTION_OP expression_conj		{ $$ = vn->OnDisjunction($1, $3); }
 
-expression_conj 	: expression       
-					| expression_conj CONJUNCTION_OP expression   			{ $$ = vn->OnConjunction($1, $3); }
-						
-expression			: expr_assignment
-                                   					
+expression			: expression_conj
+
+expression_conj 	: expr_assignment       
+					| expression_conj CONJUNCTION_OP expr_assignment   			{ $$ = vn->OnConjunction($1, $3); }					
+                                  					
 // expr_assignment and expr_conditional per https://alx71hub.github.io/hcb/#assignment-expression. They look like 2 different
 // precedences but are really just one because both use expr_logical_or when operator is present.
 expr_assignment 	: expr_conditional 

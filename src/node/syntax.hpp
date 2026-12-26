@@ -36,8 +36,6 @@ public:
 		VN_DESIGNATE_RHS, // Designating using ⪮
 		VN_DISJUNCTION,
 		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
-		VN_CONJUNCTION,
-		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		TOP_VN,
 						
 		// ----- Complete self-sufficient statements and declarations. There is a precedence
@@ -64,13 +62,16 @@ public:
 		BOOT_TYPE = 50,
 		
 		// ----- Expressions. There is a precedence scheme, booted using ()
-		BOTTOM_EXPR = 60, // Lowest expression precedence: (), {}, [] etc from the inside		
+		BOTTOM_EXPR, // Lowest expression precedence: (), {}, [] etc from the inside		
 		
 		COMMA_OP, // Must be lowest binop, so we can bypass it when we want comma as separator
 		COMMA_SEP, // Use this for comma-separated lists to force parens for COMMA_OP, including VN
 		COLON_SEP, // Use for map arguments
 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
+
+		VN_CONJUNCTION,
+		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 
 		ASSIGN = 70, //C++: assign ops and statement-like keywords eg throw
 		COND_EXPR, // ?: is separate from assign per https://alx71hub.github.io/hcb/#conditional-expression
