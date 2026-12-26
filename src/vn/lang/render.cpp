@@ -212,7 +212,19 @@ Render::NodeRenderLambda Render::GetNRLNoDesignation( TreePtr<Node> node,
 													  Syntax::Production node_prod )
 {										  
  	NodeRenderLambda nrl;	
-	if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
+ 	if( !node )
+ 	{
+		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			if( auto arch = dynamic_pointer_cast<Qualifier>( policy.pointer_archetype ) )
+				return ((TreePtr<Node>)arch)->GetRender(this, surround_prod, policy); 
+			else if( dynamic_pointer_cast<Type>( policy.pointer_archetype ) )
+				return "⍑‽"s;		
+			else 
+				return "‽"s;
+		};
+	}
+	else if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
 	{
 		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
 		{
@@ -470,7 +482,9 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
     if( semicolon )
 		surround_prod = Syntax::Production::BARE_STMT_DECL;
 	
-	string s = AccomodateNULL( node, node_prod, surround_prod, policy );	    
+	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
+	
+	string s = Dispatch( nrl, node, node_prod, surround_prod, policy );	    
 	
 	if( ReadArgs::use.contains("c") )
 		s += explain;	    
@@ -482,27 +496,8 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
 }
 
 
-string Render::AccomodateNULL( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
-{   
-    if( node )
-		return Dispatch( node, node_prod, surround_prod, policy );	
-			
-	// TODO turn NULL into wildcard before sending to centralised stuff. This part should just be an ASSERTFAIL()
-	if( auto arch = dynamic_pointer_cast<Qualifier>( policy.pointer_archetype ) )
-		return Dispatch( (TreePtr<Node>)arch, node_prod, surround_prod, policy );
-	else if( dynamic_pointer_cast<Type>( policy.pointer_archetype ) )
-	{
-		static int i=0; 		
-		return SSPrintf("⍑‽", i++);		
-	}
-	else 
-		return "‽";
-}
-
-
-string Render::Dispatch( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::Dispatch( NodeRenderLambda nrl, TreePtr<Node> , Syntax::Production, Syntax::Production surround_prod, Syntax::Policy policy )
 {	
-	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
 	return nrl(surround_prod, policy);	
 }		
 
