@@ -341,6 +341,8 @@ string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Synta
 
 string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {
+	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
+	
 	string s;
 
 	if( ReadArgs::use.contains("c") )
@@ -353,7 +355,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 
 	// we only act inside an DIRECT_INIT production and never on already-matching production
 	if( surround_prod != Syntax::Production::DIRECT_INIT || node_prod == surround_prod )
-		return s + AccomodateBoot(node, node_prod, surround_prod, policy ); 
+		return s + AccomodateBoot(nrl, node, node_prod, surround_prod, policy ); 
 
 	// Deal with expression in initialiser production by prepending =
 	if( !node || !node->IsStatemental() ) // no = for COMPOUND
@@ -361,11 +363,11 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		if( ReadArgs::use.contains("c") )
 			s += SSPrintf("\n//%s Add init assignment, surround prod to ASSIGN\n",
 			               Tracer::GetPrefix().c_str());
-		return s + "= " + AccomodateBoot(node, node_prod, Syntax::Production::ASSIGN, policy );
+		return s + "= " + AccomodateBoot(nrl, node, node_prod, Syntax::Production::ASSIGN, policy );
 	}
 	else
 	{
-		string rendered_init = AccomodateBoot(node, node_prod, surround_prod, policy );
+		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy );
 		
 		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track. #967
 		if( rendered_init[0] == '(' )
@@ -377,12 +379,12 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 }
 
 
-string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {							 		
 	string s;
-		
+						
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
-		return s + AccomodateSemicolon( node, node_prod, surround_prod, policy );
+		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
         
     switch(node_prod)
     {
@@ -404,7 +406,7 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 					s += SSPrintf("\n//%s Booting statement, surround prod to BOOT\n", Tracer::GetPrefix().c_str());
 				
 				return s + "{\n " + 
-					   AccomodateSemicolon( node, node_prod, Syntax::Production::BOOT, policy ) +	
+					   AccomodateSemicolon( nrl, node, node_prod, Syntax::Production::BOOT, policy ) +	
 					   "}\n";         
 			}   
 			[[fallthrough]]; // ELSE FALL THOROUGH INTO PARENS CASE
@@ -424,7 +426,7 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 			// it only to the last of multiple elements in the production. So, instead we add it after the
 			// closing paren, if required.
             s += "( " +
-				   AccomodateSemicolon( node, node_prod, Syntax::Production::BOOT, policy ) +
+				   AccomodateSemicolon( nrl, node, node_prod, Syntax::Production::BOOT, policy ) +
 				   " )";            				  
 
 			if( Syntax::IsRequireSemicolon(surround_prod) )
@@ -437,12 +439,12 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 			return s;
         
         default:        
-			return s + AccomodateSemicolon( node, node_prod, surround_prod, policy );         
+			return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );         
     }
 }
 
 							
-string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {
 	string explain;
 
@@ -481,9 +483,7 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
 	
     if( semicolon )
 		surround_prod = Syntax::Production::BARE_STMT_DECL;
-	
-	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
-	
+		
 	string s = Dispatch( nrl, node, node_prod, surround_prod, policy );	    
 	
 	if( ReadArgs::use.contains("c") )
