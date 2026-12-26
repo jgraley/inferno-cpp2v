@@ -7,6 +7,8 @@
 #include "tree/misc.hpp"
 #include "indenter.hpp"
 
+#include <functional>
+
 namespace CPPTree
 {
 	class Permission;
@@ -27,6 +29,8 @@ class Render : public RendererInterface
 public:	
     Render( string output_x_path_ = string() );
     Render( Syntax::Policy default_policy_, string output_x_path_ = string() );
+    
+    typedef function<string(Syntax::Production surround_prod, Syntax::Policy policy)> NodeRenderLambda;
 	
 	bool IsStatemental(TreePtr<Node> node) const;
     
@@ -40,6 +44,8 @@ public:
 	string DoRenderPreserve( TreePtr<Node> node, 
 							 Syntax::Production surround_prod, 
 							 Syntax::Policy policy ) final;
+	NodeRenderLambda GetNRLNoDesignation( TreePtr<Node> node, 
+										  Syntax::Production node_prod );							 
     string RenderNoDesignation( TreePtr<Node> node, 
 								Syntax::Production surround_prod, 
 								Syntax::Policy policy );

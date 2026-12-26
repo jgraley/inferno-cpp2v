@@ -208,6 +208,40 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
 }
 
 
+Render::NodeRenderLambda Render::GetNRLNoDesignation( TreePtr<Node> node, 
+													  Syntax::Production node_prod )
+{										  
+ 	NodeRenderLambda nrl;	
+	if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
+	{
+		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			return RenderLongFormExplicit(node, surround_prod, policy);
+		};
+	}
+	else if( const Agent *agent = Agent::TryAsAgentConst(node) )
+	{
+		nrl = [this, agent](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			return agent->GetAgentRender( this, surround_prod, policy );
+		};
+	}
+	else
+	{
+		nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			string s = node->GetRender(this, surround_prod, policy); 
+	
+			// Don't put empty renders in itemisations. Try a short-form explicit instead. See #906
+			if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS)
+				s = RenderShortFormExplicit( node.get(), policy );	
+			return s;
+		};
+	}	
+	return nrl;
+}
+
+
 string Render::RenderNoDesignation( TreePtr<Node> node, 
 									Syntax::Production surround_prod, 
 									Syntax::Policy policy )
@@ -215,6 +249,7 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 	try
 	{
 	    Syntax::Production node_prod = GetNodeProduction(node, policy);
+	    
 		return AccomodateInit(node, node_prod, surround_prod, policy);
 	}
 	catch( Syntax::Refusal &ex ) 
@@ -467,17 +502,8 @@ string Render::AccomodateNULL( TreePtr<Node> node, Syntax::Production node_prod,
 
 string Render::Dispatch( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {	
-	if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
-		return RenderLongFormExplicit(node, surround_prod, policy);	
-	else if( const Agent *agent = Agent::TryAsAgentConst(node) )
-		return agent->GetAgentRender( this, surround_prod, policy );
-	string s = node->GetRender(this, surround_prod, policy); 
-	
-	// Don't put empty renders in itemisations. Try a short-form explicit instead. See #906
-	if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS)
-		s = RenderShortFormExplicit( node.get(), policy );	
-	
-	return s;
+	NodeRenderLambda nrl = GetNRLNoDesignation(node, node_prod);
+	return nrl(surround_prod, policy);	
 }		
 
 
