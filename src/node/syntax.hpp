@@ -66,12 +66,12 @@ public:
 
 		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
 
-		RESTRICTED_STAR, // Restricted star is prefix style, but has prec similar to the separators. 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
 		VN_SEP_SCRIPTY_SEMICOLON = 60, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
 		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
+		RESTRICTED_STAR, // Restricted star is prefix style, but has lower prec due limited use cases
 		VN_DISJUNCTION,
 		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		VN_CONJUNCTION,

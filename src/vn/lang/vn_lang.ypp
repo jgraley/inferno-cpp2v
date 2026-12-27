@@ -336,28 +336,28 @@ unified_element	: sing_stmt_element
 							
 // Nonstatemental	
 unified_star	: star
-				| '(' RESTRICTED_STAR expression ')' 			{ $$ = vn->OnStar($3); }
-				| '(' RESTRICTED_STAR type_entry ')' 			{ $$ = vn->OnStar($3); }
-				| '(' RESTRICTED_STAR qualifier_node ')' 		{ $$ = vn->OnStar($3); }
-				| '(' RESTRICTED_STAR PREPROCESSOR_ID_SIGN ')' 	{ $$ = vn->OnStar($3); } // TDO add UNCATEGORISED_SIGN?
+				| RESTRICTED_STAR expression_clause 			{ $$ = vn->OnStar($2); }
+				| RESTRICTED_STAR type_entry 			{ $$ = vn->OnStar($2); }
+				| RESTRICTED_STAR qualifier_node 		{ $$ = vn->OnStar($2); }
+				| RESTRICTED_STAR PREPROCESSOR_ID_SIGN 	{ $$ = vn->OnStar($2); } // TODO add UNCATEGORISED_SIGN?
 				
 // Statemental
-unified_star_st	: '(' RESTRICTED_STAR sing_stmt ')' 			{ $$ = vn->OnStar($3); }
-				| '(' RESTRICTED_STAR compound ')' 			{ $$ = vn->OnStar($3); }
+unified_star_st	: RESTRICTED_STAR statement_clause 			{ $$ = vn->OnStar($2); }
+				| RESTRICTED_STAR compound_clause 			{ $$ = vn->OnStar($2); }
 				
 unified			: sing_stmt
 				| compound
 				| expression
 				| type_entry
 				| qualifier_node		
-				| PREPROCESSOR_ID_SIGN	 // TDO add UNCATEGORISED_SIGN?
+				| PREPROCESSOR_ID_SIGN	 // TODO add UNCATEGORISED_SIGN?
 				
 unified_clause	: statement_clause
 				| compound_clause
 				| expression_clause
 				| type_entry // is really type_prefix but could we have type_clause here?
 				| qualifier_node		
-				| PREPROCESSOR_ID_SIGN	 // TDO add UNCATEGORISED_SIGN?
+				| PREPROCESSOR_ID_SIGN	 // TODO add UNCATEGORISED_SIGN?
 				
 unified_prefix	: expr_prefix
 				| stmt_prefix
