@@ -62,11 +62,14 @@ public:
 		COMMA_OP, // Must be lowest binop, so we can bypass it when we want comma as separator
 		COMMA_SEP, // Use this for comma-separated lists to force parens for COMMA_OP, including VN
 		COLON_SEP, // Use for map arguments
+		COLON_SEP_BOOSTED, // Use for map arguments
 
-		STAR_PREFIX, // Restricted star is prefix style, but has prec similar to the separators. TODO: maybe too low, getting boot when used as statement in compound
+		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
+
+		STAR_PREFIX, // Restricted star is prefix style, but has prec similar to the separators. TODO: maybe too high, move above COLON_SEP?
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
-		VN_SEP_SCRIPTY_SEMICOLON, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
+		VN_SEP_SCRIPTY_SEMICOLON = 60, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
 		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
 		VN_DISJUNCTION,
@@ -90,7 +93,6 @@ public:
 		PREFIX, // C++ and VN: all prefix 
 		POSTFIX, // C++: all postfix including sub clauses
 		SPACE_SEP_TYPE, // 85 eg unsigned long. Interestingly, the spaces take precedence
-		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
 		PRIMARY_EXPR, // one-token literal eg 12, 12.34, "foo"
 		PRIMARY_TYPE, // one-token type eg void, bool
 		COMPOUND, // excluded from added ;
