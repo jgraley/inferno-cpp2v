@@ -138,7 +138,7 @@ Agent::ReplacePatchPtr StarAgent::GenReplaceLayoutImpl( const ReplaceKit &kit,
 Syntax::Production StarAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
 	if( restriction )
-		return Syntax::Production::STAR_PREFIX; 
+		return Syntax::Production::RESTRICTED_STAR; 
 	else
 		return Syntax::Production::PRIMARY_EXPR; 
 }

@@ -61,12 +61,12 @@ public:
 		
 		COMMA_OP, // Must be lowest binop, so we can bypass it when we want comma as separator
 		COMMA_SEP, // Use this for comma-separated lists to force parens for COMMA_OP, including VN
-		COLON_SEP, // Use for map arguments
+		COLON_SEP, // Use for map arguments TODO may be too low, move below RESTRICTED_STAR?
 		COLON_SEP_BOOSTED, // Use for map arguments
 
 		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
 
-		STAR_PREFIX, // Restricted star is prefix style, but has prec similar to the separators. TODO: maybe too high, move above COLON_SEP?
+		RESTRICTED_STAR, // Restricted star is prefix style, but has prec similar to the separators. 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
 		VN_SEP_SCRIPTY_SEMICOLON = 60, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.

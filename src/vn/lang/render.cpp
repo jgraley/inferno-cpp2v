@@ -18,8 +18,6 @@
 #include "indenter.hpp"
 #include "tree/node_names.hpp"
 
-//#define NEW_SEMICOLON_IN_BOOT
-
 using namespace CPPTree; // TODO should not need
 using namespace VN;
 
@@ -326,8 +324,7 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 	string s;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
 		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
-    Syntax::Production new_surround_prod = surround_prod;
-    
+   
     switch(node_prod)
     {
         case Syntax::Production::BOOT...Syntax::Production::TOP_STMT_DECL: // Statement productions at different precedences
@@ -364,31 +361,17 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 				s += SSPrintf("\n//%s Booting expression, surround prod to BOOT\n",
 							  Tracer::GetPrefix().c_str());
 				
-			new_surround_prod = Syntax::Production::BOOT;
-			
-#ifdef NEW_SEMICOLON_IN_BOOT
-			if( Syntax::IsRequireSemicolon(surround_prod) )
-				new_surround_prod = Syntax::Production::BOOT_SEMICOLON;
-#endif				
+			surround_prod = Syntax::IsRequireSemicolon(surround_prod) ?
+			                Syntax::Production::BOOT_SEMICOLON :
+							Syntax::Production::BOOT;
+		
 			// Booting never asks for BOOT_SEMICOLON because AccomodateSemicolon() will mess up and apply
 			// it only to the last of multiple elements in the production. So, instead we add it after the
 			// closing paren, if required.
             s += "( ";
-			s += AccomodateSemicolon( nrl, node, node_prod, new_surround_prod, policy );
+			s += AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
 			s += " )";          
 
-#ifndef NEW_SEMICOLON_IN_BOOT
-			// TODO anything that can't be statementalised by a semicolon INSIDE the parens should
-			// sort things out in its own rendering function. I _think_ xjunction are correct and
-			// embeeded engine is wrong. Eventually drop this and let AccomodateSemicolon()
-			// add the semicolons, which would naturally go on the inside.
-			if( Syntax::IsRequireSemicolon(surround_prod) )
-			{
-				// Adding ; inside the parens would only affect the last of multiple elements.
-				if( !node || !node->IsStatemental() )
-					s += ";";
-			}				
-#endif
 			return s;
         
         default:        
