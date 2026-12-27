@@ -665,10 +665,10 @@ sing_stmt    	: statement_nc
 // Statement is taken to include expressions and declarations. But an expression
 // here would need a terminating semicolon.
 
-statement_boot	: statement_clause 
+statement_boot	: statement 
 				| statement_commands								{ $$ = vn->OnEmbeddedCommands($1); }
 
-statement_commands	: statement_clause commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
+statement_commands	: statement commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 
 statements		: statement_element											            { $$ = {$1}; } 
 				| statement_element statements											{ $$ = $2; $$.push_front($1); }
