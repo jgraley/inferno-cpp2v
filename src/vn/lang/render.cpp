@@ -432,6 +432,8 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 			if( surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON && 
 			    (node_prod == Syntax::Production::PREFIX || node_prod == Syntax::Production::DESIGNATION_USAGE) )
 			{
+				// The idea is that the producityon with a semicolon now has a lower precedence than the xjunction/engine operator and needs parens.
+				// Node precedence would drop to about STMT_DECL (23)
 				parens = true; // TODO try to get back to more natural logic
 				explain += SSPrintf(" and parens (TODO)");
 			}
