@@ -30,10 +30,7 @@ public:
 		BOTTOM_VN,
 		BOOT,
 		BOOT_SEMICOLON, // Note: a surrounding can get ";" added.
-		VN_SEP_SCRIPTY_SEMICOLON, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
-		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_SEP_ITEMS, // Separated by ⨟	 (in StandardAgent renders, which always have ())		
-		VN_DESIGNATE_RHS, // Designating using ⪮
 		TOP_VN,
 						
 		// ----- Complete self-sufficient statements and declarations. There is a precedence
@@ -66,8 +63,12 @@ public:
 		COMMA_SEP, // Use this for comma-separated lists to force parens for COMMA_OP, including VN
 		COLON_SEP, // Use for map arguments
 
+		STAR_PREFIX, // Restricted star is prefix style, but has prec similar to the separators. TODO: maybe too low, getting boot when used as statement in compound
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
+		VN_SEP_SCRIPTY_SEMICOLON, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
+		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
+		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
 		VN_DISJUNCTION,
 		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		VN_CONJUNCTION,

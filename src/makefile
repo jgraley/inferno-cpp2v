@@ -68,7 +68,7 @@ $(COMMON_MODULES:%=build/%.o) : build/%.o : %.cpp $(DEPS)
 	@mkdir -p $(dir $@)
 	$(ICC) $< -c $(SRC_OPTIONS) -o $@ 
 
-$(NODE_MODULES:%=build/%.o) : build/%.o : %.cpp $(DEPS)
+$(NODE_MODULES:%=build/%.o) : build/%.o : %.cpp $(DEPS) build/src/lang.a
 	@mkdir -p $(dir $@)
 	$(ICC) $< -c $(SRC_OPTIONS) -o $@ 
 

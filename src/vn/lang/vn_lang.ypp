@@ -207,8 +207,8 @@ stmt_high
 %type <TreePtr<Node>> 				argumentation
 %type <TreePtr<Node>> 				type_entry type_specified type_primary type_postfix type_prefix type_vn_prim 
 %type <TreePtr<Node>> 				type_clause type_conjunction type_boot 
-%type <TreePtr<Node>> 				unified_element unified_prefix unified 
-%type <TreePtr<Node>> 				arrival star
+%type <TreePtr<Node>> 				unified_element unified_prefix unified_clause unified 
+%type <TreePtr<Node>> 				arrival star unified_star unified_star_st
 %type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				assign_init
@@ -235,8 +235,8 @@ stmt_high
 %type <list<TreePtr<Node>>>			pordiation pordis
 %type <wstring> 					new_vn_name
 %type <list<shared_ptr<VN::Command>>>	commands sep_commands  
-%type <list<shared_ptr<VN::Command>>>	sing_stmt_commands expression_commands compound_commands statement_commands
-%type <shared_ptr<VN::Command>>		script_command 
+%type <list<shared_ptr<VN::Command>>>	expression_commands statement_commands compound_commands //sing_stmt_commands
+%type <shared_ptr<VN::Command>>		script_command expr_script_command stmt_script_command comp_script_command 
 %type <VN::Limit>					stuff_depth depth_stuff_scope
 %type <VN::Itemisation>				itemisation items_bare items_sep
 %type <VN::Item>					item
@@ -252,7 +252,7 @@ stmt_high
 %type <list<TreePtr<Node>>>			bases memb_inits
 %type <Syntax::NodeAndLoc> 			qualifier qualifier_nw
 %type <list<Syntax::NodeAndLoc>>		qualifiers 
-%type <multiset<string>>			type_specifier_seq
+%type <multiset<string>>			type_specifier_seq 
 
 // Solve the dangling-else amiguity by giving the "else" token a higher priority than the "if" token
 // In the rule, we must set the no-else rule to the "if" priority using %prec. Then, the TOKEN
@@ -291,15 +291,16 @@ sep_commands 	: sep_commands script_command				{ $$ = $1; $$.push_back($2); }
 				| DESIGNATE_COMMAND designation_command					{ recogniser->AddGnomon($2); }
 			
 // Add more commands here
-script_command	: ENGINE_COMMAND unified		   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+script_command	: ENGINE_COMMAND unified_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 				| ATTRIBUTE_COMMAND		  					{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 // or here
-designation_command	: new_vn_name sing_stmt_element	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
-					| new_vn_name compound_element	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
-					| new_vn_name expression_element	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
+designation_command	: new_vn_name statement_clause	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
+					| new_vn_name unified_star_st	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
+					| new_vn_name compound_clause	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
+					| new_vn_name expression_clause		{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
 					| new_vn_name label_id_primary		{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| new_vn_name star					{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
+					| new_vn_name unified_star			{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
 					| new_vn_name type_entry			{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_TYPE); }
 					| new_vn_name qualifier_node		{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_QUAL); }
 					| new_vn_name ACC_NODE_KEYWORD	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_ACCESS); }
@@ -332,11 +333,29 @@ unified_element	: sing_stmt_element
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	
 				| UNCATEGORISED_SIGN
-
+							
+// Nonstatemental	
+unified_star	: star
+				| '(' RESTRICTED_STAR expression ')' 			{ $$ = vn->OnStar($3); }
+				| '(' RESTRICTED_STAR type_entry ')' 			{ $$ = vn->OnStar($3); }
+				| '(' RESTRICTED_STAR qualifier_node ')' 		{ $$ = vn->OnStar($3); }
+				| '(' RESTRICTED_STAR PREPROCESSOR_ID_SIGN ')' 	{ $$ = vn->OnStar($3); } // TDO add UNCATEGORISED_SIGN?
+				
+// Statemental
+unified_star_st	: '(' RESTRICTED_STAR sing_stmt ')' 			{ $$ = vn->OnStar($3); }
+				| '(' RESTRICTED_STAR compound ')' 			{ $$ = vn->OnStar($3); }
+				
 unified			: sing_stmt
 				| compound
 				| expression
 				| type_entry
+				| qualifier_node		
+				| PREPROCESSOR_ID_SIGN	 // TDO add UNCATEGORISED_SIGN?
+				
+unified_clause	: statement_clause
+				| compound_clause
+				| expression_clause
+				| type_entry // is really type_prefix but could we have type_clause here?
 				| qualifier_node		
 				| PREPROCESSOR_ID_SIGN	 // TDO add UNCATEGORISED_SIGN?
 				
@@ -351,10 +370,7 @@ unified_prefix	: expr_prefix
 // on the right. So, following C grammar, we introduce a column that sticks strictly to compounds
 // with their '{' ... '}'
 
-compound_boot	: compound_clause
-				| compound_commands											{ $$ = vn->OnEmbeddedCommands($1); }
-
-compound_commands : compound_clause commands								{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
+compound_boot	: compound
 
 compound_element : compound
 
@@ -366,7 +382,14 @@ compound_entry	: compound
 
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).
-compound	: compound_clause
+compound			: compound_commands										{ $$ = vn->OnEmbeddedCommands($1); }
+				
+compound_commands	: compound_clause 								{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); }
+					| compound_commands comp_script_command			{ $$=$1; $$.push_back($2); } 
+
+comp_script_command	: ENGINE_COMMAND compound_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ENGINE_COMMAND statement_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ATTRIBUTE_COMMAND		  						{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 compound_clause : compound_conj
 				| compound_clause DISJUNCTION_OP compound_conj   				{ $$ = vn->OnDisjunction($1, $3); }
@@ -374,9 +397,6 @@ compound_clause : compound_conj
 compound_conj : compound_prefix       
 			  | compound_conj CONJUNCTION_OP compound_prefix   					{ $$ = vn->OnConjunction($1, $3); }
 			  | compound_conj CONJUNCTION_OP stmt_prefix   					{ $$ = vn->OnConjunction($1, $3); }
-//			  | compound_conj CONJUNCTION_OP compound_restrict  			{ $$ = vn->OnConjunction($1, $3); } // from old precedence
-
-
 
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
@@ -643,9 +663,6 @@ prototype_enumerator 	: declaring_asset_id 								{ $$ = vn->OnEnumerator(@1)->
 // Syntax for statements in a production that only accomodates exactly one statement node.
 // No compounds in sign statements because they have to be a separate column for when used as initialsier without =
 sing_stmt_boot	: sing_stmt 
-				| sing_stmt_commands								{ $$ = vn->OnEmbeddedCommands($1); }
-
-sing_stmt_commands	: sing_stmt commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 
 // Not a contradiction in terms. This is for syntactiacally singular but dislocated productions.
 sing_stmt_element: sing_stmt
@@ -663,9 +680,6 @@ sing_stmt    	: statement_nc
 // here would need a terminating semicolon.
 
 statement_boot	: statement 
-				| statement_commands								{ $$ = vn->OnEmbeddedCommands($1); }
-
-statement_commands	: statement commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 
 statements		: statement_element											            { $$ = {$1}; } 
 				| statement_element statements											{ $$ = $2; $$.push_front($1); }
@@ -675,13 +689,20 @@ statement_element: statement
 				| 				 RESTRICTED_STAR statement { $$ = vn->OnStar($2); }
 
 statement		: statement_nc
-				| compound
+				| compound // TODO move down?
 
 statement_nc	: statement_nca												
 				| arrival ':'											
 				| declaration		
-				| statement_clause	
+				| statement_commands								{ $$ = vn->OnEmbeddedCommands($1); }
 				
+statement_commands	: statement_clause 								{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); }
+					| statement_commands stmt_script_command		{ $$ = $1; $$.push_back($2); } 
+
+stmt_script_command	: ENGINE_COMMAND statement_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ENGINE_COMMAND compound_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ATTRIBUTE_COMMAND		  					{ $$ = make_shared<VN::AttributeCommand>(@$); }
+
 statement_clause: statement_conj
 				| statement_clause DISJUNCTION_OP statement_conj	{ $$ = vn->OnDisjunction($1, $3); }
 
@@ -745,9 +766,6 @@ expression_element: expression_clause // Not sure expressionals want an _element
 				 | 					RESTRICTED_STAR expression_clause { $$ = vn->OnStar($2); }
 
 expression_boot	: expr_comma_op 
-				| expression_commands								{ $$ = vn->OnEmbeddedCommands($1); }
-
-expression_commands: expr_comma_op commands			{ $$ = $2; $$.push_front( make_shared<VN::PatternCommand>($1, @1) ); } 
 		
 // Note: comma operator has lower precedence than the VN operators	
 expr_comma_op       : expr_no_comma_op
@@ -755,7 +773,13 @@ expr_comma_op       : expr_no_comma_op
                     
 expr_no_comma_op 	: expression
 				
-expression			: expression_clause
+expression			: expression_commands								{ $$ = vn->OnEmbeddedCommands($1); }
+
+expression_commands : expression_clause 							{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); } 
+					| expression_commands expr_script_command		{ $$ = $1; $$.push_back($2); } 
+
+expr_script_command	: ENGINE_COMMAND expression_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ATTRIBUTE_COMMAND		  						{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 expression_clause	: expression_conj
 					| expression_clause DISJUNCTION_OP expression_conj		{ $$ = vn->OnDisjunction($1, $3); }
