@@ -392,14 +392,14 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 	bool newline = false;
 	bool parens = false;
 	 		    
-	// Reason 1: something not statemental in a statemental surrounding
+	// Reason 1: something not statemental, at higher prec then the semicolon itself, and in a statemental surrounding.
+	// Note: VN infixes cannot not receive a semicolon here because their prec is lower than semicolon prec. Instead 
+	// they will delegate though their children recursively until prec is low enough (in statemental surroundings).
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
 		if( !(node && node->IsStatemental()) &&
-			node_prod != Syntax::Production::VN_CONJUNCTION && 
-			node_prod != Syntax::Production::VN_DISJUNCTION && 
-			node_prod != Syntax::Production::VN_SEP_SCRIPTY ) 
+			Syntax::GetPrecedence(node_prod) > Syntax::GetPrecedence(Syntax::Production::SEMICOLON_PREC) ) 
 		{
 			explain += SSPrintf("%s Adding semicolon, reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 			semicolon = true;		
