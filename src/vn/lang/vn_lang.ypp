@@ -374,11 +374,10 @@ compound_boot	: compound
 
 compound_element : compound
 
-compound_restrict : stuff ';' // stuff is expressional, so statementalise using ;
-
 compound_entry	: compound
-				| NEGATION_OP NEGATION_OP '(' compound_boot ')'  			{ $$ = $4; } // #967
 				| compound_restrict
+
+compound_restrict : stuff ';' // stuff is expressional, so statementalise using ;
 
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).

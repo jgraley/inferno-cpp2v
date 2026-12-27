@@ -313,24 +313,17 @@ string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 	}
 	else
 	{
-		bool didit;
-		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy, &didit );
-		
-		// If it's a statemental initialsier and got booted put this on to fix the booting. See #967
-		if( didit )
-			rendered_init = "¬¬" + rendered_init;
-			
+		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy );
+	
 		// more readable with newline before initialiser when initialiser is compound
 		return s + "\n" + rendered_init;
 	}
 }
 
 
-string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit )
+string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {							 		
 	string s;
-	if( didit )
-		*didit = false;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
 		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
     Syntax::Production new_surround_prod = surround_prod;
@@ -396,9 +389,6 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 					s += ";";
 			}				
 #endif
-			if( didit )
-				*didit = true;
-			
 			return s;
         
         default:        
