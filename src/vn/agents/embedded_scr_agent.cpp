@@ -90,7 +90,9 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	if( search_pattern!=replace_pattern || is_search )	
 		return "😦"; // Should have done pattern transformations to get rid of this
 
-	Syntax::Production elt_prod = IsStatemental() ? 
+	FTRACE(GetAutolocatedChildren())("IsS()=%d sp=%d => IRS()=%d\n", IsStatemental(), (int)surround_prod, Syntax::IsRequireSemicolon(surround_prod));
+
+	Syntax::Production elt_prod = (IsStatemental() || Syntax::IsRequireSemicolon(surround_prod)) ? 
 	                              Syntax::Production::VN_SEP_SCRIPTY_SEMICOLON : 
 	                              Syntax::Production::VN_SEP_SCRIPTY;
 

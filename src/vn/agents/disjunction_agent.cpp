@@ -89,7 +89,7 @@ string DisjunctionAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 {
 	(void)surround_prod;
 
-	Syntax::Production elt_prod = IsStatemental() ?// Removed  || Syntax::IsRequireSemicolon(surround_prod) due to prec change #967
+	Syntax::Production elt_prod = (IsStatemental() || Syntax::IsRequireSemicolon(surround_prod)) ?
 	                              Syntax::Production::VN_DISJUNCTION_SEMICOLON : 
 	                              Syntax::Production::VN_DISJUNCTION;
 

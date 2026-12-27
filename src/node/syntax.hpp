@@ -77,6 +77,8 @@ public:
 		VN_CONJUNCTION,
 		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 
+		SEMICOLON_VIRTUAL_PREC, // Precedence of semicolon when applied to an expr; lower with statements. For info, not actually used anywhere.
+
 		ASSIGN = 70, //C++: assign ops and statement-like keywords eg throw
 		COND_EXPR, // ?: is separate from assign per https://alx71hub.github.io/hcb/#conditional-expression
 		LOGIC_OR,

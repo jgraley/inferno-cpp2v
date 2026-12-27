@@ -209,7 +209,7 @@ stmt_high
 %type <TreePtr<Node>> 				type_clause type_conjunction type_boot 
 %type <TreePtr<Node>> 				unified_element unified_prefix unified_clause unified 
 %type <TreePtr<Node>> 				arrival star unified_star unified_star_st
-%type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix statement_nc statement bare_statement statement_nca control_stmt_sign       
+%type <TreePtr<Node>> 				stmt_primary stmt_parens stmt_prefix stmt_infix statement_nc statement bare_statement statement_nca control_stmt_sign       
 %type <TreePtr<Node>> 				declaration declaration_na
 %type <TreePtr<Node>> 				assign_init
 %type <TreePtr<Node>> 				prototype_param prototype_np prototype_gen prototype_ctor
@@ -395,7 +395,7 @@ compound_clause : compound_conj
 
 compound_conj : compound_prefix       
 			  | compound_conj CONJUNCTION_OP compound_prefix   					{ $$ = vn->OnConjunction($1, $3); }
-			  | compound_conj CONJUNCTION_OP stmt_prefix   					{ $$ = vn->OnConjunction($1, $3); }
+			  | compound_conj CONJUNCTION_OP stmt_infix   					{ $$ = vn->OnConjunction($1, $3); }
 
 // Disallow parens at top level due to conflicts with the prototype/member inits
 compound_prefix : compound_primary 
@@ -705,13 +705,16 @@ stmt_script_command	: ENGINE_COMMAND statement_clause	   		 	{ $$ = make_shared<
 statement_clause: statement_conj
 				| statement_clause DISJUNCTION_OP statement_conj	{ $$ = vn->OnDisjunction($1, $3); }
 
-statement_conj	: stmt_prefix       
-				| statement_conj CONJUNCTION_OP stmt_prefix  		{ $$ = vn->OnConjunction($1, $3); }
+statement_conj	: stmt_infix       
+				| statement_conj CONJUNCTION_OP stmt_infix  		{ $$ = vn->OnConjunction($1, $3); }
 				| statement_conj CONJUNCTION_OP compound_prefix  		{ $$ = vn->OnConjunction($1, $3); }
 				// TODO add a way into compound?
 				
+stmt_infix		: stmt_prefix
+				| expr_assignment ';'		
+				
 stmt_prefix		: stmt_parens
-				| 						     GREEN_GRASS_OP stmt_prefix	{ $$ = vn->OnGrass($2); }
+				|  						     GREEN_GRASS_OP stmt_prefix	{ $$ = vn->OnGrass($2); }
 				| 						      POINTER_IS_OP stmt_prefix	{ $$ = vn->OnPointerIs($2); }
 				| 					         	NEGATION_OP	stmt_prefix	{ $$ = vn->OnNegation($2); }
 // No stuff syntax here per rule #964
@@ -745,8 +748,7 @@ statement_nca	: bare_statement ';'
 				| control_stmt_sign '(' semicolon_args ')' statement
 				  ELSE_KEYWORD statement								{ $$ = $1->OnArgsList($3, @3)->OnBody($5, @5)->OnElseBody($7, @6); }
 
-bare_statement	: expression 	
-				| SIMPLE_STMT_SIGN										
+bare_statement	: SIMPLE_STMT_SIGN										
 				| SIMPLE_STMT_SIGN expression							{ $$ = $1->OnArgsList({$2}, @2); }
 				| DO_KEYWORD statement_boot WHILE_KEYWORD '(' expression_boot ')'	{ $$ = $1->OnBody($2, @2)->OnArgsList({$5}, @5); } 
 				| NOP													{ $$ = vn->OnNop(@1); }

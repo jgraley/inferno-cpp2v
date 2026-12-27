@@ -396,20 +396,13 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
-		// Dropped node_prod != Syntax::Production::VN_CONJUNCTION && 		 
-		// node_prod != Syntax::Production::VN_DISJUNCTION #967
-		if( !(node && node->IsStatemental()) ) 
+		if( !(node && node->IsStatemental()) &&
+			node_prod != Syntax::Production::VN_CONJUNCTION && 
+			node_prod != Syntax::Production::VN_DISJUNCTION && 
+			node_prod != Syntax::Production::VN_SEP_SCRIPTY ) 
 		{
 			explain += SSPrintf("%s Adding semicolon, reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 			semicolon = true;		
-			if( (surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON || surround_prod == Syntax::Production::VN_DISJUNCTION_SEMICOLON || surround_prod == Syntax::Production::VN_SEP_SCRIPTY_SEMICOLON) && 
-			    (node_prod == Syntax::Production::PREFIX || node_prod == Syntax::Production::PRIMARY_EXPR || node_prod == Syntax::Production::DESIGNATION_USAGE) )
-			{
-				// The idea is that the producityon with a semicolon now has a lower precedence than the xjunction/engine operator and needs parens.
-				// Node precedence would drop to about STMT_DECL (23)
-				parens = true; // TODO try to get back to more natural logic
-				explain += SSPrintf(" and parens (TODO)");
-			}
 		}
 	}
         
