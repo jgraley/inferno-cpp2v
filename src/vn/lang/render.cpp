@@ -18,8 +18,6 @@
 #include "indenter.hpp"
 #include "tree/node_names.hpp"
 
-//#define NEW_SEMICOLON_IN_BOOT
-
 using namespace CPPTree; // TODO should not need
 using namespace VN;
 
@@ -313,28 +311,20 @@ string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 	}
 	else
 	{
-		bool didit;
-		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy, &didit );
-		
-		// If it's a statemental initialsier and got booted put this on to fix the booting. See #967
-		if( didit )
-			rendered_init = "¬¬" + rendered_init;
-			
+		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy );
+	
 		// more readable with newline before initialiser when initialiser is compound
 		return s + "\n" + rendered_init;
 	}
 }
 
 
-string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit )
+string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {							 		
 	string s;
-	if( didit )
-		*didit = false;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
 		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
-    Syntax::Production new_surround_prod = surround_prod;
-    
+   
     switch(node_prod)
     {
         case Syntax::Production::BOOT...Syntax::Production::TOP_STMT_DECL: // Statement productions at different precedences
@@ -371,34 +361,17 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 				s += SSPrintf("\n//%s Booting expression, surround prod to BOOT\n",
 							  Tracer::GetPrefix().c_str());
 				
-			new_surround_prod = Syntax::Production::BOOT;
-			
-#ifdef NEW_SEMICOLON_IN_BOOT
-			if( Syntax::IsRequireSemicolon(surround_prod) )
-				new_surround_prod = Syntax::Production::BOOT_SEMICOLON;
-#endif				
+			surround_prod = Syntax::IsRequireSemicolon(surround_prod) ?
+			                Syntax::Production::BOOT_SEMICOLON :
+							Syntax::Production::BOOT;
+		
 			// Booting never asks for BOOT_SEMICOLON because AccomodateSemicolon() will mess up and apply
 			// it only to the last of multiple elements in the production. So, instead we add it after the
 			// closing paren, if required.
             s += "( ";
-			s += AccomodateSemicolon( nrl, node, node_prod, new_surround_prod, policy );
+			s += AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
 			s += " )";          
 
-#ifndef NEW_SEMICOLON_IN_BOOT
-			// TODO anything that can't be statementalised by a semicolon INSIDE the parens should
-			// sort things out in its own rendering function. I _think_ xjunction are correct and
-			// embeeded engine is wrong. Eventually drop this and let AccomodateSemicolon()
-			// add the semicolons, which would naturally go on the inside.
-			if( Syntax::IsRequireSemicolon(surround_prod) )
-			{
-				// Adding ; inside the parens would only affect the last of multiple elements.
-				if( !node || !node->IsStatemental() )
-					s += ";";
-			}				
-#endif
-			if( didit )
-				*didit = true;
-			
 			return s;
         
         default:        
@@ -409,7 +382,7 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 							
 string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {
-	string explain;
+	string explain = "\n//";
 
     // Production surround_prod relates to the surrounding grammar production and can be 
     // used to change the render of a certain subtree. It represents all the ancestor nodes of
@@ -417,17 +390,26 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 		
 	bool semicolon = false;				
 	bool newline = false;
+	bool parens = false;
 	 		    
 	// Reason 1: something not statemental in a statemental surrounding
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
-		if( !(node && node->IsStatemental()) && 
-		    node_prod != Syntax::Production::VN_CONJUNCTION && // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
-		    node_prod != Syntax::Production::VN_DISJUNCTION)   // TODO add a virtual, eg IsAdaptive()
+		// Dropped node_prod != Syntax::Production::VN_CONJUNCTION && 		 
+		// node_prod != Syntax::Production::VN_DISJUNCTION #967
+		if( !(node && node->IsStatemental()) ) 
 		{
-			explain += SSPrintf("\n//%s Adding semicolon, reason 1, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+			explain += SSPrintf("%s Adding semicolon, reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 			semicolon = true;		
+			if( (surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON || surround_prod == Syntax::Production::VN_DISJUNCTION_SEMICOLON || surround_prod == Syntax::Production::VN_SEP_SCRIPTY_SEMICOLON) && 
+			    (node_prod == Syntax::Production::PREFIX || node_prod == Syntax::Production::PRIMARY_EXPR || node_prod == Syntax::Production::DESIGNATION_USAGE) )
+			{
+				// The idea is that the producityon with a semicolon now has a lower precedence than the xjunction/engine operator and needs parens.
+				// Node precedence would drop to about STMT_DECL (23)
+				parens = true; // TODO try to get back to more natural logic
+				explain += SSPrintf(" and parens (TODO)");
+			}
 		}
 	}
         
@@ -437,24 +419,27 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 		Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(Syntax::Production::TOP_STMT_DECL) &&
 		node_prod != Syntax::Production::COMPOUND )
 	{
-		explain += SSPrintf("\n//%s Adding semicolon, reason 2, %d %d\n", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+		explain += SSPrintf("%s Adding semicolon, reason 2, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 		semicolon = true;
 	}			
           
     if( !semicolon )
-		explain += SSPrintf("\n//%s Not adding semicolon to %s, %d %d\n", Tracer::GetPrefix().c_str(), Trace(node).c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));	
+		explain += SSPrintf("%s Not adding semicolon to %s, %d %d", Tracer::GetPrefix().c_str(), Trace(node).c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));	
 	
     if( semicolon )
 		surround_prod = Syntax::Production::BARE_STMT_DECL;
-		
+	
 	string s = Dispatch( nrl, node, node_prod, surround_prod, policy );	    
 	
 	if( ReadArgs::use.contains("c") )
-		s += explain;	    
+		s += explain + "\n";	    
     if( semicolon )
 		s += ";";
+	if( parens )
+		s = "(" + s + ")";
     if( newline )
 		s += "\n";
+	
 	return s;             
 }
 

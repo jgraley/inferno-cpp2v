@@ -30,14 +30,7 @@ public:
 		BOTTOM_VN,
 		BOOT,
 		BOOT_SEMICOLON, // Note: a surrounding can get ";" added.
-		VN_SEP_SCRIPTY_SEMICOLON, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
-		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_SEP_ITEMS, // Separated by ⨟	 (in StandardAgent renders, which always have ())		
-		VN_DESIGNATE_RHS, // Designating using ⪮
-		VN_DISJUNCTION,
-		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
-		VN_CONJUNCTION,
-		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		TOP_VN,
 						
 		// ----- Complete self-sufficient statements and declarations. There is a precedence
@@ -64,13 +57,25 @@ public:
 		BOOT_TYPE = 50,
 		
 		// ----- Expressions. There is a precedence scheme, booted using ()
-		BOTTOM_EXPR = 60, // Lowest expression precedence: (), {}, [] etc from the inside		
+		BOTTOM_EXPR, // Lowest expression precedence: (), {}, [] etc from the inside		
 		
 		COMMA_OP, // Must be lowest binop, so we can bypass it when we want comma as separator
 		COMMA_SEP, // Use this for comma-separated lists to force parens for COMMA_OP, including VN
-		COLON_SEP, // Use for map arguments
+		COLON_SEP, // Use for map arguments TODO may be too low, move below RESTRICTED_STAR?
+		COLON_SEP_BOOSTED, // Use for map arguments
 
+		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
+
+		RESTRICTED_STAR, // Restricted star is prefix style, but has prec similar to the separators. 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
+
+		VN_SEP_SCRIPTY_SEMICOLON = 60, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
+		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
+		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
+		VN_DISJUNCTION,
+		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
+		VN_CONJUNCTION,
+		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 
 		ASSIGN = 70, //C++: assign ops and statement-like keywords eg throw
 		COND_EXPR, // ?: is separate from assign per https://alx71hub.github.io/hcb/#conditional-expression
@@ -88,7 +93,6 @@ public:
 		PREFIX, // C++ and VN: all prefix 
 		POSTFIX, // C++: all postfix including sub clauses
 		SPACE_SEP_TYPE, // 85 eg unsigned long. Interestingly, the spaces take precedence
-		DIRECT_INIT, // eg MyType thing <here>; prefix = may be inserted. 
 		PRIMARY_EXPR, // one-token literal eg 12, 12.34, "foo"
 		PRIMARY_TYPE, // one-token type eg void, bool
 		COMPOUND, // excluded from added ;

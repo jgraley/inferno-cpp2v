@@ -137,11 +137,8 @@ Agent::ReplacePatchPtr StarAgent::GenReplaceLayoutImpl( const ReplaceKit &kit,
 
 Syntax::Production StarAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
-	// None of this is really true, star operates at whatever production is between 
-	// the separators in a multiplicity, but never needs accomodations. 
-	// Maybe we can do better eg by pulling together those productions.
 	if( restriction )
-		return Syntax::Production::PREFIX; 
+		return Syntax::Production::RESTRICTED_STAR; 
 	else
 		return Syntax::Production::PRIMARY_EXPR; 
 }
