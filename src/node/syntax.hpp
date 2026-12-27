@@ -72,10 +72,10 @@ public:
 		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
 		RESTRICTED_STAR, // Restricted star is prefix style, but has lower prec due limited use cases
-		VN_DISJUNCTION,
 		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
-		VN_CONJUNCTION,
+		VN_DISJUNCTION,
 		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
+		VN_CONJUNCTION,
 
 		SEMICOLON_PREC, // Precedence of the semicolon terminator itself.
 
