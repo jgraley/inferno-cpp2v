@@ -34,8 +34,6 @@ public:
 		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
 		VN_SEP_ITEMS, // Separated by ⨟	 (in StandardAgent renders, which always have ())		
 		VN_DESIGNATE_RHS, // Designating using ⪮
-		VN_DISJUNCTION,
-		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		TOP_VN,
 						
 		// ----- Complete self-sufficient statements and declarations. There is a precedence
@@ -70,6 +68,8 @@ public:
 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
+		VN_DISJUNCTION,
+		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		VN_CONJUNCTION,
 		VN_CONJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 

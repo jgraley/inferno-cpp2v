@@ -47,7 +47,7 @@ string ConjunctionAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 {
 	(void)surround_prod;
 
-	Syntax::Production elt_prod = (IsStatemental()) ? // Removed  || Syntax::IsRequireSemicolon(surround_prod) due to prec change #967
+	Syntax::Production elt_prod = IsStatemental() ? // Removed  || Syntax::IsRequireSemicolon(surround_prod) due to prec change #967
 	                              Syntax::Production::VN_CONJUNCTION_SEMICOLON : 
 	                              Syntax::Production::VN_CONJUNCTION;
 	
