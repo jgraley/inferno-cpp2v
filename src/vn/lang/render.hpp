@@ -7,6 +7,8 @@
 #include "tree/misc.hpp"
 #include "indenter.hpp"
 
+#include <functional>
+
 namespace CPPTree
 {
 	class Permission;
@@ -27,6 +29,8 @@ class Render : public RendererInterface
 public:	
     Render( string output_x_path_ = string() );
     Render( Syntax::Policy default_policy_, string output_x_path_ = string() );
+    
+    typedef function<string(Syntax::Production surround_prod, Syntax::Policy policy)> NodeRenderLambda;
 	
 	bool IsStatemental(TreePtr<Node> node) const;
     
@@ -40,16 +44,16 @@ public:
 	string DoRenderPreserve( TreePtr<Node> node, 
 							 Syntax::Production surround_prod, 
 							 Syntax::Policy policy ) final;
-	string RenderNoDesignation( TreePtr<Node> node, 
+	NodeRenderLambda GetDefaultNRLForNode( TreePtr<Node> node );							 
+    string RenderNoDesignation( TreePtr<Node> node, 
 								Syntax::Production surround_prod, 
 								Syntax::Policy policy );
 	virtual string OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy );
-	string AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
-	string AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
-	string AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
-	string AccomodateNULL( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
+	string AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
+	string AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit=nullptr );
+	string AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
 
-	virtual string Dispatch( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
+	virtual string Dispatch( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
 
 	string RenderShortFormExplicit( const Node *node, Syntax::Policy );
 	list<string> PopulateItemStrings( shared_ptr<const Node> node, Syntax::Policy policy );

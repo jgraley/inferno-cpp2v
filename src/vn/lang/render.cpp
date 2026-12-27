@@ -18,6 +18,8 @@
 #include "indenter.hpp"
 #include "tree/node_names.hpp"
 
+//#define NEW_SEMICOLON_IN_BOOT
+
 using namespace CPPTree; // TODO should not need
 using namespace VN;
 
@@ -193,70 +195,59 @@ string Render::DoRenderPreserve( TreePtr<Node> node,
                                  Syntax::Policy policy )
 {	
     INDENT(">");
-    string s;
-
-	if( ReadArgs::use.contains("c") )
-		s += SSPrintf("\n//%s DoRenderPreserve Node %s called from %p\n", 
-				      Tracer::GetPrefix().c_str(), 
-					  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-					  RETURN_ADDR() );
 	
 	if( unique_coupling_names.contains(node) )			
 	{
-		// ------------- render a designation usage --------------
-		Syntax::Production node_prod;
-		try
+		NodeRenderLambda nrl = [this, node](Syntax::Production, Syntax::Policy)
 		{
-			node_prod = GetNodeProduction(node, policy);
-		}
-		catch( Syntax::Refusal &ex ) 
-		{
-			node_prod = Syntax::Production::LONG_FORM_EXPLICIT; // Must have been designated as an explicit, see OnRefusalToRender()
-		}
-
-		if( ReadArgs::use.contains("c") )
-			s += SSPrintf("\n//%s Designation usage: node %s (%sstatemental), surround prod: %d, node prod: %d\n", 
-						  Tracer::GetPrefix().c_str(), 
-						  node ? Traceable::TypeIdName(*node).c_str() : "NULL", // No serial numbers because we diff these
-						  (node && node->IsStatemental()) ? "" : "not ",
-						  Syntax::GetPrecedence(surround_prod), 
-						  Syntax::GetPrecedence(node_prod) );		
-
-		s += unique_coupling_names.at(node);
+			return unique_coupling_names.at(node);
+		};	
 		
-		// These duplicate the accomodations partially: they depend on surround_prod but not the node. To 
-		// push them through the same functions, we should not provide the node as it's now irrelevent
-		// syntactially. Maybe pass node_prod in separately - this can be chosen to get the right accomodations
-		// and differentiate from NULL node meaning Nop. 
-		if( surround_prod == Syntax::Production::DIRECT_INIT )
+		return AccomodateInit( nrl, node, Syntax::Production::DESIGNATION_USAGE, surround_prod, policy );
+	}
+
+	return RenderNoDesignation( node, surround_prod, policy );
+}
+
+
+Render::NodeRenderLambda Render::GetDefaultNRLForNode( TreePtr<Node> node )
+{	
+ 	if( !node )
+ 	{
+		// NULL node must render as a suitable wildcard
+		return [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
 		{
-			if( node_prod != Syntax::Production::COMPOUND )
-				s = "= " + s;
-			else
-				s = "\n" + s; // more readable with newline before initialiser when initialiser is compound
-		}
-			
-		bool semicolon=false;
-		bool newline=false;
-		// See Instance::GetMyProduction()
-	    if( Syntax::IsRequireSemicolon(surround_prod) )
-        {
-			newline = true;
-            if( !node || !node->IsStatemental() )
-				semicolon = true;
-		}
-			
-        if( semicolon )
-			s += ";\n";
-		if( newline )
-			s += "\n";
-		return s;
+			if( auto arch = dynamic_pointer_cast<Qualifier>( policy.pointer_archetype ) )
+				return ((TreePtr<Node>)arch)->GetRender(this, surround_prod, policy); 
+			else if( dynamic_pointer_cast<Type>( policy.pointer_archetype ) )
+				return "⍑‽"s;		
+			else 
+				return "‽"s;
+		};
+	}
+	else if( const Agent *agent = Agent::TryAsAgentConst(node) )
+	{
+		// Agent renders using GetAgentRender()
+		// TODO no need for a separate virtual method for agents
+		return [this, agent](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			return agent->GetAgentRender( this, surround_prod, policy );
+		};
 	}
 	else
 	{
-		return s + RenderNoDesignation( node, surround_prod, policy );
-	}
+		// Normal node renders using GetRender() but if that returns empty string into
+		// an itemisation, use short-form instead.
+		return [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+		{
+			string s = node->GetRender(this, surround_prod, policy); 
 	
+			// Don't put empty renders in itemisations. Try a short-form explicit instead. See #906
+			if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS )
+				s = RenderShortFormExplicit( node.get(), policy );	
+			return s;
+		};
+	}	
 }
 
 
@@ -267,15 +258,17 @@ string Render::RenderNoDesignation( TreePtr<Node> node,
 	try
 	{
 	    Syntax::Production node_prod = GetNodeProduction(node, policy);
-		return AccomodateInit(node, node_prod, surround_prod, policy);
+    	ASSERT( node_prod!=Syntax::Production::LONG_FORM_EXPLICIT ); // Not expected here: added later if rendering throws			 						  
+    	NodeRenderLambda nrl = GetDefaultNRLForNode(node);
+		return AccomodateInit(nrl, node, node_prod, surround_prod, policy);
 	}
 	catch( Syntax::Refusal &ex ) 
-	{
+	{		
 		return OnRefusalToRender(ex, node, surround_prod, policy);
 	}	
 }   
                             
-
+                                       
 string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy )
 {
 	// Nodes that provide tokens have special syntax and we shouldn't render a long-form explicit for them 
@@ -285,12 +278,17 @@ string Render::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Synta
 	// If render was unsuccessful, TRY AGAIN but this time with node_prod set to 
 	// LONG_FORM_EXPLICIT which means the render will be explicit (i.e. with ⯁) and
 	// won't throw.	
-	return AccomodateInit(node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy);
+	NodeRenderLambda nrl = [this, node](Syntax::Production surround_prod, Syntax::Policy policy)
+	{
+		return RenderLongFormExplicit(node, surround_prod, policy);
+	};
+	
+	return AccomodateInit(nrl, node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy);
 }
 
 
-string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
-{
+string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+{	
 	string s;
 
 	if( ReadArgs::use.contains("c") )
@@ -303,7 +301,7 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 
 	// we only act inside an DIRECT_INIT production and never on already-matching production
 	if( surround_prod != Syntax::Production::DIRECT_INIT || node_prod == surround_prod )
-		return s + AccomodateBoot(node, node_prod, surround_prod, policy ); 
+		return s + AccomodateBoot(nrl, node, node_prod, surround_prod, policy ); 
 
 	// Deal with expression in initialiser production by prepending =
 	if( !node || !node->IsStatemental() ) // no = for COMPOUND
@@ -311,14 +309,15 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 		if( ReadArgs::use.contains("c") )
 			s += SSPrintf("\n//%s Add init assignment, surround prod to ASSIGN\n",
 			               Tracer::GetPrefix().c_str());
-		return s + "= " + AccomodateBoot(node, node_prod, Syntax::Production::ASSIGN, policy );
+		return s + "= " + AccomodateBoot(nrl, node, node_prod, Syntax::Production::ASSIGN, policy );
 	}
 	else
 	{
-		string rendered_init = AccomodateBoot(node, node_prod, surround_prod, policy );
+		bool didit;
+		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy, &didit );
 		
-		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track. #967
-		if( rendered_init[0] == '(' )
+		// If it's a statemental initialsier and got booted put this on to fix the booting. See #967
+		if( didit )
 			rendered_init = "¬¬" + rendered_init;
 			
 		// more readable with newline before initialiser when initialiser is compound
@@ -327,13 +326,15 @@ string Render::AccomodateInit( TreePtr<Node> node, Syntax::Production node_prod,
 }
 
 
-string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit )
 {							 		
 	string s;
-		
+	if( didit )
+		*didit = false;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
-		return s + AccomodateSemicolon( node, node_prod, surround_prod, policy );
-        
+		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
+    Syntax::Production new_surround_prod = surround_prod;
+    
     switch(node_prod)
     {
         case Syntax::Production::BOOT...Syntax::Production::TOP_STMT_DECL: // Statement productions at different precedences
@@ -354,7 +355,7 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 					s += SSPrintf("\n//%s Booting statement, surround prod to BOOT\n", Tracer::GetPrefix().c_str());
 				
 				return s + "{\n " + 
-					   AccomodateSemicolon( node, node_prod, Syntax::Production::BOOT, policy ) +	
+					   AccomodateSemicolon( nrl, node, node_prod, Syntax::Production::BOOT, policy ) +	
 					   "}\n";         
 			}   
 			[[fallthrough]]; // ELSE FALL THOROUGH INTO PARENS CASE
@@ -370,29 +371,43 @@ string Render::AccomodateBoot( TreePtr<Node> node, Syntax::Production node_prod,
 				s += SSPrintf("\n//%s Booting expression, surround prod to BOOT\n",
 							  Tracer::GetPrefix().c_str());
 				
+			new_surround_prod = Syntax::Production::BOOT;
+			
+#ifdef NEW_SEMICOLON_IN_BOOT
+			if( Syntax::IsRequireSemicolon(surround_prod) )
+				new_surround_prod = Syntax::Production::BOOT_SEMICOLON;
+#endif				
 			// Booting never asks for BOOT_SEMICOLON because AccomodateSemicolon() will mess up and apply
 			// it only to the last of multiple elements in the production. So, instead we add it after the
 			// closing paren, if required.
-            s += "( " +
-				   AccomodateSemicolon( node, node_prod, Syntax::Production::BOOT, policy ) +
-				   " )";            				  
+            s += "( ";
+			s += AccomodateSemicolon( nrl, node, node_prod, new_surround_prod, policy );
+			s += " )";          
 
+#ifndef NEW_SEMICOLON_IN_BOOT
+			// TODO anything that can't be statementalised by a semicolon INSIDE the parens should
+			// sort things out in its own rendering function. I _think_ xjunction are correct and
+			// embeeded engine is wrong. Eventually drop this and let AccomodateSemicolon()
+			// add the semicolons, which would naturally go on the inside.
 			if( Syntax::IsRequireSemicolon(surround_prod) )
 			{
 				// Adding ; inside the parens would only affect the last of multiple elements.
 				if( !node || !node->IsStatemental() )
 					s += ";";
 			}				
+#endif
+			if( didit )
+				*didit = true;
 			
 			return s;
         
         default:        
-			return s + AccomodateSemicolon( node, node_prod, surround_prod, policy );         
+			return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );         
     }
 }
 
 							
-string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {
 	string explain = "\n//";
 
@@ -408,13 +423,14 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
     if( Syntax::IsRequireSemicolon(surround_prod) )
     {        
 		newline = true;
-		if( !(node && node->IsStatemental()) && 
-		    node_prod != Syntax::Production::VN_CONJUNCTION && // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
-		    node_prod != Syntax::Production::VN_DISJUNCTION)   // TODO add a virtual, eg IsAdaptive()
+		// Dropped node_prod != Syntax::Production::VN_CONJUNCTION && #967
+		if( !(node && node->IsStatemental()) && 		 
+		    node_prod != Syntax::Production::VN_DISJUNCTION) // can't just put a semicolon on these but they know what to do on a semicolon-requiring surround prod
 		{
-			explain += SSPrintf("%s Adding semicolon AND PARENS (TODO), reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
+			explain += SSPrintf("%s Adding semicolon, reason 1, surr=%d node=%d", Tracer::GetPrefix().c_str(), Syntax::GetPrecedence(surround_prod), Syntax::GetPrecedence(node_prod));
 			semicolon = true;		
-			if( surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON && node_prod == Syntax::Production::PREFIX )
+			if( surround_prod == Syntax::Production::VN_CONJUNCTION_SEMICOLON && 
+			    (node_prod == Syntax::Production::PREFIX || node_prod == Syntax::Production::DESIGNATION_USAGE) )
 			{
 				parens = true; // TODO try to get back to more natural logic
 				explain += SSPrintf(" and parens (TODO)");
@@ -438,51 +454,24 @@ string Render::AccomodateSemicolon( TreePtr<Node> node, Syntax::Production node_
     if( semicolon )
 		surround_prod = Syntax::Production::BARE_STMT_DECL;
 	
-	string s = AccomodateNULL( node, node_prod, surround_prod, policy );	    
-	    
+	string s = Dispatch( nrl, node, node_prod, surround_prod, policy );	    
+	
+	if( ReadArgs::use.contains("c") )
+		s += explain + "\n";	    
     if( semicolon )
 		s += ";";
 	if( parens )
 		s = "(" + s + ")";
     if( newline )
 		s += "\n";
-	if( ReadArgs::use.contains("c") )
-		s += explain + "\n";	
+	
 	return s;             
 }
 
 
-string Render::AccomodateNULL( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
-{   
-    if( node )
-		return Dispatch( node, node_prod, surround_prod, policy );	
-			
-	// TODO turn NULL into wildcard before sending to centralised stuff. This part should just be an ASSERTFAIL()
-	if( auto arch = dynamic_pointer_cast<Qualifier>( policy.pointer_archetype ) )
-		return Dispatch( (TreePtr<Node>)arch, node_prod, surround_prod, policy );
-	else if( dynamic_pointer_cast<Type>( policy.pointer_archetype ) )
-	{
-		static int i=0; 		
-		return SSPrintf("⍑‽", i++);		
-	}
-	else 
-		return "‽";
-}
-
-
-string Render::Dispatch( TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::Dispatch( NodeRenderLambda nrl, TreePtr<Node> , Syntax::Production, Syntax::Production surround_prod, Syntax::Policy policy )
 {	
-	if( node_prod==Syntax::Production::LONG_FORM_EXPLICIT )
-		return RenderLongFormExplicit(node, surround_prod, policy);	
-	else if( const Agent *agent = Agent::TryAsAgentConst(node) )
-		return agent->GetAgentRender( this, surround_prod, policy );
-	string s = node->GetRender(this, surround_prod, policy); 
-	
-	// Don't put empty renders in itemisations. Try a short-form explicit instead. See #906
-	if( s.empty() && surround_prod == Syntax::Production::VN_SEP_ITEMS)
-		s = RenderShortFormExplicit( node.get(), policy );	
-	
-	return s;
+	return nrl(surround_prod, policy);	
 }		
 
 

@@ -101,11 +101,11 @@ Syntax::Policy CppRender::GetDefaultPolicy()
 
 string CppRender::OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy )
 {
-	// If render was unsuccessful, TRY AGAIN but this time with node_prod set to 
-	// LONG_FORM_EXPLICIT which means the render will be explicit (i.e. with ⯁) and
-	// won't throw.
+	// If render was unsuccessful, it's a real error for us when rendering to C++.
+	// Generate whatever Render would do, and the exception text. 
+	// Remember there was trouble so a #error can be generated too.
 	nodes_not_rendered_to_c++;
-	return AccomodateInit(node, Syntax::Production::LONG_FORM_EXPLICIT, surround_prod, policy) + " // " + ex.What() + "\n"; 
+	return Render::OnRefusalToRender(ex, node, surround_prod, policy) + " // " + ex.What() + "\n"; 
 }
 
 
