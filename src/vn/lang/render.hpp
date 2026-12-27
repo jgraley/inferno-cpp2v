@@ -50,7 +50,7 @@ public:
 								Syntax::Policy policy );
 	virtual string OnRefusalToRender( Syntax::Refusal &ex, TreePtr<Node> node, Syntax::Production surround_prod, Syntax::Policy policy );
 	string AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
-	string AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
+	string AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit=nullptr );
 	string AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );
 
 	virtual string Dispatch( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy );

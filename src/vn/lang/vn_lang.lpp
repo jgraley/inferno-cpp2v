@@ -88,7 +88,7 @@ node_name               ({ascii_name}|::)*
 ⛒				{ return YY::VNLangParser::make_NOP(location()); } 
 ⊙				{ return YY::VNLangParser::make_CTOR_ID_IS(location()); } 
 
-\.\. 			{ return YY::VNLangParser::make_DOT_DOT(location()); };
+\.\. 			{ return YY::VNLangParser::make_DOT_DOT(location()); }; // TODO sure this isn't ...?
 
 ==|!=			{ return recogniser->OnUnquotedLexeme(str(), location()); }
 <|<=|>|>=		{ return recogniser->OnUnquotedLexeme(str(), location()); }

@@ -18,6 +18,8 @@
 #include "indenter.hpp"
 #include "tree/node_names.hpp"
 
+//#define NEW_SEMICOLON_IN_BOOT
+
 using namespace CPPTree; // TODO should not need
 using namespace VN;
 
@@ -311,10 +313,11 @@ string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 	}
 	else
 	{
-		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy );
+		bool didit;
+		string rendered_init = AccomodateBoot(nrl, node, node_prod, surround_prod, policy, &didit );
 		
-		// Horrible: () around init without = conflicts with postfix declarators, so put the parser off that track. #967
-		if( rendered_init[0] == '(' )
+		// If it's a statemental initialsier and got booted put this on to fix the booting. See #967
+		if( didit )
 			rendered_init = "¬¬" + rendered_init;
 			
 		// more readable with newline before initialiser when initialiser is compound
@@ -323,13 +326,15 @@ string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 }
 
 
-string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
+string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy, bool *didit )
 {							 		
 	string s;
-						
+	if( didit )
+		*didit = false;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
 		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
-        
+    Syntax::Production new_surround_prod = surround_prod;
+    
     switch(node_prod)
     {
         case Syntax::Production::BOOT...Syntax::Production::TOP_STMT_DECL: // Statement productions at different precedences
@@ -366,19 +371,33 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 				s += SSPrintf("\n//%s Booting expression, surround prod to BOOT\n",
 							  Tracer::GetPrefix().c_str());
 				
+			new_surround_prod = Syntax::Production::BOOT;
+			
+#ifdef NEW_SEMICOLON_IN_BOOT
+			if( Syntax::IsRequireSemicolon(surround_prod) )
+				new_surround_prod = Syntax::Production::BOOT_SEMICOLON;
+#endif				
 			// Booting never asks for BOOT_SEMICOLON because AccomodateSemicolon() will mess up and apply
 			// it only to the last of multiple elements in the production. So, instead we add it after the
 			// closing paren, if required.
-            s += "( " +
-				   AccomodateSemicolon( nrl, node, node_prod, Syntax::Production::BOOT, policy ) +
-				   " )";            				  
+            s += "( ";
+			s += AccomodateSemicolon( nrl, node, node_prod, new_surround_prod, policy );
+			s += " )";          
 
+#ifndef NEW_SEMICOLON_IN_BOOT
+			// TODO anything that can't be statementalised by a semicolon INSIDE the parens should
+			// sort things out in its own rendering function. I _think_ xjunction are correct and
+			// embeeded engine is wrong. Eventually drop this and let AccomodateSemicolon()
+			// add the semicolons, which would naturally go on the inside.
 			if( Syntax::IsRequireSemicolon(surround_prod) )
 			{
 				// Adding ; inside the parens would only affect the last of multiple elements.
 				if( !node || !node->IsStatemental() )
 					s += ";";
 			}				
+#endif
+			if( didit )
+				*didit = true;
 			
 			return s;
         
@@ -397,7 +416,7 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
     // the one supplied.
 		
 	bool semicolon = false;				
-	bool newline=false;
+	bool newline = false;
 	 		    
 	// Reason 1: something not statemental in a statemental surrounding
     if( Syntax::IsRequireSemicolon(surround_prod) )
