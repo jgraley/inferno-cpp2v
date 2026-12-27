@@ -31,7 +31,7 @@ bool Syntax::IsRequireSemicolon(Production prod)
 			prod == Production::VN_CONJUNCTION_SEMICOLON ||
 			prod == Production::VN_DISJUNCTION_SEMICOLON ||
 			prod == Production::BOOT_SEMICOLON ||
-			prod == Production::VN_SEP_SCRIPTY_SEMICOLON;
+			prod == Production::VN_COMMAND_SEMICOLON;
 }
 
 

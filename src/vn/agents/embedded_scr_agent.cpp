@@ -80,7 +80,7 @@ TreePtr<Node> EmbeddedSCRAgent::EvolveIntoEmbeddedCompareReplace()
 
 Syntax::Production EmbeddedSCRAgent::GetAgentProduction( const VN::RendererInterface *, Syntax::Policy ) const
 {
-	return Syntax::Production::VN_SEP_SCRIPTY;
+	return Syntax::Production::VN_COMMAND;
 }
 
 
@@ -90,11 +90,9 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	if( search_pattern!=replace_pattern || is_search )	
 		return "😦"; // Should have done pattern transformations to get rid of this
 
-	FTRACE(GetAutolocatedChildren())("IsS()=%d sp=%d => IRS()=%d\n", IsStatemental(), (int)surround_prod, Syntax::IsRequireSemicolon(surround_prod));
-
 	Syntax::Production elt_prod = (IsStatemental() || Syntax::IsRequireSemicolon(surround_prod)) ? 
-	                              Syntax::Production::VN_SEP_SCRIPTY_SEMICOLON : 
-	                              Syntax::Production::VN_SEP_SCRIPTY;
+	                              Syntax::Production::VN_COMMAND_SEMICOLON : 
+	                              Syntax::Production::VN_COMMAND;
 
 	// We must render the through pattern, but it isn't part of the embedded C&R operation,
 	// so we want it to look like it isn't part of this node. So, we add a separator and 
@@ -106,7 +104,7 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	// i.e. doing it on the unwind.
 	// Functional nesting i.e. chaining via stem should look like x⨟꩜(y⨟꩜z) which will 
 	// indent as required. If the ꩜<pattern> aere a production it would be at 
-	// Boost(VN_SEP_SCRIPTY) to get left-association.
+	// Boost(VN_COMMAND) to get left-association.
 	return renderer->DoRenderPreserve( (TreePtr<Node>)(*GetThrough()), elt_prod, policy ) + 
 		   "꩜" + 
 		   renderer->DoRenderPreserve( search_pattern, elt_prod, policy ); // Left-associative 

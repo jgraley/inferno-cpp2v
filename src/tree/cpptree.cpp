@@ -3304,16 +3304,10 @@ Syntax::Production StatementExpression::GetMyProductionTerminal() const
 }
 
 
-string StatementExpression::GetRender( VN::RendererInterface *renderer, Production production, Policy policy )
+string StatementExpression::GetRender( VN::RendererInterface *renderer, Production, Policy policy )
 {
 	INDENT("S");
 
-    if( policy.refuse_statement_expression )
-	{
-		// If we can't render syntactially, let SequentialScope win
-		return SequentialScope::GetRender(renderer, production, policy);
-	}
-	    
  	policy.permit_static_keyword = true; // In a compound, static means global
 	policy.context = make_shared<any>(); // No access specs here
       
@@ -3326,8 +3320,7 @@ string StatementExpression::GetRender( VN::RendererInterface *renderer, Producti
 
 Syntax::Token StatementExpression::GetSignifierToken() const
 {
-	// Expression wins
-	return YY::VNLangParser::token::TOK_STMT_EXPR_SIGN;
+	throw UnimplementedToken();
 }
 
 //////////////////////////// Return ///////////////////////////////

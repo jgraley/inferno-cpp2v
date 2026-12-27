@@ -142,9 +142,6 @@ Syntax::Policy Render::GetDefaultPolicy()
 	// this conflicts with c-style cast syntax.
 	policy.refuse_c_style_cast = true; 
 		
-	// No parse for this at the moment, could be hard to parse TODO try
-	policy.refuse_statement_expression = true;	
-	
 	// Permit map args with their non-C syntax
 	policy.convert_argumentation_to_seq = false;
 
@@ -322,6 +319,7 @@ string Render::AccomodateInit( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax::Production node_prod, Syntax::Production surround_prod, Syntax::Policy policy )
 {							 		
 	string s;
+	bool newline;
     if( !(Syntax::GetPrecedence(node_prod) < Syntax::GetPrecedence(surround_prod)) )
 		return s + AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
    
@@ -370,7 +368,12 @@ string Render::AccomodateBoot( NodeRenderLambda nrl, TreePtr<Node> node, Syntax:
 			// closing paren, if required.
             s += "( ";
 			s += AccomodateSemicolon( nrl, node, node_prod, surround_prod, policy );
-			s += " )";          
+			newline = (!s.empty() && s.back()=='\n');
+			if( newline )
+				s.pop_back();
+			s += " )";
+			if( newline )
+				s += "\n";
 
 			return s;
         
@@ -390,7 +393,6 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 		
 	bool semicolon = false;				
 	bool newline = false;
-	bool parens = false;
 	 		    
 	// Reason 1: something not statemental, at higher prec then the semicolon itself, and in a statemental surrounding.
 	// Note: VN infixes cannot not receive a semicolon here because their prec is lower than semicolon prec. Instead 
@@ -428,8 +430,6 @@ string Render::AccomodateSemicolon( NodeRenderLambda nrl, TreePtr<Node> node, Sy
 		s += explain + "\n";	    
     if( semicolon )
 		s += ";";
-	if( parens )
-		s = "(" + s + ")";
     if( newline )
 		s += "\n";
 	

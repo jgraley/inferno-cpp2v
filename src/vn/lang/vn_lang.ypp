@@ -162,8 +162,7 @@
 <TreePtr<Node>> CONTROL_STMT_SIGN	 	_("control statement signifier") // eg switch(args) body
 <TreePtr<Node>> TYPE_SIGN				_("type signifier")
 <TreePtr<Node>> TYPE_W_ARGS_SIGN		_("type with arguments signifier")
-<TreePtr<Node>> COMPOUND_SIGN			_("compound signifier") // not really C/C++
-<TreePtr<Node>> STMT_EXPR_SIGN			_("statement expression") // not really C/C++
+<TreePtr<Node>> COMPOUND_SIGN			_("compound signifier") // GCC extension
 <TreePtr<Node>> RESOURCE_SIGN			_("resource signifier") // unifies functions and cons/destructors
 <TreePtr<Node>> INSTANCE_SIGN			_("instance signifier") // appears left of an instance and disambiguates
 <TreePtr<Node>> ASSET_ID_SIGN			_("asset identifier signifier") 
@@ -720,7 +719,7 @@ stmt_prefix		: stmt_parens
 // No stuff syntax here per rule #964
 						
 stmt_parens		: '(' sing_stmt_boot ')'				{ $$ = $2; }   
-				| '(' compound_boot ')'					{ $$ = $2; }
+//				| '(' compound_boot ')'					{ $$ = $2; }
 				| stmt_primary
 
 stmt_primary	: DELTA_COMPARE_OP sing_stmt_boot DELTA_REPLACE_OP sing_stmt_boot DELTA_END_OP	{ $$ = vn->OnDelta($2, $4); } 
@@ -869,14 +868,13 @@ expr_primary: asset_id_extras
 			| BOOL_LITERAL									
 			| PRIMARY_EXPR_SIGN							
 			| INIT_SIGN
-			| stmt_expr_scope '}'                					{ $$ = $1->scope_node; } 
-			| stmt_expr_scope statements '}'    		 			{ $$ = $1->scope_node->OnStatements($2, @2); }		
 			| vn_primary
 			| '(' expression_boot ')'                      		 	{ $$ = $2; }
-//			| '(' '{' compound_scope statements '}' ')'    		 	{  } // Conflicts with parenthesised compound, possibly could drop such parens after #967?
+			| '(' stmt_expr_scope '}' ')'    		 				{ $$ = $2->scope_node; } // would have void type I think; included for completeness
+			| '(' stmt_expr_scope statements '}' ')'    		 	{ $$ = $2->scope_node->OnStatements($3, @3); }
 			| vn_any_node
 		
-stmt_expr_scope	: STMT_EXPR_SIGN '{'								{ $$ = make_shared<VN::RegularScopeGnomon>($1); 
+stmt_expr_scope	: '{'												{ $$ = make_shared<VN::RegularScopeGnomon>(MakeTreeNode<CPPTree::StatementExpression>()); 
 																	  vn->AddGnomon($$); }
 			
 //////////////////////////////// DECLARING IDS ////////////////////////////////////                 

@@ -68,9 +68,9 @@ public:
 
 		DECLARATOR_IN_USE, // A type will be rendered using an abstract declarator, may need booting
 
-		VN_SEP_SCRIPTY_SEMICOLON = 60, // Separated by ➜ (in embedded engine renders). A surrounding can get ";" added.
-		VN_SEP_SCRIPTY, // Separated by ➜ (in embedded engine renders)
-		VN_DESIGNATE_RHS, // Forces parens if we have engine command here, otherwise can't tell from top-level engine
+		VN_COMMAND_SEMICOLON = 60, // VN commands. A surrounding can get ";" added.
+		VN_COMMAND, // VN commands
+		VN_DESIGNATE_RHS, // Forces parens if we have VN_COMMAND here, otherwise can't tell from top-level engine
 		RESTRICTED_STAR, // Restricted star is prefix style, but has lower prec due limited use cases
 		VN_DISJUNCTION_SEMICOLON, // Note: a surrounding can get ";" added.
 		VN_DISJUNCTION,
@@ -123,7 +123,6 @@ public:
 			split_bulky_statics(false),
 			permit_static_keyword(false),
 			refuse_c_style_cast(false),
-			refuse_statement_expression(false),
 			convert_argumentation_to_seq(true),
 			boot_statements_using_braces(true),
 			compound_uses_vn_separator(false),
@@ -149,7 +148,6 @@ public:
 		bool split_bulky_statics;
 		bool permit_static_keyword;
 		bool refuse_c_style_cast;		
-		bool refuse_statement_expression;		
 		bool convert_argumentation_to_seq;
 		bool boot_statements_using_braces;
 		bool compound_uses_vn_separator;
