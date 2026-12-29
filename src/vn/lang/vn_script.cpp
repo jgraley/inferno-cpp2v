@@ -28,7 +28,7 @@ using namespace VN;
 
 //////////////////////////// VNSoftStep ///////////////////////////////
 
-VNSoftStep::VNSoftStep( string step_name_, bool lowering_for_render_ ) :
+VNSoftStep::VNSoftStep( wstring step_name_, bool lowering_for_render_ ) :
 	step_name( step_name_ ),
 	lowering_for_render( lowering_for_render_ )
 {	
@@ -37,7 +37,7 @@ VNSoftStep::VNSoftStep( string step_name_, bool lowering_for_render_ ) :
 
 string VNSoftStep::GetName() const
 {
-	return step_name;
+	return ToASCII(step_name);
 }
 
 
@@ -60,24 +60,33 @@ void VNScript::SetLoweringForRenderStep()
 }
 
 
+wstring VNScript::StepNameFromPath(string spath) const
+{
+	filesystem::path path( spath );
+	wstring basename = path.replace_extension().filename().wstring();
+	string ascii_basename = ToASCII(basename);
+#ifdef ELIMINATE_STEP_NUMBER
+	int s;
+	char c;
+	int n = sscanf( ascii_basename.c_str(), "%003d-%c", &s, &c );
+	if( n==2 )
+		basename = basename.substr(4);
+#endif
+	// For now, basename without step number is the step name
+	return basename;
+}
+
+
 void VNScript::AddStep(const VN::ScriptKit &kit, TreePtr<Node> stem)
 {
 	PostPass pp;    
 	stem = pp.Run( stem );
 
-	filesystem::path path( kit.script_filepath );
-	string basename = path.replace_extension().filename().string();
-#ifdef ELIMINATE_STEP_NUMBER
-	int s;
-	char c;
-	int n = sscanf( basename.c_str(), "%003d-%c", &s, &c );
-	if( n==2 )
-		basename = basename.substr(4);
-#endif
+	wstring stepname = StepNameFromPath(kit.script_filepath);
 	ASSERT(!used_script_filepath)
-	      ("Tried to create a second step with the same name (`%s' from the name of the .vn file)", basename.c_str());
+	      ("Tried to create a second step with the same name (`%s' from the name of the .vn file)", ToASCII(stepname).c_str());
 
-	auto step = make_shared<VNSoftStep>(basename, lowering_for_render);
+	auto step = make_shared<VNSoftStep>(stepname, lowering_for_render);
 	step->Configure(VNStep::COMPARE_REPLACE, stem);
 	kit.step_sequence->push_back( step );
 	used_script_filepath = true;
@@ -137,7 +146,17 @@ Command::List VNScript::ParseFile(string spath)
     if( pr != EXIT_SUCCESS ) 
 		exit(pr); // An error was already reported so an assert fail here would look like a knock-on error
     
-    return actions.top_level_commands;
+    VNLangRecogniser::CommandDesignations cd = recogniser.CompleteFile();
+   	wstring stepname = StepNameFromPath(spath);
+   	if( cd.contains(stepname) )
+   	{
+		// Got a command designation with the desired name
+		ASSERT( actions.top_level_commands.empty() );
+		return cd.at(stepname)->GetCommands();
+	}
+
+	// Got top-level commands
+    return actions.top_level_commands;    
 }
 
 

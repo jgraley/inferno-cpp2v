@@ -13,7 +13,7 @@ string Graphable::Link::GetTrace() const
 {
 	return string("(") +
 		   "child:" + Trace(child) + ", " + 
-		   "labels:" + Trace(labels) + ", " + 
+		   "labels:" + Trace(labels) + ", " +  
 		   "trace_labels:" + Trace(trace_labels) + ", " + 
 		   "phase:" + Trace(phase) + ", " + 
 		   "pptr:" + Trace(pptr) +

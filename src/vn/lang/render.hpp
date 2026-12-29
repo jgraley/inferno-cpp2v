@@ -34,7 +34,7 @@ public:
 	
 	bool IsStatemental(TreePtr<Node> node) const;
     
-    string RenderToString( shared_ptr<VN::CompareReplace> pattern, bool lowering_for_render );
+    string RenderToString( shared_ptr<VN::CompareReplace> pattern, bool lowering_for_render, string step_name=string() );
     void WriteToFile(string s);
     
 	static Syntax::Policy GetDefaultPolicy();

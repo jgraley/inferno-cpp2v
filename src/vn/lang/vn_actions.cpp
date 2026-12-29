@@ -103,7 +103,7 @@ TreePtr<Node> VNLangActions::OnDelta( TreePtr<Node> through, TreePtr<Node> overl
 	delta->overlay = overlay;
 	return delta;
 }
-
+ 
 
 TreePtr<Node> VNLangActions::OnEmbeddedCommands( list<shared_ptr<Command>> commands )
 {

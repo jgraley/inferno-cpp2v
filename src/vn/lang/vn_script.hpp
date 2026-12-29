@@ -21,12 +21,12 @@ class VNStep;
 class VNSoftStep : public VNStep
 {
 public:	
-	VNSoftStep( string step_name_, bool lowering_for_render_ );
+	VNSoftStep( wstring step_name_, bool lowering_for_render_ );
 	string GetName() const final;
    	bool IsLoweringForRenderStep() const final;
 
 private:
-	const string step_name;
+	const wstring step_name;
 	const bool lowering_for_render;
 };
 
@@ -38,6 +38,7 @@ class VNScript
 public:		
 	VNScript( vector< shared_ptr<VN::VNStep> > *sequence_ );	
 	void SetLoweringForRenderStep();
+	wstring StepNameFromPath(string spath) const;
 	void AddStep(const VN::ScriptKit &kit, TreePtr<Node> stem);
 	void ProcessVNPath( string spath );
 

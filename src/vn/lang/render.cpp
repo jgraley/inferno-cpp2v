@@ -36,7 +36,7 @@ Render::Render( Syntax::Policy default_policy_, string output_x_path_ ) :
 }
 
 
-string Render::RenderToString( shared_ptr<CompareReplace> pattern, bool lowering_for_render )
+string Render::RenderToString( shared_ptr<CompareReplace> pattern, bool lowering_for_render, string step_name )
 {
     // Context is used for various lookups but does not need
     // to be a Scope.
@@ -69,7 +69,7 @@ string Render::RenderToString( shared_ptr<CompareReplace> pattern, bool lowering
 	list<string> commands;
 
 	if( lowering_for_render )
-		commands.push_back("‡"); // TODO this will be the general attribute syntax, presumably with VN braces and accepting textual attributes
+		commands.push_back("‡"); // TODO this will be the general attribute syntax, presumably with braces and accepting textual attributes
 
 	for( TreePtr<Node> node : coupling_names_uniqifier.GetNodesInDepthFirstPostOrder() )	
 	{
@@ -113,6 +113,8 @@ string Render::RenderToString( shared_ptr<CompareReplace> pattern, bool lowering
 	                                      top_pattern_policy ) );
     
     s += Join( commands, "\n" );
+    if( !step_name.empty() )
+		s = "🏷 " + step_name + "\n(\n" + s + "\n)"; // Command designation named for the step
     indenter.AddLinesFromString(s);
     indenter.DoIndent();
     return indenter.GetString();

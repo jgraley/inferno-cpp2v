@@ -37,7 +37,7 @@ void Indenter::DoIndent()
 		if( bal > 0 )
 			current_depth += bal;
 	}
-	ASSERT( current_depth == 0 );
+	ASSERT( current_depth == 0 )("Something is unmatched; left with indent level %d at end of file", current_depth);
 }
 
 
@@ -59,8 +59,8 @@ string Indenter::GetString() const
 int Indenter::GetBracketBalance(string s) const
 {
 	// Note: <> for templates is not so easy
-	int opens = Count("(", s) + Count("[", s) + Count("{", s) + Count("⦅", s) + Count("▲", s);
-	int closes = Count(")", s) + Count("[", s) + Count("}", s) + Count("⦆", s) + Count("⯇", s);
+	int opens = Count("(", s) + Count("[", s) + Count("{", s) + Count("⦅", s) + Count("▲", s) + Count("⧥", s) + Count("〔", s);
+	int closes = Count(")", s) + Count("[", s) + Count("}", s) + Count("⦆", s) + Count("⯇", s) + Count("⩨", s) + Count("〕", s);
 	return opens - closes;
 }
 

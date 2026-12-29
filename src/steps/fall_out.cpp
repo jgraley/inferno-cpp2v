@@ -99,7 +99,7 @@ PlaceLabelsInArray::PlaceLabelsInArray()
     ll_over->overlay = ll_sub;
     ll_sub->destination = r_lmap_id;
     ll_sub->index = lr_state_id;
-    lls_not1->negand = lls_make;
+    lls_not1->negand = lls_make; 
     lls_make->elements = (MakePatternNode<StarAgent, Expression>(), 
                           ls_label_id,
                           MakePatternNode<StarAgent, Expression>()); // TODO too strong, will hit (arr){ARRIVAL} in original code

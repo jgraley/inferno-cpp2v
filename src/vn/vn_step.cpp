@@ -144,7 +144,7 @@ void VNStep::GenerateGraphRegions( Graph &graph ) const
 
 void VNStep::RenderStep( Render &render ) const
 {
-	render.WriteToFile( render.RenderToString( root_engine, IsLoweringForRenderStep() ) );
+	render.WriteToFile( render.RenderToString( root_engine, IsLoweringForRenderStep(), GetName() ) );
 }
 
 

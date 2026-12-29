@@ -25,6 +25,8 @@ using namespace CPPTree;
 using namespace VN;
 using namespace reflex;
 
+///////////////////////////////// DesignationGnomon //////////////////////////////////
+
 DesignationGnomon::DesignationGnomon( std::wstring name_, TreePtr<Node> node_, Syntax::Token token_ ) : 
 	name( name_ ),
 	node( node_ ),
@@ -40,6 +42,29 @@ string DesignationGnomon::GetTrace() const
 	return "🏷 " + ToASCII(name) + " " + Trace(node) + "(" + Trace((unsigned)any_cast<YY::VNLangParser::token::token_kind_type>(token)) + ")";
 }
 	
+///////////////////////////////// CommandDesignationGnomon //////////////////////////////////
+
+CommandDesignationGnomon::CommandDesignationGnomon( std::wstring name_, list<shared_ptr<VN::Command>> commands_ ) : 
+	name( name_ ),
+	commands( commands_ )
+{
+	ASSERT( !name.empty() );
+	// Pattern can be NULL for eg singular wildcard
+}
+
+
+string CommandDesignationGnomon::GetTrace() const
+{
+	return "🏷 " + ToASCII(name) + " " + Trace(commands);
+}
+	
+	
+const list<shared_ptr<VN::Command>> &CommandDesignationGnomon::GetCommands() const 
+{
+	return commands;
+}
+
+///////////////////////////////// TransformNameScopeGnomon //////////////////////////////////
 
 string TransformNameScopeGnomon::GetMessageText() const
 {
@@ -47,7 +72,6 @@ string TransformNameScopeGnomon::GetMessageText() const
 }
 
 ///////////////////////////////// VNLangRecogniser //////////////////////////////////
-
 
 VNLangRecogniser::VNLangRecogniser( VNLangActions *actions_ ) :
 	actions(actions_)
@@ -59,8 +83,10 @@ void VNLangRecogniser::AddGnomon( shared_ptr<Gnomon> gnomon )
 {
 	ASSERT( gnomon );
 	// TODO check if adding a name already there, that the gnomon matches and then don't do anything
-	if( auto designation_gnomon = dynamic_pointer_cast<const DesignationGnomon>(gnomon) )
-		designation_gnomons.insert( make_pair( designation_gnomon->name, designation_gnomon ) );
+	if( auto dg = dynamic_pointer_cast<const DesignationGnomon>(gnomon) )
+		designation_gnomons.insert( make_pair( dg->name, dg ) );
+	else if( auto cdg = dynamic_pointer_cast<const CommandDesignationGnomon>(gnomon) )
+		command_designation_gnomons.insert( make_pair( cdg->name, cdg ) );
 	else 
 		ASSERT(false)("Recogniser doesn't know about gnomon: ")(*gnomon);
 }
@@ -275,6 +301,13 @@ YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseDesignation(wstring tex
 	return YY::VNLangParser::symbol_type( any_cast<YY::VNLangParser::token::token_kind_type>(designation_gnomon->token), 
 	                                      std::move(node), 
 	                                      any_cast<YY::VNLangParser::location_type>(loc) );
+}
+
+
+VNLangRecogniser::CommandDesignations VNLangRecogniser::CompleteFile()
+{
+	return command_designation_gnomons;
+	// TODO consider checking that designation_gnomons is empty for concateanatability.
 }
 
 /*

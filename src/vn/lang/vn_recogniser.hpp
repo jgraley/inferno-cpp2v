@@ -39,6 +39,20 @@ private:
 };
 
 
+class CommandDesignationGnomon : public Gnomon
+{
+public:	
+	CommandDesignationGnomon( std::wstring name_, list<shared_ptr<VN::Command>> commands_ );
+	string GetTrace() const;
+	const list<shared_ptr<VN::Command>> &GetCommands() const;
+	
+private:
+	friend class VNLangRecogniser;
+	std::wstring name;
+	list<shared_ptr<VN::Command>> commands;
+};
+
+
 class TransformNameScopeGnomon : public ScopeGnomon
 {
 public:	
@@ -49,6 +63,9 @@ public:
 class VNLangRecogniser
 {
 public:	
+	typedef map<wstring, shared_ptr<const DesignationGnomon>> Designations;
+	typedef map<wstring, shared_ptr<const CommandDesignationGnomon>> CommandDesignations;
+
 	VNLangRecogniser( VNLangActions *actions );
 	void AddGnomon( shared_ptr<Gnomon> gnomon );
 
@@ -64,6 +81,8 @@ public:
 	YY::VNLangParser::symbol_type OnStarLexeme(Syntax::Location loc) const;
 	YY::VNLangParser::symbol_type OnRestrictedStarLexeme(Syntax::Location loc) const;
 	
+	CommandDesignations CompleteFile();
+	
 private:
 	TreePtr<Node> CreateNodeFromName(string text, Syntax::Location loc) const;
 	YY::VNLangParser::symbol_type Recognise(wstring text, bool ascii, Syntax::Location loc) const;
@@ -78,7 +97,8 @@ private:
 	VNLangActions * const actions;
 		
 	// Store with shared_ptr => these will stick around until we ditch them
-	map<wstring, shared_ptr<const DesignationGnomon>> designation_gnomons;
+	Designations designation_gnomons;
+	CommandDesignations command_designation_gnomons;
 };
 	
 };
