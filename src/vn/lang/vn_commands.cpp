@@ -90,6 +90,28 @@ string EngineCommand::GetTrace() const
 	return "EngineCommand stem: " + stem.GetTrace();
 }
 
+//////////////////////////// DesignationUsage ///////////////////////////////
+
+DesignationUsage::DesignationUsage( wstring name_, any loc ) :
+	Command(loc),
+	name( name_ )
+{
+}
+
+
+TreePtr<Node> DesignationUsage::OnParseEmbedded( TreePtr<Node> node, VNLangActions *vn )
+{
+		throw YY::VNLangParser::syntax_error(
+	     any_cast<YY::VNLangParser::location_type>(loc), 
+	     "Command designations only used at top level");
+}		
+
+
+string DesignationUsage::GetTrace() const
+{
+	return "DesignationUsage: " + ToASCII(name);
+}
+
 //////////////////////////// PatternCommand ///////////////////////////////
 
 PatternCommand::PatternCommand( TreePtr<Node> pattern_, any loc_ ) :

@@ -153,6 +153,15 @@ void VNSequence::RenderStep( int step_index, Render &render ) const
 }
 
 
+void VNSequence::RenderAsTopLevel( Render &render ) const
+{
+	string s;
+    for( shared_ptr<VNStep> vnt : steps )
+		s += vnt->GetName() + "\n";
+	render.WriteToFile( s );
+}
+
+
 TreeUpdater *VNSequence::GetTreeUpdater() const
 {
 	return tree_updater.get();

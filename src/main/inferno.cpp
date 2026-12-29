@@ -335,6 +335,12 @@ Inferno::Plan::Plan(Inferno *algo_) :
 			  algo->PatternDispatcher( bind(&Inferno::DoPatternRender, algo, _1, _2, _3, _4), 
 	                                   ReadArgs::pattern_render_index,
 	                                   ReadArgs::pattern_render_name );
+	          // Produce ONE top level if we were passed a directory
+	          if( ReadArgs::pattern_render_name.back()=='/' )
+			  {
+				  Render render( ReadArgs::pattern_render_name + "SequentialPhase.vn" );
+				  algo->vn_sequence->RenderAsTopLevel( render );
+			  }
           } } 
     );
     

@@ -45,6 +45,7 @@ public:
     void GenerateGraphRegions( int step_index, Graph &graph ) const;
     string GetStepName( int step_index ) const;
     void RenderStep( int step_index, Render &render ) const;
+    void RenderAsTopLevel( Render &render ) const;
 
     TreeUpdater *GetTreeUpdater() const;
     

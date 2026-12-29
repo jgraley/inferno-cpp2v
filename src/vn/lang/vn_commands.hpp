@@ -57,6 +57,19 @@ private:
 };
 
 
+class DesignationUsage : public Command
+{
+public:	
+	DesignationUsage( wstring name_, any loc );
+	TreePtr<Node> OnParseEmbedded( TreePtr<Node> node, VNLangActions *vn ) final; 
+		
+	string GetTrace() const final;
+	
+private:
+	const wstring name;
+};
+
+
 class PatternCommand : public Command
 {
 public:	
