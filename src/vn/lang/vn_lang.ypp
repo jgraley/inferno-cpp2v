@@ -383,13 +383,13 @@ compound_restrict : stuff ';' // stuff is expressional, so statementalise using 
 // Because there's no separator in {{code} expr} the prefix ops would conflict with infix that use same symbol,
 // so we'll need to complete a branch of the syntax for compounds with a copy of the unary VN operators (none are postfix).
 compound			: compound_clause										
-					| compound_clause compound_commands						{ $2.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($2); }
+					| compound_clause EMBED compound_commands				{ $3.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($3); }
 					
 compound_commands	: comp_script_command									{ $$.push_back( $1 ); }
 					| compound_commands comp_script_command					{ $$ = $1; $$.push_back($2); } 
 
-comp_script_command	: EMBED ENGINE_COMMAND compound_clause	   				{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
-					| EMBED ENGINE_COMMAND statement_clause	   				{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
+comp_script_command	: ENGINE_COMMAND compound_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ENGINE_COMMAND statement_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 compound_clause : compound_conj
@@ -700,7 +700,7 @@ statement_nc	: statement_nca
 				| arrival ':'											
 				| declaration		
 				| statement_clause
-				| statement_clause statement_commands						{ $2.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($2); }
+				| statement_clause EMBED statement_commands					{ $3.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($3); }
 				
 statement_nca	: bare_statement ';'										
 				| control_stmt_sign '(' ')' statement	
@@ -728,7 +728,7 @@ arrival		: ARRIVAL_KEYWORD
 statement_commands	: stmt_script_command 									{ $$.push_back($1); }
 					| statement_commands stmt_script_command				{ $$ = $1; $$.push_back($2); } 
 
-stmt_script_command	: EMBED ENGINE_COMMAND statemental_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
+stmt_script_command	: ENGINE_COMMAND statemental_clause	   				 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 statemental_clause	: statement_clause
@@ -784,12 +784,12 @@ expr_comma_op       : expr_no_comma_op
 expr_no_comma_op 	: expression
 				
 expression			: expression_clause
-					| expression_clause expression_commands					{ $2.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($2); }
+					| expression_clause EMBED expression_commands			{ $3.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($3); }
 
 expression_commands : expr_script_command 									{ $$.push_back($1); } 
 					| expression_commands expr_script_command				{ $$ = $1; $$.push_back($2); } 
 
-expr_script_command	: EMBED ENGINE_COMMAND expression_clause	   			{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
+expr_script_command	: ENGINE_COMMAND expression_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 expression_clause	: expression_conj

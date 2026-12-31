@@ -95,21 +95,17 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	                              Syntax::Production::VN_COMMAND;
 	                              
     bool need_embed = true;
-//    if( auto through_agent = TryAsAgentConst(through) )
-//		if( dynamic_cast<const EmbeddedSCRAgent *>(through_agent) )
-//			need_embed = false;
+    if( auto through_agent = TryAsAgentConst(through) )
+		if( dynamic_cast<const EmbeddedSCRAgent *>(through_agent) )
+			need_embed = false;
 
 	// We must render the through pattern, but it isn't part of the embedded C&R operation,
-	// so we want it to look like it isn't part of this node. So, we add a separator and 
-	// render the ꩜ as if a prefix operator. When parsing, the ꩜ needs to have PREFIX
-	// precedence and we'll have to recognise the pattern of the two productions.
+	// so we want it to look like it isn't part of this node. So, we add an embed operator and 
+	// render the ꩜  as a true prefix operator.
 	// All of this is contrived st when multiple ꩜ are chained via through pattern, 
-	// we get eg x⨟꩜y3⨟꩜y2⨟꩜y1 which avoids implying nesting. TODO make sure we 
-	// run them in the correct order, innermost first as implied by tree structure
-	// i.e. doing it on the unwind.
-	// Functional nesting i.e. chaining via stem should look like x⨟꩜(y⨟꩜z) which will 
-	// indent as required. If the ꩜<pattern> are a production it would be at 
-	// Boost(VN_COMMAND) to get left-association.
+	// we get eg x⇒꩜y1꩜y2꩜y3 which avoids implying nesting because nesting would require ⇒.
+	// Functional nesting i.e. chaining via stem should look like x⇒꩜(y⇒꩜z) which will 
+	// indent as required. 
 	return renderer->DoRenderPreserve( (TreePtr<Node>)(*GetThrough()), elt_prod, policy ) + 
 		   (need_embed ? "⇒" : "") +
 		   "꩜" + 
