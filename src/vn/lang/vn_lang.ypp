@@ -81,7 +81,7 @@
 	DESIGNATE_COMMAND 					        _("🏷")
 	ENGINE_COMMAND	 						    _("꩜")
 	ATTRIBUTE_COMMAND						    _("‡")
-	REPLAY_COMMAND										_("↻")
+	REPLAY_COMMAND								_("↻")
 	EMBED										_("⇒")
 	
 	OPEN_VN 							        _("⦅")
@@ -237,9 +237,9 @@ stmt_high
 %type <TreePtr<Node>> 				declarator_core pordi_element pordi_clause pordi_conj pordi	pordi_prefix pordi_primary
 %type <list<TreePtr<Node>>>			pordiation pordis
 %type <wstring> 					new_vn_name
-%type <list<shared_ptr<VN::Command>>>	commands sep_commands  
-%type <list<shared_ptr<VN::Command>>>	expression_commands statement_commands compound_commands //sing_stmt_commands
-%type <shared_ptr<VN::Command>>		script_command expr_script_command stmt_script_command comp_script_command 
+%type <list<shared_ptr<VN::Command>>>	top_level_commands  
+%type <list<shared_ptr<VN::Command>>>	expression_commands statement_commands compound_commands
+%type <shared_ptr<VN::Command>>		top_level_command expression_command statement_command compound_command anywhere_command
 %type <VN::Limit>					stuff_depth depth_stuff_scope
 %type <VN::Itemisation>				itemisation items_bare items_sep
 %type <VN::Item>					item
@@ -267,7 +267,7 @@ stmt_high
 %%
 
 // Column naming
-// x_boot is lowest prec for x. If VN commands allowed they are below boot
+// x_boot is lowest prec for x. If VN top_level_commands allowed they are below boot
 // Note: boot goes to clause not element, since element is for multiplicity
 // x_clause includes con/disjunction
 // x is the natural grammer for the construct, typically including terminator
@@ -284,20 +284,18 @@ stmt_high
 
 //////////////////////////////////// COMMANDS ///////////////////////////////////////////
 
-vnscript 		: commands 													{ vn->OnVNScript($1); }
+vnscript 			: top_level_commands 									{ vn->OnVNScript($1); }
      
-commands        : sep_commands												{ $$ = $1; }
-				
-sep_commands 	: sep_commands script_command								{ $$ = $1; $$.push_back($2); }	
-				| script_command											{ $$.push_back($1); }
-				| sep_commands DESIGNATE_COMMAND designation_command		{ $$ = $1; recogniser->AddGnomon($3); }	
-				| DESIGNATE_COMMAND designation_command						{ recogniser->AddGnomon($2); }
-			
-// Add more commands here
-script_command	: ENGINE_COMMAND unified_clause	   		 					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
-				| ENGINE_COMMAND '(' commands ')'  		 					{ ASSERTFAIL("TODO"); }
-				| ATTRIBUTE_COMMAND		  									{ $$ = make_shared<VN::AttributeCommand>(@$); }
-				| REPLAY_COMMAND new_vn_name	 							{ $$ = make_shared<VN::DesignationUsage>($2, @2); }
+top_level_commands	: top_level_command										{ $1->OnParseImmediate($$, vn, recogniser); }
+					| top_level_commands top_level_command					{ $$ = $1; $2->OnParseImmediate($$, vn, recogniser); }	
+								
+top_level_command	: ENGINE_COMMAND unified_clause	   		 				{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| ENGINE_COMMAND '(' top_level_commands ')'  		 	{ ASSERTFAIL("TODO"); }
+					| REPLAY_COMMAND new_vn_name	 						{ $$ = make_shared<VN::DesignationUsage>($2, @2); }
+					| DESIGNATE_COMMAND designation_command					{ $$ = make_shared<VN::DesignationCommand>($2, @1); }
+					| anywhere_command
+
+anywhere_command	: ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 // or here
 designation_command	: new_vn_name statement_clause	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
@@ -311,7 +309,7 @@ designation_command	: new_vn_name statement_clause	 	{ $$ = make_shared<VN::Desi
 					| new_vn_name qualifier_node		{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_QUAL); }
 					| new_vn_name ACC_NODE_KEYWORD	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_ACCESS); }
 					| new_vn_name PREPROCESSOR_ID_SIGN	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| new_vn_name '(' commands ')'		{ $$ = make_shared<VN::CommandDesignationGnomon>($1, $3); }
+					| new_vn_name '(' top_level_commands ')'		{ $$ = make_shared<VN::CommandDesignationGnomon>($1, $3); }
 
 //////////////////////////////////// ITEMISATION ///////////////////////////////////////////
 // For explicit/built-in nodes mostly
@@ -385,12 +383,12 @@ compound_restrict : stuff ';' // stuff is expressional, so statementalise using 
 compound			: compound_clause										
 					| compound_clause EMBED compound_commands				{ $3.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($3); }
 					
-compound_commands	: comp_script_command									{ $$.push_back( $1 ); }
-					| compound_commands comp_script_command					{ $$ = $1; $$.push_back($2); } 
+compound_commands	: compound_command										{ $1->OnParseImmediate($$, vn, recogniser); }
+					| compound_commands compound_command					{ $$ = $1; $2->OnParseImmediate($$, vn, recogniser); } 
 
-comp_script_command	: ENGINE_COMMAND compound_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+compound_command	: ENGINE_COMMAND compound_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 					| ENGINE_COMMAND statement_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
-					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
+					| anywhere_command		  					
 
 compound_clause : compound_conj
 				| compound_clause DISJUNCTION_OP compound_conj   			{ $$ = vn->OnDisjunction($1, $3); }
@@ -725,11 +723,11 @@ arrival		: ARRIVAL_KEYWORD
 			| declaring_label_id  			 								{ $$ = vn->OnLabel($1, @1); } 
 			| ANY_NODE_IN_COMPOUND 			 								{ $$ = vn->OnLabel(nullptr, @1); } 
 				
-statement_commands	: stmt_script_command 									{ $$.push_back($1); }
-					| statement_commands stmt_script_command				{ $$ = $1; $$.push_back($2); } 
+statement_commands	: statement_command 									{ $1->OnParseImmediate($$, vn, recogniser); }
+					| statement_commands statement_command					{ $$ = $1; $2->OnParseImmediate($$, vn, recogniser); } 
 
-stmt_script_command	: ENGINE_COMMAND statemental_clause	   				 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
-					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
+statement_command	: ENGINE_COMMAND statemental_clause	   				 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| anywhere_command	
 
 statemental_clause	: statement_clause
 					| compound_clause
@@ -786,11 +784,11 @@ expr_no_comma_op 	: expression
 expression			: expression_clause
 					| expression_clause EMBED expression_commands			{ $3.push_front(make_shared<VN::PatternCommand>($1, @1)); $$ = vn->OnEmbeddedCommands($3); }
 
-expression_commands : expr_script_command 									{ $$.push_back($1); } 
-					| expression_commands expr_script_command				{ $$ = $1; $$.push_back($2); } 
+expression_commands : expression_command 									{ $1->OnParseImmediate($$, vn, recogniser); } 
+					| expression_commands expression_command				{ $$ = $1; $2->OnParseImmediate($$, vn, recogniser); } 
 
-expr_script_command	: ENGINE_COMMAND expression_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
-					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
+expression_command	: ENGINE_COMMAND expression_clause	   					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+					| anywhere_command	
 
 expression_clause	: expression_conj
 					| expression_clause DISJUNCTION_OP expression_conj		{ $$ = vn->OnDisjunction($1, $3); }
@@ -989,7 +987,7 @@ ab_type			: type_for_decl ab_declarator 				 				{ $$ = vn->OnAbDeclType(@$, {},
        
 type_boot 		: type_clause
 
-// TODO commands here?
+// TODO top_level_commands here?
 
 type_clause		: type_conjunction
 				| type_clause DISJUNCTION_OP type_conjunction				{ $$ = vn->OnDisjunction($1, $3); }

@@ -10,6 +10,7 @@
 #include "tree/node_names.hpp"
 #include "vn_step.hpp"
 #include "vn_actions.hpp"
+#include "vn_recogniser.hpp"
 #include "vn_script.hpp"
 #include "agents/embedded_scr_agent.hpp"
 #include "vn/lang/vn_lang.ypp.hpp"
@@ -37,6 +38,12 @@ Command::~Command()
 }
 
 
+void Command::OnParseImmediate( list<shared_ptr<VN::Command>> &commands, VNLangActions *, VNLangRecogniser * )
+{
+	commands.push_back( shared_from_this() );
+}
+
+
 TreePtr<Node> Command::OnParseEmbedded( TreePtr<Node> node, VNLangActions *vn )
 {
 	if( node )
@@ -49,6 +56,26 @@ TreePtr<Node> Command::OnParseEmbedded( TreePtr<Node> node, VNLangActions *vn )
 
 void Command::Execute(const ScriptKit &kit) const
 {
+}
+
+//////////////////////////// DesignationCommand ///////////////////////////////
+
+DesignationCommand::DesignationCommand( shared_ptr<Gnomon> gnomon_, any loc_ ) :
+	Command(loc_),
+	gnomon( gnomon_ )
+{
+}
+
+
+void DesignationCommand::OnParseImmediate( list<shared_ptr<VN::Command>> &commands, VNLangActions *, VNLangRecogniser *recogniser )
+{
+	recogniser->AddGnomon( gnomon );
+}
+
+
+string DesignationCommand::GetTrace() const
+{
+	return "DesignationCommand";
 }
 
 //////////////////////////// EngineCommand ///////////////////////////////
