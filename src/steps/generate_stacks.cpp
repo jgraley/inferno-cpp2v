@@ -71,7 +71,7 @@ UseTempForReturnValue::UseTempForReturnValue()
     auto s_return = MakePatternNode<Return>();
     auto s_and = MakePatternNode<ConjunctionAgent, Expression>();
     s_return->return_value = s_and;
-    auto retval = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
+    auto retval = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance );
     auto type = MakePatternNode<Type>();
     retval->pattern = type;
     
@@ -79,7 +79,7 @@ UseTempForReturnValue::UseTempForReturnValue()
     auto cs_stuff = MakePatternNode<StuffAgent, Expression>(); // TODO the exclusion Stuff<GetDec<Local>> is too strong;
                                                                     // use Not<GetDec<Temp>>
     s_and->conjuncts = ( retval, cs_stuff );
-    auto cs_id = MakePatternNode<TransformOfAgent, AssetIdentifier>( &DeclarationOf::instance );
+    auto cs_id = MakePatternNode<TransformOfAgent, AssetIdentifier>( &FindAssetDeclaration::instance );
     cs_stuff->terminus = cs_id;
     auto cs_instance = MakeTreeNode<Instance>();
     cs_id->pattern = cs_instance;

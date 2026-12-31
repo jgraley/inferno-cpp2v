@@ -60,7 +60,7 @@ CleanupStatementExpression::CleanupStatementExpression() // LIMITAION: decls in 
     auto body = MakePatternNode<StarAgent, Statement>();
     auto decls = MakePatternNode<StarAgent, Declaration>();
     auto r_temp = MakePatternNode<Instance>();
-    auto last = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
+    auto last = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance );
     auto r_temp_id = MakePatternNode<BuildSpecificAssetIdentifierAgent>("result");
     auto r_assign = MakePatternNode<Assign>();
     auto overlay = MakePatternNode<DeltaAgent, Expression>();
@@ -409,7 +409,7 @@ CleanupVoidStatementExpression::CleanupVoidStatementExpression()
     auto decls = MakePatternNode<StarAgent, Declaration>();
     auto stmts = MakePatternNode<StarAgent, Statement>();
     auto last = MakePatternNode<NegationAgent, Statement>();
-    auto sx_expr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
+    auto sx_expr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance );
     auto sx_type_not = MakePatternNode<NegationAgent, Type>();
     auto sx_void = MakePatternNode<Void>();
     auto r_comp = MakePatternNode<Compound>();
@@ -437,7 +437,7 @@ CleanupUnusedMembers::CleanupUnusedMembers()
     auto nested_array = MakePatternNode<StuffAgent, Type>();
     auto sx_not = MakePatternNode<NegationAgent, Type>();
     auto sx_any = MakePatternNode<DisjunctionAgent, Type>();
-    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &TypeDeclarationOf::instance ); // TODO should be modulo typedefs
+    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &FindTypeDeclaration::instance ); // TODO should be modulo typedefs
     auto id = MakePatternNode<AssetIdentifier>();
     auto stuff1 = MakePatternNode<StuffAgent, Scope>();
     auto s_stuff2 = MakePatternNode<StuffAgent, Scope>();
@@ -487,7 +487,7 @@ CleanupUnusedGlobals::CleanupUnusedGlobals()
     auto nested_array = MakePatternNode<StuffAgent, Type>();
     auto sx_not = MakePatternNode<NegationAgent, Type>();
     auto sx_any = MakePatternNode<DisjunctionAgent, Type>();
-    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &TypeDeclarationOf::instance ); // TODO should be modulo typedefs
+    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &FindTypeDeclaration::instance ); // TODO should be modulo typedefs
     auto id = MakePatternNode<AssetIdentifier>();
     auto stuff1 = MakePatternNode<StuffAgent, Scope>();
     auto s_stuff2 = MakePatternNode<StuffAgent, Scope>();
@@ -538,7 +538,7 @@ CleanupUnusedLocals::CleanupUnusedLocals()
     auto nested_array = MakePatternNode<StuffAgent, Type>();
     auto sx_not = MakePatternNode<NegationAgent, Type>();
     auto sx_any = MakePatternNode<DisjunctionAgent, Type>();
-    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &TypeDeclarationOf::instance ); // TODO should be modulo typedefs
+    auto getdecl = MakePatternNode<TransformOfAgent, TypeIdentifier>( &FindTypeDeclaration::instance ); // TODO should be modulo typedefs
     auto id = MakePatternNode<AssetIdentifier>();
     auto stuff1 = MakePatternNode<StuffAgent, Scope>();
     auto s_stuff2 = MakePatternNode<StuffAgent, Scope>();

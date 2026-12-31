@@ -272,8 +272,8 @@ AddStateEnumVar::AddStateEnumVar()
     auto ls_sub = MakePatternNode<Subscript>();
     auto lr_sub = MakePatternNode<Subscript>();
     auto array = MakePatternNode<AssetIdentifier>();
-    auto s_index = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance );
-    auto type = MakePatternNode<Integral>(); // TODO use the enum type, and ensure properly supported in TypeOf
+    auto s_index = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance );
+    auto type = MakePatternNode<Integral>(); // TODO use the enum type, and ensure properly supported in DetermineType
     
     ls_goto->destination = ls_sub;
     ls_sub->destination = array;

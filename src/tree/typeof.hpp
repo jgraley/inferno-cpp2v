@@ -13,7 +13,7 @@ namespace CPPTree
 };
 
 // Really a GetTypeOf class, but named for the way it appears in pattern graphs
-class TypeOf : public Transformation
+class DetermineType : public Transformation
 {
 public:
     class UnsupportedMismatch : public Mismatch {};
@@ -41,7 +41,6 @@ public:
     AugTreePtr<CPPTree::Type> Get( const TransKit &kit, AugTreePtr<CPPTree::Expression> o ) const;
 
 	bool ActsOnType() const override;
-	string GetReversedName() const override;
 
 private:    
     AugTreePtr<CPPTree::Type> GetRegularOperator( const TransKit &kit, AugTreePtr<CPPTree::Operator> op, list<AugTreePtr<CPPTree::Type>> optypes ) const;
@@ -51,7 +50,7 @@ private:
     AugTreePtr<CPPTree::Type> GetLiteral( const TransKit &kit, AugTreePtr<CPPTree::Literal> l ) const;
     
 public:
-    static TypeOf instance; 
+    static DetermineType instance; 
 };
 
 extern Transformation *TryGetTransformationInstanceByName( string ascii_text );

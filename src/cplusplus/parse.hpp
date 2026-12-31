@@ -1150,7 +1150,7 @@ private:
         auto c = MakeTreeNode<Call>();
         c->callee = callee;
 
-        TreePtr<Node> t = TypeOf::instance(callee, all_decls).GetTreePtr();
+        TreePtr<Node> t = DetermineType::instance(callee, all_decls).GetTreePtr();
 		c->argumentation = CreateMapArgumentation(args, t);
 
         return c;
@@ -1709,7 +1709,7 @@ private:
         }
 
         // Find the specified member in the record implied by the expression on the left of .
-        TreePtr<Node> tbase = TypeOf::instance( a->object, all_decls ).GetTreePtr();
+        TreePtr<Node> tbase = DetermineType::instance( a->object, all_decls ).GetTreePtr();
         ASSERT( tbase )(a->object)(" on left of ./-> is NULL");
         TreePtr<TypeIdentifier> tibase = DynamicTreePtrCast<TypeIdentifier>(tbase);
         ASSERT( tibase )(tbase)(" on left of ./-> is not a TypeIdentifier");
@@ -1963,7 +1963,7 @@ private:
             ASSERT(0)("typeof() only supported on types at the moment");
             // TODO This is wrong because we'll multi-parent the type subtree; need to duplicate
             // or maybe add an alternative node and convert in a raising step.
-            p->argument = TreePtr<Type>::DynamicCast( TypeOf::instance( hold_expr.FromRaw(TyOrEx), all_decls ).GetTreePtr() );
+            p->argument = TreePtr<Type>::DynamicCast( DetermineType::instance( hold_expr.FromRaw(TyOrEx), all_decls ).GetTreePtr() );
         }
         return hold_expr.ToRaw( p );
     }

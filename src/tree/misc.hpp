@@ -18,7 +18,7 @@ namespace CPPTree
 // TODO refactor this away
 AugTreePtr<CPPTree::Identifier> GetIdentifierOfDeclaration( AugTreePtr<CPPTree::Declaration> d );
 
-class BaseDeclarationOf : public Transformation
+class FindDeclarationBase : public Transformation
 {
 public:
     class DeclarationNotFound : public ::Mismatch {};
@@ -29,12 +29,11 @@ public:
 
 
 // Version for use with instance ids, returns Instance etc
-class DeclarationOf : public BaseDeclarationOf
+class FindAssetDeclaration : public FindDeclarationBase
 {
 public:
 	bool ActsOnType() const override;
-	string GetReversedName() const override;
-    static DeclarationOf instance;
+    static FindAssetDeclaration instance;
 };
 
 
@@ -42,12 +41,11 @@ public:
 // At present the only reason we have differently named classes is to differentiate 
 // during parsing, so we know if we're working on a type or a normal.
 // But real differences could develop, no reason for them not to.
-class TypeDeclarationOf : public BaseDeclarationOf
+class FindTypeDeclaration : public FindDeclarationBase
 {
 public:
 	bool ActsOnType() const override;
-	string GetReversedName() const override;
-    static TypeDeclarationOf instance;
+    static FindTypeDeclaration instance;
 };
 
 

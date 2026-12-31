@@ -286,7 +286,6 @@ public:
                                           AugTreePtr<Node> node ) const;    // Root of the subtree we want to modify     
                                           
 	virtual bool ActsOnType() const = 0;
-	virtual string GetReversedName() const = 0;
 };
 
 #endif

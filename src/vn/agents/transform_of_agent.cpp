@@ -353,7 +353,7 @@ string TransformOfAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 {
 	(void)surround_prod;
 	return "⤨" + 
-	       transformation->GetReversedName() + 
+	       transformation->GetName() + 
 	       " " + 
 	       renderer->DoRender( &pattern, Syntax::Production::PREFIX, policy );
 } 

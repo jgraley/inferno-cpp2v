@@ -810,8 +810,8 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // NOTE
 // Lots of conflicts incl around declarators resolved by making pre-restriction refuse to switch between
-// type and norm. This breaks DeclarationOf which was trying to be unified (the PR was supposed to disambiguate).
-// fix is to split DeclarationOf and TypeDeclarationOf, then because TypeDeclarationOf converts from type
+// type and norm. This breaks FindAssetDeclaration which was trying to be unified (the PR was supposed to disambiguate).
+// fix is to split FindAssetDeclaration and FindTypeDeclaration, then because FindTypeDeclaration converts from type
 // to normal we have to put VN brackets around its argument making it a promary. To make life easier in the
 // future, doing this to all the VN prefix ops that can switch between type and norm. Stuff is tricky, 1.
 // we like the prefix syntax without any braces at all, but braces are likely needed for unified argument

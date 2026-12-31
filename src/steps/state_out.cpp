@@ -197,7 +197,7 @@ AddGotoBeforeLabel::AddGotoBeforeLabel() // TODO really slow!!11
 static TreePtr<Statement> MakeResetAssignmentPattern()
 {
     auto ass = MakePatternNode<Assign>();
-    auto decl = MakePatternNode<TransformOfAgent, AssetIdentifier>( &DeclarationOf::instance );
+    auto decl = MakePatternNode<TransformOfAgent, AssetIdentifier>( &FindAssetDeclaration::instance );
     decl->pattern = MakePatternNode<Local>();
     ass->operands = (decl, MakePatternNode<Literal>());    
     return ass;

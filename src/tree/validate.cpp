@@ -67,15 +67,15 @@ void Validate::operator()( TreePtr<Node> root,
             //TRACE("validating finality of ")(*x)(" as %d\n", (int)x->IsFinal() );
             ASSERT( x->IsFinal() )( "Found intermediate (non-final) node ")(*x)(" at ")(wit);
 
-            // Check that we can successfully call TypeOf on every Expression
+            // Check that we can successfully call DetermineType on every Expression
             if( context )
             {
                 if(TreePtr<Expression> e = DynamicTreePtrCast<Expression>(x) )
-                    (void)TypeOf::instance(AugTreePtr<Expression>(e), context);
+                    (void)DetermineType::instance(AugTreePtr<Expression>(e), context);
 
                 // Check that every identifier has a declaration
                 if( TreePtr<AssetIdentifier> ii = DynamicTreePtrCast<AssetIdentifier>(x) )
-                    (void)DeclarationOf()(AugTreePtr<AssetIdentifier>(ii), context);
+                    (void)FindAssetDeclaration()(AugTreePtr<AssetIdentifier>(ii), context);
             }
 
             // if x is missing its NODE_FUNCTIONS macro, then the Clone we get (y) will be a clone

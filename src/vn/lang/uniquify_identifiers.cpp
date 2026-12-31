@@ -359,9 +359,9 @@ UniquifyNames::NodeToNameMap UniquifyNames::UniquifyAll( const TransKit &kit, Tr
 			try
 			{		
 				if( node->IsSpecificIdentifier() )
-				    DeclarationOf().TryApplyTransformation( kit, node );
+				    FindAssetDeclaration().TryApplyTransformation( kit, node );
 			}
-			catch(DeclarationOf::DeclarationNotFound &)
+			catch(FindAssetDeclaration::DeclarationNotFound &)
 			{
 				// An undeclared indentifier cannot safely be renamed and so must have a non-empty name
 				if( node->GetIdentifierName().empty() )

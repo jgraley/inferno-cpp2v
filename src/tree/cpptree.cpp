@@ -552,11 +552,11 @@ Orderable::Diff SpecificIdentifier::OrderCompare3WayCovariant( const Orderable &
 
 TreePtr<Node> SpecificIdentifier::TryGetDeclarer(const VN::RendererInterface *renderer) try
 {
-	TreePtr<Node> declarer = DeclarationOf().TryApplyTransformation(*renderer->GetTransKit(), TreePtrThis()).GetTreePtr();
+	TreePtr<Node> declarer = FindAssetDeclaration().TryApplyTransformation(*renderer->GetTransKit(), TreePtrThis()).GetTreePtr();
 	ASSERT(declarer);
 	return declarer;
 }
-catch( BaseDeclarationOf::DeclarationNotFound &dnf )
+catch( FindDeclarationBase::DeclarationNotFound &dnf )
 {			
 	return nullptr; // TODO #929 cannot tell if not declared
 }
@@ -812,7 +812,7 @@ TreePtr<Argumentation> MapArgumentation::ConvertToSeqIfPolicyAllows(TreePtr<Expr
 	Sequence<Declaration> decl_sequence;   	
 	try
 	{
-		TreePtr<Type> callee_type = TypeOf::instance.Get(*renderer->GetTransKit(), callee).GetTreePtr();
+		TreePtr<Type> callee_type = DetermineType::instance.Get(*renderer->GetTransKit(), callee).GetTreePtr();
 		ASSERT( callee_type );
 		// Convert f->params from Parameters to Declarations and settle on an arbitrary 
 		// ordering. This needs to be the same on each visit with a given callee.
@@ -820,28 +820,28 @@ TreePtr<Argumentation> MapArgumentation::ConvertToSeqIfPolicyAllows(TreePtr<Expr
 			for( auto param : f->params )
 				decl_sequence.push_back(param); 
 	}
-	catch( TypeOf::TypelessDeclUnsupportedMismatch &tdus )
+	catch( DetermineType::TypelessDeclUnsupportedMismatch &tdus )
 	{
 		// Try to deal with XStructors and Resources in general which won't typeof
-		// Note that when TypeOf acts on a function it calls DeclarationOf anyway. So 
+		// Note that when DetermineType acts on a function it calls FindAssetDeclaration anyway. So 
 		// why not: 
-		// - TypeOf that stops at identifier - only on outermost level eg it goes though id of a pointer that's being dereferenced
-		// - DeclarationOf
+		// - DetermineType that stops at identifier - only on outermost level eg it goes though id of a pointer that's being dereferenced
+		// - FindAssetDeclaration
 		// - Grab the type if it's an instance otherwise use directly
-		TreePtr<Node> n = DeclarationOf().TryApplyTransformation(*renderer->GetTransKit(), callee).GetTreePtr();
+		TreePtr<Node> n = FindAssetDeclaration().TryApplyTransformation(*renderer->GetTransKit(), callee).GetTreePtr();
 		ASSERT(n);
 		ASSERT(TreePtr<XStructor>::DynamicCast(n));
 		if( auto cd = TreePtr<Constructor>::DynamicCast(n) )  
 			for( auto param : cd->params )
 				decl_sequence.push_back(param); 
 	}
-	catch( BaseDeclarationOf::DeclarationNotFound &dnf )
+	catch( FindDeclarationBase::DeclarationNotFound &dnf )
 	{
 		throw RefuseDueUndeclared(callee);
 	}
 	catch( ::Mismatch &ex )
 	{
-		ASSERT(false)("TypeOf failure: ")(ex.what())(" on ")(callee);
+		ASSERT(false)("DetermineType failure: ")(ex.what())(" on ")(callee);
 	}	
 
 	// Determine args sequence using param sequence

@@ -668,10 +668,10 @@ bool Render::IsDeclared( TreePtr<Identifier> id )
 {
     try
     {
-        DeclarationOf().TryApplyTransformation( trans_kit, id );
+        FindAssetDeclaration().TryApplyTransformation( trans_kit, id );
         return true;
     }
-    catch(DeclarationOf::DeclarationNotFound &)
+    catch(FindAssetDeclaration::DeclarationNotFound &)
     {
         return false;               
     }

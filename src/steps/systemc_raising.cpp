@@ -83,7 +83,7 @@ RaiseSCDynamic::RaiseSCDynamic( TreePtr<SCDynamicFunction> r_dynamic )
     auto s_arg = MakePatternNode< IdValuePair >();
     auto s_token = MakePatternNode< SpecificAssetIdentifierByNameAgent >( r_dynamic->GetLoweredIdOrMacroName() ); 
     auto s_param_id = MakePatternNode< SpecificAssetIdentifierByNameAgent >( "p1" ); 
-    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance ); 
+    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance ); 
                     
     s_call->callee = s_token;       
     s_call->argumentation = s_args;
@@ -272,7 +272,7 @@ RaiseSCNotifyImmediate::RaiseSCNotifyImmediate()
     auto s_event = MakePatternNode<Event>();
     auto r_notify = MakePatternNode<NotifyImmediate>();
     auto s_token = MakePatternNode< SpecificAssetIdentifierByNameAgent >( r_notify->GetLoweredIdOrMacroName() );                
-    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance ); 
+    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance ); 
     //MakePatternNode< Expression > eexpr; 
             
     s_call->callee = s_lookup;
@@ -299,7 +299,7 @@ RaiseSCNotifyDelta::RaiseSCNotifyDelta()
     auto s_zero_token = MakePatternNode< SpecificAssetIdentifierByNameAgent >( "SC_ZERO_TIME" );                
     auto s_arg_id = MakePatternNode< SpecificAssetIdentifierByNameAgent >( "p1" ); 
     auto s_token = MakePatternNode< SpecificAssetIdentifierByNameAgent >( r_notify->GetLoweredIdOrMacroName() );                
-    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance ); 
+    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance ); 
     //MakePatternNode< Expression > eexpr; 
             
     s_call->callee = s_lookup;

@@ -25,7 +25,7 @@ AugTreePtr<Identifier> GetIdentifierOfDeclaration( AugTreePtr<Declaration> d )
 }
 
     
-AugTreePtr<Node> BaseDeclarationOf::TryApplyTransformation( const TransKit &kit, AugTreePtr<Node> node ) const try
+AugTreePtr<Node> FindDeclarationBase::TryApplyTransformation( const TransKit &kit, AugTreePtr<Node> node ) const try
 {    
     set<AugTreePtr<Node>> declarers = kit.utils->GetDeclarers( node );
     //FTRACE(node)(" declared by ")(declarers)("\n");
@@ -52,45 +52,33 @@ catch( TransUtilsInterface::UnknownNode &)
 }
    
     
-bool DeclarationOf::ActsOnType() const
+bool FindAssetDeclaration::ActsOnType() const
 {
 	return false;
 }
 
 
-string DeclarationOf::GetReversedName() const
-{
-	return "HasDeclaration";
-}
-
-
 // TODO Use these instead of constructing a temp (could contain lookup tables etc in the future)
-DeclarationOf DeclarationOf::instance; 
+FindAssetDeclaration FindAssetDeclaration::instance; 
 
 
-bool TypeDeclarationOf::ActsOnType() const
+bool FindTypeDeclaration::ActsOnType() const
 {
 	return true;
 }
 
 
-string TypeDeclarationOf::GetReversedName() const
-{
-	return "HasTypeDeclaration";
-}
-
-
-TypeDeclarationOf TypeDeclarationOf::instance; 
+FindTypeDeclaration FindTypeDeclaration::instance; 
 
 // Look for a record, skipping over typedefs. Returns nullptr if not a record.
 AugTreePtr<Record> TryGetRecordDeclaration( const TransKit &kit, AugTreePtr<TypeIdentifier> id )
 {
-    AugTreePtr<Node> ut = DeclarationOf().TryApplyTransformation( kit, id );
+    AugTreePtr<Node> ut = FindAssetDeclaration().TryApplyTransformation( kit, id );
     while( auto td = AugTreePtr<Typedef>::DynamicCast(ut) )
     {
         auto ti = AugTreePtr<TypeIdentifier>::DynamicCast( GET_CHILD(td, type) );
         if(ti)
-            ut = DeclarationOf().TryApplyTransformation( kit, ti );
+            ut = FindAssetDeclaration().TryApplyTransformation( kit, ti );
         else
             return AugTreePtr<Record>(); // not a record
     }
@@ -122,7 +110,7 @@ AugTreePtr<Instance> FindMemberByName( const TransKit &kit, AugTreePtr<Record> r
     {
         FOR_AUG_CONTAINER( ir, bases, [&](AugTreePtr<Base> b_atp)
         {
-            AugTreePtr<Node> ut = DeclarationOf().TryApplyTransformation( kit, GET_CHILD(b_atp, record) );
+            AugTreePtr<Node> ut = FindAssetDeclaration().TryApplyTransformation( kit, GET_CHILD(b_atp, record) );
             auto ir = AugTreePtr<InheritanceRecord>::DynamicCast(ut);
             ASSERT(ir);
             if( AugTreePtr<Instance> i_in_base = FindMemberByName( kit, ir, name ) )

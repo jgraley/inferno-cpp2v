@@ -319,7 +319,7 @@ LowerSCNotifyImmediate::LowerSCNotifyImmediate()
     auto r_lookup = MakePatternNode<Lookup>();
     auto r_event = MakePatternNode<Event>();
     auto r_token = MakePatternNode< SpecificAssetIdentifier >( s_notify->GetLoweredIdOrMacroName() );                
-    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance ); 
+    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance ); 
     //MakePatternNode< Expression > eexpr; 
             
     s_notify->event = eexpr;
@@ -338,7 +338,7 @@ LowerSCNotifyImmediate::LowerSCNotifyImmediate()
 LowerSCNotifyDelta::LowerSCNotifyDelta(TreePtr<CPPTree::AssetIdentifier> zero_time_id)
 {
     auto s_notify = MakePatternNode<NotifyDelta>();
-    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &TypeOf::instance ); 
+    auto eexpr = MakePatternNode<TransformOfAgent, Expression>( &DetermineType::instance ); 
     auto event = MakePatternNode<Event>();
     
     auto r_call = MakePatternNode<Call>();

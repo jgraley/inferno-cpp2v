@@ -24,6 +24,6 @@ private:
 };
 
 // TODO
-// - All expressions to be TypeOf()-able
+// - All expressions to be DetermineType()-able
 
 #endif

@@ -10,7 +10,7 @@ using namespace CPPTree;
 
 #define INT 0
 
-AugTreePtr<Node> TypeOf::TryApplyTransformation( const TransKit &kit, AugTreePtr<Node> node ) const
+AugTreePtr<Node> DetermineType::TryApplyTransformation( const TransKit &kit, AugTreePtr<Node> node ) const
 {
     auto e = AugTreePtr<CPPTree::Expression>::DynamicCast(node);
     AugTreePtr<Node> n;
@@ -20,13 +20,13 @@ AugTreePtr<Node> TypeOf::TryApplyTransformation( const TransKit &kit, AugTreePtr
 }
 
 
-AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expression> o ) const
+AugTreePtr<CPPTree::Type> DetermineType::Get( const TransKit &kit, AugTreePtr<Expression> o ) const
 {
     ASSERT(o);
     
     if( auto ii = AugTreePtr<SpecificAssetIdentifier>::DynamicCast(o) ) // object or function instance
     {        
-        AugTreePtr<Node> n = DeclarationOf().TryApplyTransformation(kit, ii);
+        AugTreePtr<Node> n = FindAssetDeclaration().TryApplyTransformation(kit, ii);
         auto i = AugTreePtr<Instance>::DynamicCast(n);
         if( !i )
 			throw TypelessDeclUnsupportedMismatch();
@@ -153,27 +153,21 @@ AugTreePtr<CPPTree::Type> TypeOf::Get( const TransKit &kit, AugTreePtr<Expressio
     else 
     {
         throw UnsupportedExpressionMismatch();
-        //ASSERT(0)("Unknown expression ")(*o)(", please add to TypeOf class");
+        //ASSERT(0)("Unknown expression ")(*o)(", please add to DetermineType class");
         //ASSERTFAIL("");
     }
 }
 
 
-bool TypeOf::ActsOnType() const
+bool DetermineType::ActsOnType() const
 {
 	return false;
 }
 
 
-string TypeOf::GetReversedName() const
-{
-	return "HasType";
-}
-
-
 // Just discover the type of operators, where the types of the operands have already been determined
 // Note we always get a Sequence, even when the operator is commutative
-AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> optypes ) const
+AugTreePtr<CPPTree::Type> DetermineType::GetRegularOperator( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> optypes ) const
 {
     // Lower types that masquerade as other types in preparation for operand analysis
     // - References go to the referenced type
@@ -237,13 +231,13 @@ AugTreePtr<CPPTree::Type> TypeOf::GetRegularOperator( const TransKit &kit, AugTr
     else
     {
         throw UnsupportedOperatorMismatch();
-        //ASSERT(0)("Unknown operator ")(*op)(" (not in operator_data.inc), please add to TypeOf class");
+        //ASSERT(0)("Unknown operator ")(*op)(" (not in operator_data.inc), please add to DetermineType class");
         //ASSERTFAIL("");
     }
 }
 
 
-AugTreePtr<CPPTree::Type> TypeOf::GetStandard( const TransKit &kit, list<AugTreePtr<Type>> &optypes ) const
+AugTreePtr<CPPTree::Type> DetermineType::GetStandard( const TransKit &kit, list<AugTreePtr<Type>> &optypes ) const
 {
     list<AugTreePtr<Numeric>> nums;
     for( AugTreePtr<Type> optype : optypes )
@@ -254,14 +248,14 @@ AugTreePtr<CPPTree::Type> TypeOf::GetStandard( const TransKit &kit, list<AugTree
 
     throw NumericalOperatorUsageMismatch1();
 //    if( optypes.size() == 2 )
-//        ASSERT(0)("Standard operator unknown usage, please add to TypeOf class");
+//        ASSERT(0)("Standard operator unknown usage, please add to DetermineType class");
 //    else
-//        ASSERT(0)("Standard operator unknown usage, please add to TypeOf class");
+//        ASSERT(0)("Standard operator unknown usage, please add to DetermineType class");
 //    ASSERTFAIL();
 }
 
 
-AugTreePtr<CPPTree::Type> TypeOf::GetStandardOnNumerics( const TransKit &kit, list<AugTreePtr<Numeric>> &optypes ) const
+AugTreePtr<CPPTree::Type> DetermineType::GetStandardOnNumerics( const TransKit &kit, list<AugTreePtr<Numeric>> &optypes ) const
 {
     // Start the width and signedness as per regular "int" since this is the
     // minimum result type for standard operators
@@ -287,7 +281,7 @@ AugTreePtr<CPPTree::Type> TypeOf::GetStandardOnNumerics( const TransKit &kit, li
         auto intop = AugTreePtr<Integral>::DynamicCast(optype);
         if( !intop )
             throw NumericalOperatorUsageMismatch2();
-        //ASSERT( intop )(*optype)(" is not Floating or Integral, please add to TypeOf class" );
+        //ASSERT( intop )(*optype)(" is not Floating or Integral, please add to DetermineType class" );
 
         // Do a max algorithm on the width
         auto siwidth = AugTreePtr<SpecificInteger>::DynamicCast(GET_CHILD(intop, width));
@@ -307,7 +301,7 @@ AugTreePtr<CPPTree::Type> TypeOf::GetStandardOnNumerics( const TransKit &kit, li
         else
         {
             throw NumericalOperatorUsageMismatch4();
-            //ASSERT( 0 )(*intop)(" is not Signed or Unsigned, please add to TypeOf class");
+            //ASSERT( 0 )(*intop)(" is not Signed or Unsigned, please add to DetermineType class");
         }
     }
 
@@ -335,7 +329,7 @@ AugTreePtr<CPPTree::Type> TypeOf::GetStandardOnNumerics( const TransKit &kit, li
 }
 
 
-AugTreePtr<CPPTree::Type> TypeOf::GetSpecial( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> &optypes ) const
+AugTreePtr<CPPTree::Type> DetermineType::GetSpecial( const TransKit &kit, AugTreePtr<Operator> op, list<AugTreePtr<Type>> &optypes ) const
 {
     if( AugTreePtr<Dereference>::DynamicCast(op) )
     {
@@ -361,13 +355,13 @@ AugTreePtr<CPPTree::Type> TypeOf::GetSpecial( const TransKit &kit, AugTreePtr<Op
     else
     {
         throw UnsupportedSpecialMismatch();
-        //ASSERT(0)("Unknown SPECIAL operator ")(*op)(", please add to TypeOf class");
+        //ASSERT(0)("Unknown SPECIAL operator ")(*op)(", please add to DetermineType class");
         //ASSERTFAIL("");
     }
 }
 
 
-AugTreePtr<CPPTree::Type> TypeOf::GetLiteral( const TransKit &kit, AugTreePtr<Literal> l ) const
+AugTreePtr<CPPTree::Type> DetermineType::GetLiteral( const TransKit &kit, AugTreePtr<Literal> l ) const
 {
     if( auto si = AugTreePtr<SpecificInteger>::DynamicCast(l) )
     {
@@ -408,23 +402,23 @@ AugTreePtr<CPPTree::Type> TypeOf::GetLiteral( const TransKit &kit, AugTreePtr<Li
     else
     {
         throw UnsupportedLiteralMismatch();
-        //ASSERT(0)("Unknown literal ")(*l)(", please add to TypeOf class");
+        //ASSERT(0)("Unknown literal ")(*l)(", please add to DetermineType class");
         //ASSERTFAIL("");
     }
 }
 
 
-TypeOf TypeOf::instance; 
+DetermineType DetermineType::instance; 
 
 
 Transformation *TryGetTransformationInstanceByName( string ascii_text )
 {
-	if( ascii_text==TypeOf::instance.GetReversedName() )
-		return &TypeOf::instance;
-	else if( ascii_text==DeclarationOf::instance.GetReversedName() )
-		return &DeclarationOf::instance;		
-	else if( ascii_text==TypeDeclarationOf::instance.GetReversedName() )
-		return &TypeDeclarationOf::instance;
+	if( ascii_text==DetermineType::instance.GetName() )
+		return &DetermineType::instance;
+	else if( ascii_text==FindAssetDeclaration::instance.GetName() )
+		return &FindAssetDeclaration::instance;		
+	else if( ascii_text==FindTypeDeclaration::instance.GetName() )
+		return &FindTypeDeclaration::instance;
 	else 
 	    return nullptr; // Failure
 }	
