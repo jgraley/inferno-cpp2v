@@ -115,6 +115,7 @@
 	ELSE_KEYWORD					 			// eg else
 	NOP 									    _("⛒")
 	CTOR_ID_IS									_("⊙")
+	REPLAY										_("↻")
 	
 <string>	C_PRE_OR_INFIX_OP				_("prefix/infix operator")
 <string>    C_PRE_OR_POSTFIX_OP 			_("prefix/postfix operator")
@@ -293,7 +294,7 @@ sep_commands 	: sep_commands script_command								{ $$ = $1; $$.push_back($2); 
 // Add more commands here
 script_command	: ENGINE_COMMAND unified_clause	   		 					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
 				| ATTRIBUTE_COMMAND		  									{ $$ = make_shared<VN::AttributeCommand>(@$); }
-				| new_vn_name	 											{ $$ = make_shared<VN::DesignationUsage>($1, @1); }
+				| REPLAY new_vn_name	 									{ $$ = make_shared<VN::DesignationUsage>($2, @2); }
 
 // or here
 designation_command	: new_vn_name statement_clause	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }

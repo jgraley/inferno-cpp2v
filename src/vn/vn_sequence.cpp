@@ -157,7 +157,7 @@ void VNSequence::RenderAsTopLevel( Render &render ) const
 {
 	string s;
     for( shared_ptr<VNStep> vnt : steps )
-		s += vnt->GetName() + "\n";
+		s += "↻" + vnt->GetName() + "\n";
 	render.WriteToFile( s );
 }
 
