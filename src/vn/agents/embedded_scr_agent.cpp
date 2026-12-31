@@ -93,20 +93,26 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	Syntax::Production elt_prod = (IsStatemental() || Syntax::IsRequireSemicolon(surround_prod)) ? 
 	                              Syntax::Production::VN_COMMAND_SEMICOLON : 
 	                              Syntax::Production::VN_COMMAND;
+	                              
+    bool need_embed = true;
+//    if( auto through_agent = TryAsAgentConst(through) )
+//		if( dynamic_cast<const EmbeddedSCRAgent *>(through_agent) )
+//			need_embed = false;
 
 	// We must render the through pattern, but it isn't part of the embedded C&R operation,
 	// so we want it to look like it isn't part of this node. So, we add a separator and 
 	// render the ꩜ as if a prefix operator. When parsing, the ꩜ needs to have PREFIX
 	// precedence and we'll have to recognise the pattern of the two productions.
 	// All of this is contrived st when multiple ꩜ are chained via through pattern, 
-	// we get eg x⨟꩜y3⨟꩜y2⨟꩜y1 which avoids impying nesting. TODO make sure we 
+	// we get eg x⨟꩜y3⨟꩜y2⨟꩜y1 which avoids implying nesting. TODO make sure we 
 	// run them in the correct order, innermost first as implied by tree structure
 	// i.e. doing it on the unwind.
 	// Functional nesting i.e. chaining via stem should look like x⨟꩜(y⨟꩜z) which will 
-	// indent as required. If the ꩜<pattern> aere a production it would be at 
+	// indent as required. If the ꩜<pattern> are a production it would be at 
 	// Boost(VN_COMMAND) to get left-association.
 	return renderer->DoRenderPreserve( (TreePtr<Node>)(*GetThrough()), elt_prod, policy ) + 
-		   "⇒꩜" + 
+		   (need_embed ? "⇒" : "") +
+		   "꩜" + 
 		   renderer->DoRenderPreserve( search_pattern, elt_prod, policy ); // Left-associative 
 }    
        
