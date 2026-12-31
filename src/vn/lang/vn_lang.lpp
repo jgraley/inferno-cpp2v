@@ -61,6 +61,8 @@ node_name               ({ascii_name}|::)*
 ꩜				{ return YY::VNLangParser::make_ENGINE_COMMAND(location()); };
 ‡				{ return YY::VNLangParser::make_ATTRIBUTE_COMMAND(location()); };
 🏷				{ return YY::VNLangParser::make_DESIGNATE_COMMAND(location()); }; // ⪮ for global see #941
+↻				{ return YY::VNLangParser::make_REPLAY_COMMAND(location()); } 
+⇒				{ return YY::VNLangParser::make_EMBED(location()); } 
 〔				{ return YY::VNLangParser::make_OPEN_MAP_CALL(location()); };
  〕				{ return YY::VNLangParser::make_CLOSE_MAP_CALL(location()); };
 ⦂				{ return YY::VNLangParser::make_MAP_ARG_OP(location()); };
@@ -87,7 +89,6 @@ node_name               ({ascii_name}|::)*
 ☆				{ return YY::VNLangParser::make_RESTRICTED_STAR(location()); } 
 ⛒				{ return YY::VNLangParser::make_NOP(location()); } 
 ⊙				{ return YY::VNLangParser::make_CTOR_ID_IS(location()); } 
-↻				{ return YY::VNLangParser::make_REPLAY(location()); } 
 
 \.\. 			{ return YY::VNLangParser::make_DOT_DOT(location()); }; // TODO sure this isn't ...?
 

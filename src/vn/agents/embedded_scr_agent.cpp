@@ -106,7 +106,7 @@ string EmbeddedSCRAgent::GetAgentRender( VN::RendererInterface *renderer, Syntax
 	// indent as required. If the ꩜<pattern> aere a production it would be at 
 	// Boost(VN_COMMAND) to get left-association.
 	return renderer->DoRenderPreserve( (TreePtr<Node>)(*GetThrough()), elt_prod, policy ) + 
-		   "꩜" + 
+		   "⇒꩜" + 
 		   renderer->DoRenderPreserve( search_pattern, elt_prod, policy ); // Left-associative 
 }    
        

@@ -81,6 +81,9 @@
 	DESIGNATE_COMMAND 					        _("🏷")
 	ENGINE_COMMAND	 						    _("꩜")
 	ATTRIBUTE_COMMAND						    _("‡")
+	REPLAY_COMMAND										_("↻")
+	EMBED										_("⇒")
+	
 	OPEN_VN 							        _("⦅")
 	CLOSE_VN 							        _("⦆")
 	VN_SEP 								        _("⨟	")
@@ -115,7 +118,6 @@
 	ELSE_KEYWORD					 			// eg else
 	NOP 									    _("⛒")
 	CTOR_ID_IS									_("⊙")
-	REPLAY										_("↻")
 	
 <string>	C_PRE_OR_INFIX_OP				_("prefix/infix operator")
 <string>    C_PRE_OR_POSTFIX_OP 			_("prefix/postfix operator")
@@ -293,8 +295,9 @@ sep_commands 	: sep_commands script_command								{ $$ = $1; $$.push_back($2); 
 			
 // Add more commands here
 script_command	: ENGINE_COMMAND unified_clause	   		 					{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+				| ENGINE_COMMAND '(' commands ')'  		 					{ ASSERTFAIL("TODO"); }
 				| ATTRIBUTE_COMMAND		  									{ $$ = make_shared<VN::AttributeCommand>(@$); }
-				| REPLAY new_vn_name	 									{ $$ = make_shared<VN::DesignationUsage>($2, @2); }
+				| REPLAY_COMMAND new_vn_name	 							{ $$ = make_shared<VN::DesignationUsage>($2, @2); }
 
 // or here
 designation_command	: new_vn_name statement_clause	 	{ $$ = make_shared<VN::DesignationGnomon>($1, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
@@ -384,8 +387,8 @@ compound			: compound_commands										{ $$ = vn->OnEmbeddedCommands($1); }
 compound_commands	: compound_clause 										{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); }
 					| compound_commands comp_script_command					{ $$ = $1; $$.push_back($2); } 
 
-comp_script_command	: ENGINE_COMMAND compound_clause	   		 			{ $$ = make_shared<VN::EngineCommand>($2, @1); }
-					| ENGINE_COMMAND statement_clause	   		 			{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+comp_script_command	: EMBED ENGINE_COMMAND compound_clause	   				{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
+					| EMBED ENGINE_COMMAND statement_clause	   				{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 compound_clause : compound_conj
@@ -723,7 +726,7 @@ arrival		: ARRIVAL_KEYWORD
 statement_commands	: statement_clause 										{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); }
 					| statement_commands stmt_script_command				{ $$ = $1; $$.push_back($2); } 
 
-stmt_script_command	: ENGINE_COMMAND statemental_clause	   				 	{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+stmt_script_command	: EMBED ENGINE_COMMAND statemental_clause	   		 	{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 statemental_clause	: statement_clause
@@ -783,7 +786,7 @@ expression			: expression_commands									{ $$ = vn->OnEmbeddedCommands($1); }
 expression_commands : expression_clause 									{ $$.push_back( make_shared<VN::PatternCommand>($1, @1) ); } 
 					| expression_commands expr_script_command				{ $$ = $1; $$.push_back($2); } 
 
-expr_script_command	: ENGINE_COMMAND expression_clause	   		 			{ $$ = make_shared<VN::EngineCommand>($2, @1); }
+expr_script_command	: EMBED ENGINE_COMMAND expression_clause	   			{ $$ = make_shared<VN::EngineCommand>($3, @1+@2); }
 					| ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
 expression_clause	: expression_conj
