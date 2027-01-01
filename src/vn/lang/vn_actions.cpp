@@ -871,3 +871,5 @@ TreePtr<Node> CPPTree::Permission::GetDefaultNode(TreePtr<Node>) const
 
 // NOTE: Compounds are significant in VN lang: {} implies something, () doesn't
 
+// Note: grammar does usually allow eg (), {} where correct. Though degenerate these
+// can be handy for code generation, #if and while working on code.
