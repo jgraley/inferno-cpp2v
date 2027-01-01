@@ -42,7 +42,7 @@ private:
 class CommandDesignationGnomon : public Gnomon
 {
 public:	
-	CommandDesignationGnomon( std::wstring name_, list<shared_ptr<VN::Command>> commands_ );
+	CommandDesignationGnomon( std::wstring name_, list<shared_ptr<VN::Command>> commands_ = list<shared_ptr<VN::Command>>() );
 	string GetTrace() const;
 	const list<shared_ptr<VN::Command>> &GetCommands() const;
 	

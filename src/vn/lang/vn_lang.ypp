@@ -298,18 +298,19 @@ top_level_command	: ENGINE_COMMAND unified_clause	   		 				{ $$ = make_shared<V
 
 anywhere_command	: ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
-designation_command	: designation_scope statement_clause	 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
-					| designation_scope unified_star_st	 			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
-					| designation_scope compound_clause	 			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
-					| designation_scope expression_clause			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope label_id_primary			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope non_st_star					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
-					| designation_scope star						{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
-					| designation_scope type_entry					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_TYPE); }
-					| designation_scope qualifier_node				{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_QUAL); }
-					| designation_scope ACC_NODE_KEYWORD	 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_ACCESS); }
-					| designation_scope PREPROCESSOR_ID_SIGN		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope '(' top_level_commands ')'	{ $$ = make_shared<VN::CommandDesignationGnomon>($1.str, $3); }
+designation_command	: designation_scope statement_clause			 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_STMT); }
+					| designation_scope unified_star_st	 					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_STMT); }
+					| designation_scope compound_clause	 					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_COMPOUND); }
+					| designation_scope expression_clause					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_EXPR); }
+					| designation_scope label_id_primary					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_EXPR); }
+					| designation_scope non_st_star							{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_STAR); }
+					| designation_scope star								{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_STAR); }
+					| designation_scope type_entry							{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_TYPE); }
+					| designation_scope qualifier_node						{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_QUAL); }
+					| designation_scope ACC_NODE_KEYWORD			 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_ACCESS); }
+					| designation_scope PREPROCESSOR_ID_SIGN				{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, token::TOK_DESIGNATED_EXPR); }
+					| designation_scope '(' top_level_commands ')'			{ $$ = make_shared<VN::CommandDesignationGnomon>($1.str, $3); }
+					| designation_scope '(' ')'								{ $$ = make_shared<VN::CommandDesignationGnomon>($1.str); }
 					
 designation_scope   : new_vn_name       									{ $$.str = $1;
 																			  $$.gnomon = make_shared<VN::DesignationScopeGnomon>();
@@ -542,7 +543,7 @@ declarator_core		: asset_id_primary
                     | new_vn_name				{ recogniser->AddGnomon(
 												  make_shared<VN::DesignationGnomon>($1, 
 																					 MakeTreeNode<CPPTree::AssetIdentifier>(), 
-																					 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+																					 token::TOK_DESIGNATED_STMT)); }
 
 //////////////////////////////// PARAMETERS OR DECLARING ID /////////////////////////////////////         
                      
@@ -579,7 +580,7 @@ pordi_primary	: vn_primary
                 | new_vn_name									{ recogniser->AddGnomon(
 																  make_shared<VN::DesignationGnomon>($1, 
 																									 MakeTreeNode<CPPTree::AssetIdentifier>(), 
-																									 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+																									 token::TOK_DESIGNATED_STMT)); }
                    
 pordiation_scope: '(' 														{ $$ = make_shared<VN::ParamsOrDIScopeGnomon>(); 
 																			  vn->AddGnomon($$); } 
@@ -899,20 +900,20 @@ declaring_type_id_primary	: type_specified
                     | new_vn_name			{ recogniser->AddGnomon(
                                               make_shared<VN::DesignationGnomon>($1, 
                                                                                  MakeTreeNode<CPPTree::TypeIdentifier>(), 
-                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+                                                                                 token::TOK_DESIGNATED_STMT)); }
 
 declaring_asset_id	: asset_id_parens
                     | new_vn_name			{ recogniser->AddGnomon(
                                               make_shared<VN::DesignationGnomon>($1, 
                                                                                  MakeTreeNode<CPPTree::AssetIdentifier>(), 
-                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+                                                                                 token::TOK_DESIGNATED_STMT)); }
 
 declaring_label_id	: label_id_primary	  		
 					| vn_primary
                     | new_vn_name			{ recogniser->AddGnomon(
                                               make_shared<VN::DesignationGnomon>($1, 
                                                                                  MakeTreeNode<CPPTree::LabelIdentifier>(), 
-                                                                                 YY::VNLangParser::token::TOK_DESIGNATED_STMT)); }
+                                                                                 token::TOK_DESIGNATED_STMT)); }
 
 //////////////////////////////// ASSET IDENTIFIERS ////////////////////////////////////         
 // For declaring ids as well as the member id after . or ->
