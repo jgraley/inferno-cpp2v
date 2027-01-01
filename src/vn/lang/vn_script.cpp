@@ -146,7 +146,7 @@ Command::List VNScript::ParseFile(string spath)
     if( pr != EXIT_SUCCESS ) 
 		exit(pr); // An error was already reported so an assert fail here would look like a knock-on error
     
-    VNLangRecogniser::CommandDesignations cd = recogniser.CompleteFile();
+    CommandDesignations cd = recogniser.CompleteFile();
    	wstring stepname = StepNameFromPath(spath);
    	if( cd.contains(stepname) )
    	{

@@ -60,11 +60,24 @@ public:
 };	
 		
 		
+typedef map<wstring, shared_ptr<const DesignationGnomon>> Designations;
+typedef map<wstring, shared_ptr<const CommandDesignationGnomon>> CommandDesignations;
+		
+class DesignationScopeGnomon : public ScopeGnomon
+{
+public:	
+	string GetMessageText() const final;
+
+	// Store with shared_ptr => these will stick around until we ditch them
+	Designations designation_gnomons;
+	CommandDesignations command_designation_gnomons;
+};	
+
+
+		
 class VNLangRecogniser
 {
 public:	
-	typedef map<wstring, shared_ptr<const DesignationGnomon>> Designations;
-	typedef map<wstring, shared_ptr<const CommandDesignationGnomon>> CommandDesignations;
 
 	VNLangRecogniser( VNLangActions *actions );
 	void AddGnomon( shared_ptr<Gnomon> gnomon );
@@ -96,9 +109,9 @@ private:
 		
 	VNLangActions * const actions;
 		
-	// Store with shared_ptr => these will stick around until we ditch them
-	Designations designation_gnomons;
-	CommandDesignations command_designation_gnomons;
+	// store with weak_ptr => these will expire when the parser exists the scope
+	shared_ptr<DesignationScopeGnomon> top_level_keep_alive;
+	WeakStack<DesignationScopeGnomon> designation_scope_gnomons;
 };
 	
 };

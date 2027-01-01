@@ -71,22 +71,36 @@ string TransformNameScopeGnomon::GetMessageText() const
 	return "transformation name scope";
 }
 
+///////////////////////////////// DesignationScopeGnomon //////////////////////////////////
+
+string DesignationScopeGnomon::GetMessageText() const
+{
+	return "designation scope";
+}
+
 ///////////////////////////////// VNLangRecogniser //////////////////////////////////
 
 VNLangRecogniser::VNLangRecogniser( VNLangActions *actions_ ) :
-	actions(actions_)
+	actions(actions_),
+    top_level_keep_alive( make_shared<DesignationScopeGnomon>() )
 {
+	// Provide a top level scope for designations
+	designation_scope_gnomons.Push( top_level_keep_alive );
 }
 
 
 void VNLangRecogniser::AddGnomon( shared_ptr<Gnomon> gnomon )
 {
 	ASSERT( gnomon );
+	auto top = designation_scope_gnomons.TryLockTop();
+	ASSERT( top );		
 	// TODO check if adding a name already there, that the gnomon matches and then don't do anything
-	if( auto dg = dynamic_pointer_cast<const DesignationGnomon>(gnomon) )
-		designation_gnomons.insert( make_pair( dg->name, dg ) );
+	if( auto dsg = dynamic_pointer_cast<DesignationScopeGnomon>(gnomon) )
+		designation_scope_gnomons.Push( dsg );
+	else if( auto dg = dynamic_pointer_cast<const DesignationGnomon>(gnomon) )
+		top->designation_gnomons.insert( make_pair( dg->name, dg ) );
 	else if( auto cdg = dynamic_pointer_cast<const CommandDesignationGnomon>(gnomon) )
-		command_designation_gnomons.insert( make_pair( cdg->name, cdg ) );
+		top->command_designation_gnomons.insert( make_pair( cdg->name, cdg ) );
 	else 
 		ASSERT(false)("Recogniser doesn't know about gnomon: ")(*gnomon);
 }
@@ -289,9 +303,16 @@ YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseKeyword(wstring text, b
 YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseDesignation(wstring text, Syntax::Location loc) const
 {
 	shared_ptr<const DesignationGnomon> designation_gnomon;
-	if( designation_gnomons.contains(text) )	
-	    designation_gnomon = designation_gnomons.at(text);
-	else
+	// Search the scopes, innermost first
+	designation_scope_gnomons.For( [&](shared_ptr<DesignationScopeGnomon> dsg)
+	{
+		if( dsg->designation_gnomons.contains(text) )	
+		{
+			designation_gnomon = dsg->designation_gnomons.at(text);
+			LLBreak();
+		}
+	} );
+	if( !designation_gnomon )	
 		throw Unrecognised();
 	
 	TreePtr<Node> node = designation_gnomon->node;
@@ -304,9 +325,11 @@ YY::VNLangParser::symbol_type VNLangRecogniser::RecogniseDesignation(wstring tex
 }
 
 
-VNLangRecogniser::CommandDesignations VNLangRecogniser::CompleteFile()
+CommandDesignations VNLangRecogniser::CompleteFile()
 {
-	return command_designation_gnomons;
+	auto top = designation_scope_gnomons.TryLockTop();
+	ASSERT( top );		
+	return top->command_designation_gnomons;
 	// TODO consider checking that designation_gnomons is empty for concateanatability.
 }
 
