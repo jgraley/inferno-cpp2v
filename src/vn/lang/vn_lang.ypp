@@ -248,7 +248,8 @@ stmt_high
 %type <shared_ptr<VN::Gnomon>>		pordiation_scope 
 %type <shared_ptr<VN::RegularScopeGnomon>>		code_unit_scope compound_scope  stmt_expr_scope
 %type <VN::NodeAndGnomon>			node_full_explicit_start type_full_explicit_start decl_full_explicit_start stmt_full_explicit_start qual_full_explicit_start mi_full_explicit_start label_id_full_explicit_start
-%type <VN::NodeAndGnomon>			record_scope enum_scope designation_scope
+%type <VN::NodeAndGnomon>			record_scope enum_scope 
+%type <VN::WStringAndGnomon>		designation_scope
 %type <list<TreePtr<Node>>>			statements  
 %type <list<TreePtr<Node>>>			enumerators
 %type <list<TreePtr<Node>>>			semicolon_args map_args arguments init_exprs
@@ -297,24 +298,22 @@ top_level_command	: ENGINE_COMMAND unified_clause	   		 				{ $$ = make_shared<V
 
 anywhere_command	: ATTRIBUTE_COMMAND		  								{ $$ = make_shared<VN::AttributeCommand>(@$); }
 
-
-// or here
-designation_command	: designation_scope statement_clause	 		{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
-					| designation_scope unified_star_st	 			{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
-					| designation_scope compound_clause	 			{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
-					| designation_scope expression_clause			{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope label_id_primary			{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope non_st_star					{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
-					| designation_scope star						{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
-					| designation_scope type_entry					{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_TYPE); }
-					| designation_scope qualifier_node				{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_QUAL); }
-					| designation_scope ACC_NODE_KEYWORD	 		{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_ACCESS); }
-					| designation_scope PREPROCESSOR_ID_SIGN		{ $$ = make_shared<VN::DesignationGnomon>($1.node, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
-					| designation_scope '(' top_level_commands ')'	{ $$ = make_shared<VN::CommandDesignationGnomon>($1.node, $3); }
+designation_command	: designation_scope statement_clause	 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
+					| designation_scope unified_star_st	 			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STMT); }
+					| designation_scope compound_clause	 			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_COMPOUND); }
+					| designation_scope expression_clause			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
+					| designation_scope label_id_primary			{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
+					| designation_scope non_st_star					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
+					| designation_scope star						{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_STAR); }
+					| designation_scope type_entry					{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_TYPE); }
+					| designation_scope qualifier_node				{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_QUAL); }
+					| designation_scope ACC_NODE_KEYWORD	 		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_ACCESS); }
+					| designation_scope PREPROCESSOR_ID_SIGN		{ $$ = make_shared<VN::DesignationGnomon>($1.str, $2, YY::VNLangParser::token::TOK_DESIGNATED_EXPR); }
+					| designation_scope '(' top_level_commands ')'	{ $$ = make_shared<VN::CommandDesignationGnomon>($1.str, $3); }
 					
-designation_scope   : new_vn_name       					{ $$.node = $1;
-															  $$.gnomon = make_shared<VN::DesignationScopeGnomon>();
-															  recogniser->AddGnomon($$.gnomon); } 
+designation_scope   : new_vn_name       									{ $$.str = $1;
+																			  $$.gnomon = make_shared<VN::DesignationScopeGnomon>();
+																			  recogniser->AddGnomon($$.gnomon); } 
 
 //////////////////////////////////// ITEMISATION ///////////////////////////////////////////
 // For explicit/built-in nodes mostly

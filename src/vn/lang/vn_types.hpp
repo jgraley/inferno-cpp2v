@@ -103,6 +103,12 @@ struct NodeAndGnomon
 	shared_ptr<Gnomon> gnomon;
 };
 
+struct WStringAndGnomon
+{
+	wstring str;
+	shared_ptr<Gnomon> gnomon;
+};
+
 	
 };
 
